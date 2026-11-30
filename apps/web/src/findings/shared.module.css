@@ -1,0 +1,317 @@
+/* Shared look of the KN-026 work item panels (reports, advisories, findings, exceptions)
+   and the shift handover page. Tokens only. The work item panels are raised Workstation
+   panels (`workPanel` plus the global `bevelRaised`, RD-028); their chips, badges and
+   buttons come from src/ui. `panel`, the `badge*` classes, `button` and `primary` stay for
+   the shift handover page until it moves to the kit (RD-027). */
+
+/* A raised panel on the work item page: the bevel comes from `bevelRaised`. */
+.workPanel {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-raised);
+}
+
+.workPanel > * + * {
+  margin-top: var(--space-3);
+}
+
+.panel {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel > * + * {
+  margin-top: var(--space-3);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h4 {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Definition list of the details: label above value on narrow screens. */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.clockLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.list > li + li {
+  margin-top: var(--space-1);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The DueClock's chip; the wrapper carries the test id. */
+.clock {
+  display: inline-flex;
+}
+
+.badgeWarning,
+.badgeNeutral {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.75;
+  white-space: nowrap;
+}
+
+.badgeWarning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.badgeNeutral {
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+}
+
+.alert {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.alert > * + * {
+  margin-top: var(--space-2);
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid var(--color-border-strong);
+  border-left-width: var(--space-1);
+  background: var(--color-well);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.success {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+}
+
+.fieldError {
+  margin-top: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* Forms */
+
+.form {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.form > * + * {
+  margin-top: var(--space-3);
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fieldset > * + * {
+  margin-top: var(--space-2);
+}
+
+.legend,
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.hint {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  font-size: var(--font-size-sm);
+}
+
+/* Sunken Workstation fields: the bevel of `bevelSunken`, from the bevel tokens. */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.row {
+  padding: var(--space-3);
+  border: var(--bevel-width) solid var(--color-border);
+  background: var(--color-well);
+}
+
+.row > * + * {
+  margin-top: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.button,
+.primary {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.button:disabled,
+.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 40rem) {
+  .panel,
+  .workPanel {
+    padding: var(--space-3);
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .facts dd + dt {
+    margin-top: var(--space-2);
+  }
+}
+
+/* A chip with its own small button (a covered work item and "Remove"). */
+.chipRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}

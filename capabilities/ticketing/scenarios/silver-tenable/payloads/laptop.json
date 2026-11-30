@@ -1,0 +1,9 @@
+{
+  "uuid": "b7e1c4a2-3f6d-4a9e-8b21-5c7d9e0f1a34",
+  "hostname": "LAPTOP-ZH-0412",
+  "@knots.entity": {
+    "entityId": "device:laptop-zh-0412",
+    "kind": "device",
+    "displayName": "LAPTOP-ZH-0412"
+  }
+}

@@ -1,0 +1,123 @@
+# SEC-INC-48262: Password spray against the VPN portal from 203.0.113.0/24
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48262
+summary:
+  "Password spray against the VPN portal: 214 failed sign-ins against 61 accounts from 203.0.113.0/24
+  in 20 minutes, no success."
+ticket:
+  id: SEC-INC-48262
+  type: incident
+  title: Password spray against the VPN portal from 203.0.113.0/24
+  priority: medium
+  classification: confidential
+  team: soc-l1
+  source: sentinel
+  descriptionMd:
+    Entra ID reported 214 failed sign-ins against 61 accounts from `203.0.113.0/24` within
+    20 minutes. No successful sign-in so far.
+creation:
+  by: signal
+  actor: vibesoar
+  signal: spray
+  seedActor: vibesoar (built-in rule vs-builtin-0003)
+  routedTeam: soc-l1
+  routedPriority: high
+  title: Password spray against the VPN portal from 203.0.113.0/24
+stage: new
+people:
+  - login: u10064
+    displayName: Staff ZH (u10064)
+    department: Wealth Management ZH
+    title: Assistant
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+  - login: u10071
+    displayName: Staff ZH (u10071)
+    department: Wealth Management ZH
+    title: Assistant
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+  - login: u10088
+    displayName: Staff ZH (u10088)
+    department: Wealth Management ZH
+    title: Assistant
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+sections:
+  - identity_risk
+  - access
+notes:
+  - The seed's built-in rule (vs-builtin-0003) only runs when detection/detect is builtin; live, the
+    Sentinel analytics rule opens it (title as in the seed).
+  - Sentinel says High; A. Vogel lowers the priority to medium (no successful sign-in), as the seed
+    shows.
+timeline:
+  - key: fail-0
+    at: 0m
+    kind: sign_in
+    login: u10064
+    ip: 203.0.113.60
+    success: false
+    risk: medium
+    location: unknown (hosting provider)
+  - key: fail-1
+    at: 3m
+    kind: sign_in
+    login: u10071
+    ip: 203.0.113.61
+    success: false
+    risk: medium
+    location: unknown (hosting provider)
+  - key: fail-2
+    at: 6m
+    kind: sign_in
+    login: u10088
+    ip: 203.0.113.62
+    success: false
+    risk: medium
+    location: unknown (hosting provider)
+  - key: spray
+    at: 7m
+    kind: sentinel_alert
+    alertName: Password spray against the VPN portal from 203.0.113.0/24
+    severity: High
+    tactic: CredentialAccess
+    techniques:
+      - T1110.003
+    accounts:
+      - u10064
+      - u10071
+      - u10088
+    ips:
+      - 203.0.113.60
+      - 203.0.113.61
+      - 203.0.113.62
+    delay: 3m
+    expect:
+      kind: alert
+      severity: high
+      title: Password spray against the VPN portal from 203.0.113.0/24
+      entityRefs:
+        - user:u10064
+        - user:u10071
+        - user:u10088
+        - ip:203.0.113.60
+        - ip:203.0.113.61
+        - ip:203.0.113.62
+      disposition: creates
+      category: credentialaccess
+steps:
+  - action: update
+    actor: avogel
+    priority: medium
+    after: 0s

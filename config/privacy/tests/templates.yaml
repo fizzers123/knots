@@ -1,0 +1,9 @@
+suite: templates
+why: >-
+  The data-subject notice templates the bank's client communication relies on, each with the
+  sections of DSV Art. 15(3) and GDPR Art. 34(2) (ADR 0028 PD3).
+cases:
+  - id: the-letter-template-is-complete
+    pinned: true
+    template: letter
+    complete: true

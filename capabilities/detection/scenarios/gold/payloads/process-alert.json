@@ -1,0 +1,10 @@
+{
+  "sourceId": "defender-endpoint",
+  "externalId": "da-process",
+  "title": "Unusual process",
+  "severity": "low",
+  "occurredAt": "2026-10-28T08:48:00+00:00",
+  "entityIds": ["process:p-1"],
+  "category": null,
+  "techniques": []
+}

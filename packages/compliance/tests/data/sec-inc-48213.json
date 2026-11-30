@@ -1,0 +1,538 @@
+{
+  "_comment": "Fictional SEC-INC-48213 graph (subset of `vs-sim scenario sec-inc-48213`) plus one CID entity. Used by the compliance and API tests.",
+  "ticket": {
+    "id": "SEC-INC-48213",
+    "type": "incident",
+    "state": "contained",
+    "priority": "high",
+    "classification": "confidential",
+    "title": "Credential stealer on LAPTOP-ZH-0412, contained by Defender",
+    "createdAt": "2026-10-27T07:45:00Z",
+    "discoveredAt": "2026-10-27T07:42:00Z"
+  },
+  "context": {
+    "endpoint": {
+      "isolated": true,
+      "riskLevel": "high"
+    }
+  },
+  "measures": [
+    {
+      "actionId": "endpoint.isolate",
+      "status": "succeeded",
+      "targets": ["device:laptop-zh-0412"],
+      "finishedAt": "2026-10-27T07:40:45Z"
+    },
+    {
+      "actionId": "identity.reset_password",
+      "status": "succeeded",
+      "targets": ["user:jmeier"],
+      "finishedAt": "2026-10-27T08:05:00Z"
+    },
+    {
+      "actionId": "firewall.block_ioc",
+      "status": "waiting_for_approval",
+      "targets": ["ip:203.0.113.47"],
+      "finishedAt": null
+    }
+  ],
+  "entities": [
+    {
+      "id": "application:7-zip",
+      "kind": "application",
+      "displayName": "7-Zip",
+      "attributes": {
+        "vendor": "Igor Pavlov",
+        "installedVersions": ["24.07"],
+        "fixedIn": "24.09"
+      },
+      "sources": ["defender-endpoint", "tenable"]
+    },
+    {
+      "id": "device:laptop-zh-0412",
+      "kind": "device",
+      "displayName": "LAPTOP-ZH-0412",
+      "attributes": {
+        "id": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+        "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+        "osPlatform": "Windows11",
+        "osVersion": "10.0.22631",
+        "lastIpAddress": "192.0.2.45",
+        "lastExternalIpAddress": "198.51.100.10",
+        "rbacGroupName": "ZH-Clients",
+        "onboardingStatus": "Onboarded",
+        "machineTags": ["ZH"],
+        "loggedOnUsers": [
+          {
+            "accountName": "jmeier",
+            "domainName": "PRIVATBANK"
+          }
+        ],
+        "isolationState": "Isolated",
+        "healthStatus": "Active",
+        "riskScore": "High",
+        "exposureLevel": "High",
+        "aliases": [
+          "b7e1c4a2-3f6d-4a9e-8b21-5c7d9e0f1a34",
+          "laptop-zh-0412.corp.privatbank.example"
+        ],
+        "hostName": "LAPTOP-ZH-0412",
+        "ipAddress": "192.0.2.45",
+        "macAddress": "00:00:5E:00:53:12",
+        "switch": "SW-ZH-3F-02",
+        "port": "Gi1/0/17",
+        "vlan": 120,
+        "registeredUser": "jmeier",
+        "posture": "Compliant",
+        "role": "Corporate-Client",
+        "connectionType": "wired",
+        "zoneId": "zone:office-clients",
+        "quarantined": false,
+        "lastSeen": null,
+        "uuid": "b7e1c4a2-3f6d-4a9e-8b21-5c7d9e0f1a34",
+        "hostname": "LAPTOP-ZH-0412",
+        "fqdn": "laptop-zh-0412.corp.privatbank.example",
+        "ipv4": "192.0.2.45",
+        "operatingSystem": "Microsoft Windows 11 Enterprise 23H2",
+        "lastScanTime": "2026-10-20T02:14:00Z",
+        "acr": 6,
+        "aes": 742
+      },
+      "sources": ["defender-endpoint", "fortigate", "fortinac", "tenable"]
+    },
+    {
+      "id": "domain:invoices-portal.example",
+      "kind": "domain",
+      "displayName": "invoices-portal.example",
+      "attributes": {
+        "value": "invoices-portal.example",
+        "type": "domain",
+        "labels": ["phishing"],
+        "malwareFamily": "VaultLeech",
+        "confidence": 75,
+        "tlp": "amber",
+        "firstSeen": "2026-10-25T00:00:00Z",
+        "lastSeen": "2026-10-26T18:00:00Z",
+        "description": "Invoice-themed phishing against Swiss banks",
+        "sources": ["CH-CERT feed (simulated)", "Industry ISAC (simulated)"]
+      },
+      "sources": ["defender-office", "threat-intel"]
+    },
+    {
+      "id": "domain:update-check.example",
+      "kind": "domain",
+      "displayName": "update-check.example",
+      "attributes": {
+        "value": "update-check.example",
+        "type": "domain",
+        "labels": ["c2"],
+        "malwareFamily": "VaultLeech",
+        "confidence": 85,
+        "tlp": "amber",
+        "firstSeen": "2026-09-18T00:00:00Z",
+        "lastSeen": "2026-10-26T18:00:00Z",
+        "description": "VaultLeech C2 domain",
+        "sources": ["CH-CERT feed (simulated)", "Industry ISAC (simulated)"]
+      },
+      "sources": ["anyrun", "defender-endpoint", "threat-intel"]
+    },
+    {
+      "id": "file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+      "kind": "file",
+      "displayName": "Rechnung_2026-10.zip",
+      "attributes": {
+        "verdict": "malicious",
+        "score": 100,
+        "threatName": "VaultLeech Stealer",
+        "taskId": "6a1f3c9e-2b7d-4e8a-9c41-5d0e7f2b8a63"
+      },
+      "sources": ["anyrun", "defender-endpoint", "defender-office"]
+    },
+    {
+      "id": "file:e4a92c7f1b5d3086a2e4c9f71b5d3a08e6c2a4f9d1b7e305c8a2e6f4d0b9c713",
+      "kind": "file",
+      "displayName": "e4a92c7f1b5d3086a2e4c9f71b5d3a08e6c2a4f9d1b7e305c8a2e6f4d0b9c713",
+      "attributes": {
+        "value": "e4a92c7f1b5d3086a2e4c9f71b5d3a08e6c2a4f9d1b7e305c8a2e6f4d0b9c713",
+        "type": "sha256",
+        "labels": ["stealer"],
+        "malwareFamily": "VaultLeech",
+        "confidence": 95,
+        "tlp": "amber",
+        "firstSeen": "2026-10-01T00:00:00Z",
+        "lastSeen": "2026-10-26T18:00:00Z",
+        "description": "VaultLeech payload",
+        "sources": ["CH-CERT feed (simulated)", "Industry ISAC (simulated)"]
+      },
+      "sources": ["anyrun", "defender-endpoint", "threat-intel"]
+    },
+    {
+      "id": "firewall_rule:fw-zh-01-88",
+      "kind": "firewall_rule",
+      "displayName": "fw-zh-01 #88",
+      "attributes": {
+        "policyid": 88,
+        "name": "Office-Clients-to-Srv-Finance-SMB",
+        "srcintf": [
+          {
+            "name": "Office-Clients"
+          }
+        ],
+        "dstintf": [
+          {
+            "name": "Srv-Finance"
+          }
+        ],
+        "srcaddr": [
+          {
+            "name": "Office-Clients-Net"
+          }
+        ],
+        "dstaddr": [
+          {
+            "name": "FS-ZH01"
+          }
+        ],
+        "service": [
+          {
+            "name": "SMB"
+          }
+        ],
+        "action": "accept",
+        "status": "enable",
+        "logtraffic": "all",
+        "comments": "FW-REQ-31402: Finance only. Opened to all clients until FSSO is live.",
+        "provenance": {
+          "requestTicketId": "FW-REQ-31402",
+          "businessOwnerId": "msteiner",
+          "technicalOwnerGroupId": "network-security",
+          "reason": "Finance staff need SMB access to FS-ZH01. Temporarily opened to all office clients until FSSO is live.",
+          "createdAt": "2022-03-14T09:12:00Z",
+          "createdBy": "rhuber",
+          "intendedSource": "GG-ZH-Finance (FSSO)",
+          "actualSource": "Office-Clients-Net (all clients)"
+        },
+        "hitCount": 48918,
+        "lastHit": "2026-10-30T06:53:41.059015Z",
+        "firewall": "fw-zh-01"
+      },
+      "sources": ["fortigate"]
+    },
+    {
+      "id": "group:gg-zh-client-advisory",
+      "kind": "group",
+      "displayName": "GG-ZH-Client-Advisory",
+      "attributes": {
+        "sAMAccountName": "GG-ZH-Client-Advisory",
+        "distinguishedName": "CN=GG-ZH-Client-Advisory,OU=Groups,OU=ZH,DC=corp,DC=privatbank,DC=example",
+        "description": "Client advisors Zurich",
+        "groupScope": "Global",
+        "groupCategory": "Security"
+      },
+      "sources": ["active-directory"]
+    },
+    {
+      "id": "ip:198.51.100.10",
+      "kind": "ip",
+      "displayName": "198.51.100.10",
+      "attributes": {},
+      "sources": ["fortigate"]
+    },
+    {
+      "id": "ip:203.0.113.47",
+      "kind": "ip",
+      "displayName": "203.0.113.47",
+      "attributes": {
+        "value": "203.0.113.47",
+        "type": "ipv4",
+        "labels": ["c2", "stealer"],
+        "malwareFamily": "VaultLeech",
+        "confidence": 90,
+        "tlp": "amber",
+        "firstSeen": "2026-09-18T00:00:00Z",
+        "lastSeen": "2026-10-26T18:00:00Z",
+        "description": "VaultLeech command and control",
+        "sources": ["CH-CERT feed (simulated)", "Industry ISAC (simulated)"]
+      },
+      "sources": ["anyrun", "defender-endpoint", "fortigate", "threat-intel"]
+    },
+    {
+      "id": "mail:7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13",
+      "kind": "mail",
+      "displayName": "Offene Rechnung 2026-10 / Outstanding invoice",
+      "attributes": {
+        "networkMessageId": "7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13",
+        "internetMessageId": "<20261027.0731.48213@invoices-portal.example>",
+        "senderFromAddress": "billing@invoices-portal.example",
+        "senderIPv4": "203.0.113.25",
+        "recipientEmailAddress": "jmeier@privatbank.example",
+        "subject": "Offene Rechnung 2026-10 / Outstanding invoice",
+        "receivedDateTime": "2026-10-27T07:31:11Z",
+        "deliveryAction": "Delivered",
+        "originalDeliveryLocation": "Inbox",
+        "directionality": "Inbound",
+        "authentication": {
+          "spf": "pass",
+          "dkim": "none",
+          "dmarc": "fail"
+        },
+        "attachments": [
+          {
+            "fileName": "Rechnung_2026-10.zip",
+            "fileType": "zip",
+            "sha256": "3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+            "fileSize": 418221
+          }
+        ],
+        "urls": [],
+        "threatTypes": [],
+        "detectionMethods": [],
+        "latestDeliveryLocation": "Inbox"
+      },
+      "sources": ["defender-endpoint", "defender-office"]
+    },
+    {
+      "id": "mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30",
+      "kind": "mail",
+      "displayName": "Offene Rechnung 2026-10 / Outstanding invoice",
+      "attributes": {
+        "networkMessageId": "c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30",
+        "internetMessageId": "<20261027.0731.48213@invoices-portal.example>",
+        "senderFromAddress": "billing@invoices-portal.example",
+        "senderIPv4": "203.0.113.25",
+        "recipientEmailAddress": "msteiner@privatbank.example",
+        "subject": "Offene Rechnung 2026-10 / Outstanding invoice",
+        "receivedDateTime": "2026-10-27T07:31:11Z",
+        "deliveryAction": "Delivered",
+        "originalDeliveryLocation": "Inbox",
+        "directionality": "Inbound",
+        "authentication": {
+          "spf": "pass",
+          "dkim": "none",
+          "dmarc": "fail"
+        },
+        "attachments": [
+          {
+            "fileName": "Rechnung_2026-10.zip",
+            "fileType": "zip",
+            "sha256": "3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+            "fileSize": 418221
+          }
+        ],
+        "urls": [],
+        "threatTypes": [],
+        "detectionMethods": [],
+        "latestDeliveryLocation": "Inbox"
+      },
+      "sources": ["defender-office"]
+    },
+    {
+      "id": "process:laptop-zh-0412-7zfm-5124",
+      "kind": "process",
+      "displayName": "laptop-zh-0412-7zfm-5124",
+      "attributes": {},
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "id": "process:laptop-zh-0412-stealer-6420",
+      "kind": "process",
+      "displayName": "laptop-zh-0412-stealer-6420",
+      "attributes": {},
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "id": "user:jmeier",
+      "kind": "user",
+      "displayName": "Julia Meier",
+      "attributes": {
+        "sAMAccountName": "jmeier",
+        "userPrincipalName": "jmeier@privatbank.example",
+        "displayName": "Julia Meier",
+        "distinguishedName": "CN=Julia Meier,OU=Users,OU=ZH,DC=corp,DC=privatbank,DC=example",
+        "objectSid": "S-1-5-21-1004336348-1177238915-682003330-4100",
+        "department": "Client Advisory",
+        "title": "Client Advisor",
+        "company": "Example Privatbank AG",
+        "office": "Zurich",
+        "enabled": true,
+        "pwdLastSet": "2026-09-02T06:15:00Z",
+        "mustChangePasswordAtNextLogon": false,
+        "memberOf": [],
+        "aliases": ["jmeier@privatbank.example", "0d01c3f1-6a2e-4b7d-9e15-3c8a00000001"],
+        "id": "0d01c3f1-6a2e-4b7d-9e15-3c8a00000001",
+        "accountEnabled": true,
+        "onPremisesSyncEnabled": true,
+        "onPremisesSamAccountName": "jmeier",
+        "signInSessionsValidFromDateTime": null,
+        "riskLevel": "high",
+        "riskState": "atRisk"
+      },
+      "sources": ["active-directory", "defender-endpoint", "defender-office", "entra-id"]
+    },
+    {
+      "id": "user:msteiner",
+      "kind": "user",
+      "displayName": "Marco Steiner",
+      "attributes": {
+        "sAMAccountName": "msteiner",
+        "userPrincipalName": "msteiner@privatbank.example",
+        "displayName": "Marco Steiner",
+        "distinguishedName": "CN=Marco Steiner,OU=Users,OU=ZH,DC=corp,DC=privatbank,DC=example",
+        "objectSid": "S-1-5-21-1004336348-1177238915-682003330-4103",
+        "department": "Finance",
+        "title": "Head of Finance Operations",
+        "company": "Example Privatbank AG",
+        "office": "Zurich",
+        "enabled": true,
+        "pwdLastSet": "2026-09-02T06:15:00Z",
+        "mustChangePasswordAtNextLogon": false,
+        "memberOf": ["SG-M365-Finance-Apps"],
+        "aliases": ["msteiner@privatbank.example", "0d04c3f1-6a2e-4b7d-9e15-3c8a00000004"],
+        "id": "0d04c3f1-6a2e-4b7d-9e15-3c8a00000004",
+        "accountEnabled": true,
+        "onPremisesSyncEnabled": true,
+        "onPremisesSamAccountName": "msteiner",
+        "signInSessionsValidFromDateTime": null,
+        "riskLevel": "none",
+        "riskState": "none"
+      },
+      "sources": ["active-directory", "defender-office", "entra-id"]
+    },
+    {
+      "id": "vulnerability:cve-2025-0411",
+      "kind": "vulnerability",
+      "displayName": "7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)",
+      "attributes": {
+        "pluginId": 214185,
+        "pluginName": "7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)",
+        "cve": ["CVE-2025-0411"],
+        "entityId": "vulnerability:cve-2025-0411",
+        "applicationId": "application:7-zip",
+        "installedVersion": "24.07",
+        "fixedVersion": "24.09",
+        "severity": "high",
+        "cvssV3BaseScore": 7.0,
+        "vpr": 8.4,
+        "exploitAvailable": true,
+        "state": "ACTIVE",
+        "firstFound": "2026-02-11T03:20:00Z",
+        "lastFound": "2026-10-20T02:14:00Z",
+        "path": "C:\\Program Files\\7-Zip\\7zFM.exe"
+      },
+      "sources": ["tenable"]
+    },
+    {
+      "id": "zone:office-clients",
+      "kind": "zone",
+      "displayName": "Office-Clients",
+      "attributes": {
+        "network": "192.0.2.0/24",
+        "firewall": "fw-zh-01"
+      },
+      "sources": ["fortigate"]
+    },
+    {
+      "id": "share:fs-zh01-mandates",
+      "kind": "share",
+      "displayName": "Mandate files of client Example Muster",
+      "attributes": {
+        "classification": "cid",
+        "clientName": "Example Muster",
+        "clientNumber": "CL-000-0042"
+      },
+      "sources": ["active-directory"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "user:jmeier",
+      "to": "device:laptop-zh-0412",
+      "kind": "logged_on_to",
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "from": "user:jmeier",
+      "to": "mail:7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13",
+      "kind": "received",
+      "sources": ["defender-office"]
+    },
+    {
+      "from": "user:msteiner",
+      "to": "mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30",
+      "kind": "received",
+      "sources": ["defender-office"]
+    },
+    {
+      "from": "process:laptop-zh-0412-7zfm-5124",
+      "to": "device:laptop-zh-0412",
+      "kind": "runs_on",
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "from": "process:laptop-zh-0412-7zfm-5124",
+      "to": "file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+      "kind": "executed",
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "from": "process:laptop-zh-0412-stealer-6420",
+      "to": "device:laptop-zh-0412",
+      "kind": "runs_on",
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "from": "process:laptop-zh-0412-stealer-6420",
+      "to": "file:e4a92c7f1b5d3086a2e4c9f71b5d3a08e6c2a4f9d1b7e305c8a2e6f4d0b9c713",
+      "kind": "executed",
+      "sources": ["defender-endpoint"]
+    },
+    {
+      "from": "process:laptop-zh-0412-stealer-6420",
+      "to": "ip:203.0.113.47",
+      "kind": "communicates_with",
+      "sources": ["defender-endpoint", "fortigate"]
+    },
+    {
+      "from": "domain:update-check.example",
+      "to": "ip:203.0.113.47",
+      "kind": "resolves_to",
+      "sources": ["anyrun", "threat-intel"]
+    },
+    {
+      "from": "application:7-zip",
+      "to": "device:laptop-zh-0412",
+      "kind": "runs_on",
+      "sources": ["tenable"]
+    },
+    {
+      "from": "device:laptop-zh-0412",
+      "to": "vulnerability:cve-2025-0411",
+      "kind": "has_vulnerability",
+      "sources": ["tenable"]
+    },
+    {
+      "from": "device:laptop-zh-0412",
+      "to": "zone:office-clients",
+      "kind": "located_in",
+      "sources": ["fortinac"]
+    },
+    {
+      "from": "device:laptop-zh-0412",
+      "to": "firewall_rule:fw-zh-01-88",
+      "kind": "allowed_by",
+      "sources": ["fortigate"]
+    },
+    {
+      "from": "user:jmeier",
+      "to": "group:gg-zh-client-advisory",
+      "kind": "member_of",
+      "sources": ["active-directory"]
+    },
+    {
+      "from": "group:gg-zh-client-advisory",
+      "to": "share:fs-zh01-mandates",
+      "kind": "grants_access_to",
+      "sources": ["active-directory"]
+    }
+  ]
+}

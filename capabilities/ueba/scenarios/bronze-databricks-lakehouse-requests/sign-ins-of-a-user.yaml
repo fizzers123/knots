@@ -1,0 +1,30 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An incident responder hunts the sign-ins of the affected user
+description: >-
+  Why: in SEC-INC-48213 the responder asks the bank's lakehouse where jmeier signed in
+  from over the last months, beyond what Entra ID keeps. The template answers entity ids,
+  times and counts only, and a hunt is a read that never changes the lakehouse.
+steps:
+  - id: sign-ins-of-jmeier
+    query: hunt
+    params:
+      templateId: sign_ins_of_user
+      entityId: user:jmeier
+      since: "2025-11-04T00:00:00Z"
+      until: "2026-11-04T00:00:00Z"
+    expect: { status: ok, worldChanged: false }
+  - id: proxy-hits-to-the-c2
+    query: hunt
+    params:
+      templateId: proxy_hits_to_ip
+      entityId: ip:203.0.113.47
+      since: "2025-11-04T00:00:00Z"
+      until: "2026-11-04T00:00:00Z"
+    expect: { status: ok, worldChanged: false }
+  - id: peer-baseline-of-finance
+    query: peer_baseline
+    params:
+      peerGroupId: group:gg-zh-finance
+      since: "2026-05-01"
+      until: "2026-11-01"
+    expect: { status: ok, worldChanged: false }

@@ -1,0 +1,53 @@
+[project]
+name = "vibesoar-api"
+version = "0.1.0"
+description = "FastAPI application"
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi==0.143.1",
+  "uvicorn[standard]==0.54.0",
+  "pydantic==2.14.1",
+  "pydantic-settings==2.16.0",
+  "authlib==1.9.1",
+  "joserfc==1.7.5",
+  "httpx==0.28.1",
+  "structlog==26.1.0",
+  "prometheus-client==0.26.0",
+  "vibesoar-contracts",
+  "vibesoar-db",
+  "vibesoar-policy",
+  "vibesoar-audit",
+  "vibesoar-markdown",
+  "vibesoar-connector-sdk",
+  "vibesoar-compliance",
+  "vibesoar-connectors-mock",
+  "vibesoar-knots-sdk",
+  "vibesoar-layers",
+  "vibesoar-attachments",
+]
+
+[project.scripts]
+vs-config = "vibesoar_api.config.cli:entry"
+vs-connectors = "vibesoar_api.connector_content.cli:entry"
+vs-notebooks = "vibesoar_api.notebooks.cli:entry"
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibesoar_api"]
+
+[tool.uv.sources]
+vibesoar-contracts = { workspace = true }
+vibesoar-db = { workspace = true }
+vibesoar-policy = { workspace = true }
+vibesoar-audit = { workspace = true }
+vibesoar-markdown = { workspace = true }
+vibesoar-connector-sdk = { workspace = true }
+vibesoar-compliance = { workspace = true }
+vibesoar-connectors-mock = { workspace = true }
+vibesoar-knots-sdk = { workspace = true }
+vibesoar-layers = { workspace = true }
+vibesoar-attachments = { workspace = true }

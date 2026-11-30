@@ -1,0 +1,43 @@
+{
+  "why": "One answer of the SQL Statement Execution API (INLINE, JSON_ARRAY) for the hunt template sign_ins_of_user: jmeier's sign-ins per source address in the window. The replay test maps each row by the manifest's column names and validates it as the lakehouse.hunt result (entity ids, times, one count); synthetic data only.",
+  "statement_id": "01ef9c2a-0000-4000-8000-00000000a001",
+  "status": { "state": "SUCCEEDED" },
+  "manifest": {
+    "format": "JSON_ARRAY",
+    "schema": {
+      "column_count": 5,
+      "columns": [
+        { "name": "user_id", "type_text": "STRING", "type_name": "STRING", "position": 0 },
+        { "name": "ip_id", "type_text": "STRING", "type_name": "STRING", "position": 1 },
+        { "name": "first_seen", "type_text": "TIMESTAMP", "type_name": "TIMESTAMP", "position": 2 },
+        { "name": "last_seen", "type_text": "TIMESTAMP", "type_name": "TIMESTAMP", "position": 3 },
+        { "name": "sign_ins", "type_text": "BIGINT", "type_name": "LONG", "position": 4 }
+      ]
+    },
+    "total_chunk_count": 1,
+    "chunks": [{ "chunk_index": 0, "row_offset": 0, "row_count": 2 }],
+    "total_row_count": 2,
+    "truncated": false
+  },
+  "result": {
+    "chunk_index": 0,
+    "row_offset": 0,
+    "row_count": 2,
+    "data_array": [
+      [
+        "user:jmeier",
+        "ip:198.51.100.10",
+        "2026-05-11T07:12:00.000000Z",
+        "2026-11-02T16:40:00.000000Z",
+        "212"
+      ],
+      [
+        "user:jmeier",
+        "ip:192.0.2.31",
+        "2026-08-19T09:31:00.000000Z",
+        "2026-08-19T09:31:00.000000Z",
+        "1"
+      ]
+    ]
+  }
+}

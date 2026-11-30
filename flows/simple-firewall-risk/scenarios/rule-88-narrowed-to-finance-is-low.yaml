@@ -1,0 +1,16 @@
+name: Rule 88 narrowed to the Finance clients is low
+description: >-
+  After SEC-INC-48213 the SOC proposes to narrow rule #88 back to Finance-Clients-Net, as
+  FW-REQ-31402 intended. No other rule is shadowed or in conflict, the traffic log is
+  complete and no flow of the last 90 days would be denied: low risk, acceptable.
+decisionInputs:
+  - subject: ticket:FW-CHG-48231
+    contextRef: payloads/narrow-rule-88.json
+lookupsRef: payloads/rulebase-fw-zh-01.json
+expect:
+  decisions:
+    - id: narrowing-is-low
+      subject: ticket:FW-CHG-48231
+      verdict: acceptable
+      riskClass: low
+      absentFindingKinds: [widens, conflict, blocks_traffic, usage_unknown, rulebase_unknown]

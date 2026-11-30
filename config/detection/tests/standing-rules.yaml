@@ -1,0 +1,38 @@
+suite: standing-rules
+why: KN-013's standing suppressions hide known noise and never a severe or reported signal.
+cases:
+  - id: denied-perimeter-traffic-is-suppressed
+    signal: { sourceId: fortianalyzer, kind: event, severity: low, title: Denied traffic }
+    standing: network-denied-traffic
+  - id: eicar-is-a-false-positive
+    signal: { sourceId: fortianalyzer, kind: alert, severity: low, title: EICAR_TEST_FILE detected }
+    standing: eicar-test-file
+  - id: a-remediated-threat-is-suppressed
+    signal: { sourceId: defender-xdr, kind: alert, severity: informational, title: Remediated }
+    standing: av-remediated
+  - id: a-mail-blocked-before-delivery-is-suppressed
+    signal: { sourceId: defender-office, kind: alert, severity: informational, title: Blocked mail }
+    standing: mail-blocked-before-delivery
+  - id: entra-risk-none-is-a-false-positive
+    signal:
+      { sourceId: entra-id-protection, kind: alert, severity: informational, title: Risk none }
+    standing: entra-risk-none
+  - id: dlp-monitoring-mode-is-suppressed
+    signal: { sourceId: dlp-gateway, kind: alert, severity: low, title: Policy match }
+    standing: dlp-monitoring-only
+  - id: informational-sentinel-rules-feed-hunts
+    signal: { sourceId: sentinel, kind: alert, severity: informational, title: Hunting rule }
+    standing: sentinel-hunting-rules
+  - id: a-high-eicar-alert-is-never-suppressed
+    pinned: true
+    signal:
+      { sourceId: fortianalyzer, kind: alert, severity: high, title: EICAR_TEST_FILE detected }
+    standing: none
+  - id: a-reported-mail-is-never-suppressed
+    pinned: true
+    signal:
+      { sourceId: report-phishing, kind: reported_mail, severity: low, title: Suspicious mail }
+    standing: none
+  - id: a-medium-sentinel-alert-reaches-triage
+    signal: { sourceId: sentinel, kind: alert, severity: medium, title: Impossible travel }
+    standing: none

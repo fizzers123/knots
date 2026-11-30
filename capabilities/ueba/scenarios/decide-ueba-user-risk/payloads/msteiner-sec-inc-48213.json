@@ -1,0 +1,24 @@
+{
+  "today": "2026-10-27",
+  "windowDays": 30,
+  "office": "Zurich",
+  "peerGroup": {
+    "id": "network-security-zurich",
+    "label": "Network Security, Zurich",
+    "size": 1
+  },
+  "sources": {
+    "signIns": true,
+    "fileActivity": false,
+    "hr": false,
+    "endpoint": true
+  },
+  "signInDays": [],
+  "signInPlaces": [],
+  "peerSignInDays": [],
+  "peerPlaces": [],
+  "fileActivity": [],
+  "peerFileReads": [],
+  "hrSignals": [],
+  "malwareAlerts": []
+}

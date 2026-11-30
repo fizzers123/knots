@@ -1,0 +1,2 @@
+# KNOTS_UPSTREAM_PROXY is empty (the default): no reverse proxy in front of Caddy. Caddy
+# believes no forwarding header; it sets X-Forwarded-For to the connection's address.

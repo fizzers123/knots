@@ -1,0 +1,19 @@
+# The steps of mail.block_sender of connectors/defender-office/scenarios/purge-phishing-wave.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: preview-purge, purge.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Purge the phishing wave and block its sender
+description: >-
+  Why: the invoice mail of SEC-INC-48213 went to two mailboxes. The analyst finds both by
+  sender, previews the purge, purges exactly those two messages and blocks the sending
+  domain; nothing else in Exchange Online changes.
+steps:
+  - id: find-by-sender
+    query: messages_by_sender
+    params: { sender: billing@invoices-portal.example }
+    expect: { count: 2, worldChanged: false }
+  - id: block-sender
+    action: mail.block_sender
+    params: { sender: invoices-portal.example, note: "SEC-INC-48213: phishing domain" }
+    expect: { status: ok, changed: [domain:invoices-portal.example] }

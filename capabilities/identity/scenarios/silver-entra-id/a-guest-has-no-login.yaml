@@ -1,0 +1,20 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A guest is a cloud account without a login, a user without a UPN is rejected
+description: >-
+  Why: UEBA matches cloud accounts by UPN; a guest has no KNOTS login but is still an
+  account of the tenant, a user without a UPN cannot be matched.
+silverInputs:
+  - { request: users, payloadRef: payloads/guest.json }
+  - { request: users, payloadRef: payloads/no-upn.json }
+expect:
+  records:
+    - id: the-guest
+      dataset: silver.cloud_accounts
+      fields:
+        userId: "user:guest@partner.example"
+        login: null
+        accountKind: cloud
+        riskLevel: low
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }
+  rejected:
+    - { id: no-upn, reason: schema }

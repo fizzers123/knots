@@ -1,0 +1,9 @@
+{
+  "sourceId": "active-directory",
+  "entityId": "group:gg-fs-zh01-finance-rw",
+  "kind": "group",
+  "displayName": "GG-FS-ZH01-Finance-RW",
+  "attributes": { "sAMAccountName": "GG-FS-ZH01-Finance-RW" },
+  "observedAt": "2026-10-28T09:00:00+00:00",
+  "position": 6
+}

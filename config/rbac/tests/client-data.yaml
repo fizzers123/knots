@@ -1,0 +1,94 @@
+# Client identifying data (CID): masked without clearance and need to know (NFR-07, G2, G3).
+suite: client-data
+why: banking secrecy; CID is revealed only to cleared people who work the item, or by a grant
+people: # synthetic subjects, never real users
+  l2-confidential: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  l2-cid: { roles: [analyst_l2], teams: [soc-l2], clearance: cid }
+  l2-cid-other-team: { roles: [analyst_l2], teams: [soc-l1], clearance: cid }
+  l1-internal: { roles: [analyst_l1], teams: [soc-l2], clearance: internal }
+  auditor: { roles: [auditor], clearance: confidential }
+  owner: { roles: [approver], clearance: cid }
+  granted: { roles: [analyst_l2], teams: [soc-l1], clearance: confidential, reveal: [cid-incident] }
+  admin-granted: { roles: [platform_admin], clearance: internal, reveal: [cid-incident] }
+resources:
+  cid-incident:
+    { kind: ticket, type: incident, state: contained, classification: cid, team: soc-l2 }
+  confidential-incident: { like: cid-incident, classification: confidential }
+  cid-access-request:
+    {
+      kind: ticket,
+      type: access_request,
+      state: waiting_for_approval,
+      classification: cid,
+      team: iam,
+      dataOwner: owner,
+    }
+cases:
+  - id: team-reads-cid-masked-without-clearance
+    who: l2-confidential
+    do: ticket.read
+    on: cid-incident
+    expect: allow_masked
+    why: the team works the incident; client data stays masked without cid clearance
+  - id: no-reveal-without-cid-clearance
+    who: l2-confidential
+    do: cid.reveal
+    on: cid-incident
+    expect: deny
+    reason: classification
+    pinned: true
+    why: CID is revealed only with cid clearance (G3)
+  - id: cleared-team-member-reveals
+    who: l2-cid
+    do: cid.reveal
+    on: cid-incident
+    expect: allow
+    why: cid clearance and work on the item
+  - id: cleared-but-not-on-the-item-never-reveals
+    who: l2-cid-other-team
+    do: cid.reveal
+    on: cid-incident
+    expect: deny
+    reason: out_of_scope
+    why: clearance alone is not need to know
+  - id: a-reveal-grant-opens-one-ticket
+    who: granted
+    do: cid.reveal
+    on: cid-incident
+    expect: allow
+    why: the audited per-ticket grant reveal:ticket:<id>
+  - id: internal-clearance-never-reads-confidential
+    who: l1-internal
+    do: ticket.read
+    on: confidential-incident
+    expect: deny
+    reason: classification
+    why: nothing above clearance is read (G2)
+  - id: auditor-reads-cid-masked
+    who: auditor
+    do: ticket.read
+    on: cid-incident
+    expect: allow_masked
+    why: internal audit reads every queue, client data masked
+  - id: auditor-never-reveals
+    who: auditor
+    do: cid.reveal
+    on: cid-incident
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: auditors read masked only (G3, G7)
+  - id: data-owner-reveals-on-their-request
+    who: owner
+    do: cid.reveal
+    on: cid-access-request
+    expect: allow
+    why: the data owner is involved in their request and cleared for cid
+  - id: admin-reads-no-cid-ticket
+    who: admin-granted
+    do: ticket.read
+    on: confidential-incident
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: a reveal grant is for one ticket; a platform admin reads no other business data (G6)

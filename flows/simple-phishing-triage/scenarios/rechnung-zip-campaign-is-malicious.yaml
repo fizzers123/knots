@@ -1,0 +1,25 @@
+name: The Rechnung ZIP campaign is malicious
+description: >-
+  Jana Meier and Martin Steiner report "Offene Rechnung 2026-10" from
+  billing@invoices-portal.example. SPF and DMARC fail, threat intelligence labels the
+  sender domain phishing, the attachment is a ZIP and the sandbox found it malicious
+  for the first report. Both reports are of the same mail, so each matches the campaign.
+  Both are malicious; the second one even before the sandbox verdict reaches it.
+lookupsRef: payloads/lookups.json
+decisionInputs:
+  - subject: signal:rpt-rechnung-jmeier
+    contextRef: payloads/rechnung-jmeier.json
+  - subject: signal:rpt-rechnung-msteiner
+    contextRef: payloads/rechnung-msteiner.json
+expect:
+  decisions:
+    - id: first-report
+      subject: signal:rpt-rechnung-jmeier
+      verdict: malicious
+      findingKinds:
+        [auth_failed, sender_reputation, risky_attachment, sandbox_verdict, campaign_match]
+    - id: second-report
+      subject: signal:rpt-rechnung-msteiner
+      verdict: malicious
+      findingKinds: [auth_failed, sender_reputation, campaign_match]
+      absentFindingKinds: [sandbox_verdict, auth_results_missing]

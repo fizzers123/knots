@@ -1,0 +1,21 @@
+name: A high Sentinel analytics alert becomes an incident with user, host and IP
+description: >-
+  Sentinel's SecurityAlert row carries its entities as a JSON string; the flow resolves
+  the account, the host and the attacker's address, and the high alert opens an incident
+  in SOC L1 with endpoint and identity context.
+inputs:
+  - product: sentinel
+    kind: alert
+    payloadRef: payloads/mailbox-rule.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: sentinel-alert
+      kind: alert
+      severity: high
+      entityRefs: [user:jmeier, device:laptop-zh-0412, ip:203.0.113.88]
+      titlePattern: "^Inbox forwarding rule created after a risky sign-in on LAPTOP-ZH-0412$"
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }
+  contextSections:
+    - { id: endpoint-section, kind: endpoint }
+    - { id: identity-section, kind: identity_risk }

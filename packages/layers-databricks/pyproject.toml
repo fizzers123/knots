@@ -1,0 +1,38 @@
+[project]
+name = "vibesoar-layers-databricks"
+version = "0.1.0"
+description = "The optional Databricks layer backend: a Bronze copy and the Silver history (LY-031)"
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = [
+  "httpx==0.28.1",
+  "prometheus-client==0.26.0",
+  "pydantic==2.14.1",
+  "pydantic-settings==2.16.0",
+  "sqlalchemy[asyncio]==2.1.4",
+  "structlog==26.1.0",
+  "vibesoar-connector-sdk",
+  "vibesoar-contracts",
+  "vibesoar-db",
+  "vibesoar-layers",
+  "vibesoar-policy",
+]
+
+# LAYERS L11: found by vs-layers and the worker's backend loader; installed only in the
+# image variant <tag>-lakehouse (build argument KNOTS_LAKEHOUSE=1).
+[project.entry-points."vibesoar.layer_backends"]
+databricks = "vibesoar_layers_databricks.adapter:adapter"
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibesoar_layers_databricks"]
+
+[tool.uv.sources]
+vibesoar-connector-sdk = { workspace = true }
+vibesoar-contracts = { workspace = true }
+vibesoar-db = { workspace = true }
+vibesoar-layers = { workspace = true }
+vibesoar-policy = { workspace = true }

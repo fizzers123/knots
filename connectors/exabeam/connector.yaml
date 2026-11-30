@@ -1,0 +1,58 @@
+# KNOTS connector definition, schema 1 (ADR 0018). Unknown keys are refused;
+# templates are literal text with {{ placeholders }} through code filters.
+# Exabeam New-Scale (FT-021): the external UEBA product whose risk score KNOTS shows as a
+# second, named score next to KNOTS Simple UEBA's, never blended. Modelled on Exabeam's
+# public API reference (vibesoar_connectors_mock.exabeam names it): OAuth client
+# credentials at /auth/v1/token (a JSON grant: the instance's grantEncoding is json), and
+# the Threat Center's alert search. The mock world serves it under /exabeam; at a bank's
+# own regional Exabeam API the base path is empty. Optional: never activated at first
+# start (FT-021).
+schemaVersion: 1
+id: exabeam
+product: "Exabeam New-Scale Security Operations Platform"
+capabilities: [ueba]
+auth: { scheme: oauth2_client_credentials, slot: api-token } # an API key and its secret (CG1)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+connector:
+  basePath: /exabeam
+  health: { request: health } # the product's own application health status
+  events: # the alerts grouped by user, read by UEBA's Silver schedule (silver-exabeam)
+    request: search_alerts
+    record:
+      id: /alertId
+      kind: { const: exabeam.alert }
+      occurredAt: /creationTimestamp
+      entityIds: { const: [] } # Exabeam names users by login; Silver makes the entity
+      payload: { from: "" }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health-consumption/v1/health/appStatus # the past 30 days by default
+    response: { model: status_ok } # a 200 is healthy; Exabeam has no KNOTS health shape
+  search_alerts:
+    effect: read # a POST: proven pure before it counts as a read (CG7)
+    method: POST
+    path: /threat-center/v1/search/alerts
+    body:
+      filter: 'groupedbyKey:"User"' # an alert grouped by user is about that user
+      fields: # only what the score and its rules need (data minimisation)
+        - alertId
+        - alertName
+        - creationTimestamp
+        - priority
+        - riskScore
+        - users
+        - groupedbyKey
+        - groupedbyValue
+        - useCases
+        - mitres
+        - rules
+      startTime: "{{ cursor.since | iso8601 }}"
+      endTime: "2099-12-31T23:59:59Z" # required; the template language has no "now" (FT-021)
+      limit: "{{ page.size }}"
+      orderBy: ["creationTimestamp ASC"] # oldest first: a cut at the limit loses the newest
+    response: { envelope: { list: rows } }
+    paging: { strategy: none } # one search per tick: the API has no paging, only a limit
+limits: { pageSize: 500, maxPages: 1 } # 500 alerts a tick; published limits in capability.yaml

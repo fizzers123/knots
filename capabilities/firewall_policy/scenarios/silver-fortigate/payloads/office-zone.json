@@ -1,0 +1,9 @@
+{
+  "network": "192.0.2.0/24",
+  "firewall": "fw-zh-01",
+  "@knots.entity": {
+    "entityId": "zone:office-clients",
+    "kind": "zone",
+    "displayName": "Office-Clients"
+  }
+}

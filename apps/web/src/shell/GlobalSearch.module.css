@@ -1,0 +1,157 @@
+/* The sunken search field of the top bar (ADR 0020 U1): icon, text, the Ctrl K key. */
+.search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 2.75rem;
+  max-width: 40rem;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 0.625rem;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  height: 2rem;
+  padding: 0 4rem 0 2rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  border-radius: 0;
+  background: var(--color-raised);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* "Ctrl K" as a small raised key at the right end of the field. */
+.key {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  padding: 0.1875rem 0.3125rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+  color: var(--color-text);
+  font: var(--font-weight-semibold) 0.68rem / 1 var(--font-mono);
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 40rem) {
+  .search {
+    flex-basis: 0;
+  }
+
+  .input {
+    padding-right: 0.5rem;
+  }
+
+  .key {
+    display: none;
+  }
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: var(--z-popover);
+  max-height: min(28rem, 70vh);
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-well);
+  box-shadow: var(--shadow-md);
+}
+
+.group + .group {
+  margin-top: var(--space-2);
+}
+
+.groupLabel {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+/* The active option is the keyboard focus inside the listbox: same ring as :focus-visible. */
+.option[aria-selected="true"] {
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.optionTitle {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.option[aria-selected="true"] .optionMeta {
+  color: inherit;
+}
+
+.optionId {
+  font-family: var(--font-mono);
+}
+
+.kind {
+  font-weight: var(--font-weight-semibold);
+}
+
+.status,
+.error {
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.status {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}

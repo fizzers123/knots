@@ -1,0 +1,443 @@
+/* Admin → Topology (GP-011). Tokens only, both themes; the SVG is coloured with classes
+   (no inline style, strict CSP). */
+
+.headline {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.headline em {
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+.formula {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.simulated {
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-border);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.metric dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.metric dd {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.metricMesh dd {
+  color: var(--color-warning);
+}
+
+.metricStar dd {
+  color: var(--color-accent);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 64rem) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.graph,
+.panel,
+.section {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.panel > * + *,
+.section > * + * {
+  margin-top: var(--space-3);
+}
+
+.graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- the star -------------------------------------------------------------------------- */
+
+.hubDisc {
+  fill: var(--color-accent-subtle);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.hubText {
+  fill: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.hubSub {
+  fill: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.decor {
+  pointer-events: none;
+}
+
+.groupArc {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 54;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.groupLabel {
+  fill: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.edge {
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.edge_ok {
+  stroke: var(--color-accent);
+}
+
+.edge_degraded {
+  stroke: var(--color-warning);
+  stroke-dasharray: 7 5;
+}
+
+.edge_down,
+.edge_circuit_open {
+  stroke: var(--color-danger);
+  stroke-dasharray: 3 5;
+}
+
+.edgeDim {
+  opacity: 0.25;
+}
+
+.arrow_ok {
+  fill: var(--color-accent);
+}
+
+.arrow_degraded {
+  fill: var(--color-warning);
+}
+
+.arrow_down,
+.arrow_circuit_open {
+  fill: var(--color-danger);
+}
+
+.node {
+  cursor: pointer;
+}
+
+.nodeDisc {
+  fill: var(--color-surface);
+  stroke-width: 2.2;
+}
+
+.disc_ok {
+  stroke: var(--color-success);
+}
+
+.disc_degraded {
+  stroke: var(--color-warning);
+}
+
+.disc_down,
+.disc_circuit_open {
+  stroke: var(--color-danger);
+}
+
+.discSimulated {
+  stroke-dasharray: 4 3;
+}
+
+.node:hover .nodeDisc,
+.node:focus-visible .nodeDisc {
+  stroke-width: 4;
+}
+
+.node:focus-visible .nodeDisc {
+  stroke: var(--color-focus);
+}
+
+.nodeSelected .nodeDisc {
+  fill: var(--color-accent-subtle);
+  stroke-width: 4;
+}
+
+.nodeCode {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.nodeLabel {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  dominant-baseline: central;
+}
+
+.stateDot_ok {
+  fill: var(--color-success);
+}
+
+.stateDot_degraded {
+  fill: var(--color-warning);
+}
+
+.stateDot_down,
+.stateDot_circuit_open {
+  fill: var(--color-danger);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* --- panel ------------------------------------------------------------------------------ */
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-1) 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.list > li:last-child {
+  border-bottom: 0;
+}
+
+/* GP-013: the admin button style on a link to the flow. */
+.flowLink {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+/* --- tables, totals, live strip ----------------------------------------------------------- */
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-sunken);
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.rowButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.totals > * > * + * {
+  margin-top: var(--space-2);
+}
+
+.strip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.strip > li {
+  display: grid;
+  grid-template-columns: 6rem 8rem minmax(0, 1fr) 5rem 6rem;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 48rem) {
+  .strip > li {
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+  }
+
+  .stripHideNarrow {
+    display: none;
+  }
+}
+
+.stripTime,
+.stripDuration {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.stripWhat {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}

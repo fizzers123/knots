@@ -1,0 +1,12 @@
+# gitleaks configuration (VS-040). Used by `make secrets` and the CI job `secrets:gitleaks`.
+# The default rules stay on; every allowlist entry below names the triage that justifies it.
+title = "KNOTS gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Idempotency keys derived from ticket ids (sec-inc-48213-isolate-1) are request identifiers, not secrets (VS-040 triage of generic-api-key hits in the contract fixtures). Only the rule's own match is tested, and only ticket-id shaped values pass."
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''^(?:idempotencyKey|idempotency_key)["']?\s*[:=]\s*["'](?:sec|fw|acc|svc)-[a-z]{3}-\d{5}(?:-[a-z0-9]+)*["']$''']

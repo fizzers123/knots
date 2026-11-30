@@ -1,0 +1,65 @@
+suite: risk-method
+why: >-
+  The bank's risk method (ADR 0028 PD2): the rating the matrix suggests for a likelihood and
+  a severity, raised by the floors. Exact: a changed cell or floor fails a case here, and
+  changing a case needs the owner's approval.
+cases:
+  - id: low-low-is-unlikely
+    pinned: true
+    likelihood: low
+    severity: low
+    categories: [contact]
+    rating: unlikely
+    inputs: [matrix_low_low]
+  - id: medium-medium-is-risk
+    likelihood: medium
+    severity: medium
+    categories: [contact]
+    rating: risk
+  - id: high-high-is-high
+    pinned: true
+    likelihood: high
+    severity: high
+    categories: [contact]
+    rating: high
+  - id: credentials-raise-the-severity-to-medium
+    why: PD2, "special_category, criminal_proceedings or credentials in the categories, severity at least medium".
+    pinned: true
+    likelihood: medium
+    severity: low
+    categories: [contact, credentials]
+    rating: risk
+    inputs: [matrix_medium_medium, floor_sensitive_or_credentials]
+  - id: special-category-raises-the-severity-to-medium
+    likelihood: low
+    severity: low
+    categories: [special_category]
+    rating: unlikely
+    inputs: [matrix_low_medium, floor_sensitive_or_credentials]
+  - id: criminal-proceedings-raise-the-severity-to-medium
+    likelihood: high
+    severity: low
+    categories: [criminal_proceedings]
+    rating: high
+  - id: client-identifying-data-is-at-least-high-severity
+    why: PD2, "client_identifying (bank client confidentiality), severity at least high in the demo data".
+    pinned: true
+    likelihood: low
+    severity: low
+    categories: [client_identifying]
+    rating: risk
+    inputs: [matrix_low_high, floor_client_identifying]
+  - id: a-floor-never-lowers-a-higher-severity
+    likelihood: medium
+    severity: high
+    categories: [credentials]
+    rating: high
+    inputs: [matrix_medium_high]
+  - id: mailbox-of-48213-is-high
+    why: >-
+      PD9, the stealer of SEC-INC-48213: contact data and invoices with IBANs, credentials;
+      follow-up phishing and invoice fraud are likely and serious.
+    likelihood: high
+    severity: medium
+    categories: [contact, account_financial, credentials]
+    rating: high

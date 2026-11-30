@@ -1,0 +1,12 @@
+# Silver scenario (AN-032), synthetic data only.
+name: An AND pattern is kept, not matchable, with its reason
+description: >-
+  Why: KNOTS matches a single comparison or an OR of them; the invoice ZIP's hash AND
+  file name stays visible to the analyst but never fires a detection (ADR 0030 CT2).
+silverInputs:
+  - { request: feed, payloadRef: payloads/and-indicator.json }
+expect:
+  records:
+    - id: kept
+      dataset: silver.cti_indicators
+      fields: { matchable: false, notMatchableReason: operator_not_supported }

@@ -1,0 +1,14 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown message is refused, nothing is purged
+description: >-
+  Why: a purge must only ever delete the messages it names. A message id that does not
+  exist is refused and no mailbox changes; a sender without mail finds nothing.
+steps:
+  - id: purge-unknown-message
+    action: mail.purge
+    params: { messageIds: ["mail:00000000-0000-4000-8000-000000000000"], purgeType: softDelete }
+    expect: { status: refused, worldChanged: false }
+  - id: sender-without-mail
+    query: messages_by_sender
+    params: { sender: nobody@unknown-sender.example }
+    expect: { status: ok, count: 0, worldChanged: false }

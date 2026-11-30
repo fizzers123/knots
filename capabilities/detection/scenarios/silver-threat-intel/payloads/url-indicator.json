@@ -1,0 +1,10 @@
+{
+  "value": "https://nb036-url.example/",
+  "type": "url",
+  "confidence": 50,
+  "@knots.entity": {
+    "entityId": "domain:nb036-url.example",
+    "kind": "domain",
+    "displayName": "nb036-url.example"
+  }
+}

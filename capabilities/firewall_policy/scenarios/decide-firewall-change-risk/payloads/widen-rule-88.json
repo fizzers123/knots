@@ -1,0 +1,56 @@
+{
+  "ruleId": "firewall_rule:fw-zh-01-88",
+  "firewallId": "device:fw-zh-01",
+  "kind": "widen",
+  "current": {
+    "policyId": 88,
+    "name": "Office-Clients-to-Srv-Finance-SMB",
+    "sourceZoneId": "zone:office-clients",
+    "destinationZoneId": "zone:srv-finance",
+    "sourceAddresses": [
+      {
+        "name": "Finance-Clients-Net",
+        "network": "192.0.2.128/28"
+      }
+    ],
+    "destinationAddresses": [
+      {
+        "name": "FS-ZH01",
+        "network": "198.51.100.20/32"
+      }
+    ],
+    "services": ["SMB"],
+    "ports": [445],
+    "action": "accept",
+    "enabled": true
+  },
+  "proposed": {
+    "policyId": 88,
+    "name": "Office-Clients-to-Srv-Finance-SMB",
+    "sourceZoneId": "zone:office-clients",
+    "destinationZoneId": "zone:srv-finance",
+    "sourceAddresses": [
+      {
+        "name": "Office-Clients-Net",
+        "network": "192.0.2.0/24"
+      }
+    ],
+    "destinationAddresses": [
+      {
+        "name": "FS-ZH01",
+        "network": "198.51.100.20/32"
+      }
+    ],
+    "services": ["SMB"],
+    "ports": [445],
+    "action": "accept",
+    "enabled": true
+  },
+  "usage": {
+    "windowDays": 90,
+    "complete": true,
+    "hits": 412,
+    "affectedFlows": 0,
+    "affectedSources": 0
+  }
+}

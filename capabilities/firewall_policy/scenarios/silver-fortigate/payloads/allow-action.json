@@ -1,0 +1,42 @@
+{
+  "policyid": 9036,
+  "name": "Scenario-Allow",
+  "srcintf": [
+    {
+      "name": "Office-Clients"
+    }
+  ],
+  "dstintf": [
+    {
+      "name": "Srv-Finance"
+    }
+  ],
+  "srcaddr": [
+    {
+      "name": "Office-Clients-Net"
+    }
+  ],
+  "dstaddr": [
+    {
+      "name": "FS-ZH01"
+    }
+  ],
+  "service": [
+    {
+      "name": "SMB"
+    }
+  ],
+  "action": "allow",
+  "status": "enable",
+  "logtraffic": "all",
+  "comments": "FW-REQ-31402: Finance only. Opened to all clients until FSSO is live.",
+  "provenance": null,
+  "hitCount": 48918,
+  "lastHit": "2026-10-28T08:46:30Z",
+  "firewall": "fw-zh-01",
+  "@knots.entity": {
+    "entityId": "firewall_rule:fw-zh-01-9036",
+    "kind": "firewall_rule",
+    "displayName": "fw-zh-01 #9036"
+  }
+}

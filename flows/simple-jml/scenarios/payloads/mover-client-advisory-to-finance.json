@@ -1,0 +1,16 @@
+{
+  "lifecycle": "mover",
+  "fromTemplateId": "client-advisor",
+  "fromTemplateGroupIds": ["gg-zh-office-users", "gg-zh-client-advisory"],
+  "toTemplateId": "finance-accountant",
+  "toTemplateGroupIds": [
+    "gg-zh-office-users",
+    "gg-zh-finance",
+    "gg-fs-zh01-finance-rw",
+    "sg-m365-finance-apps"
+  ],
+  "held": [
+    { "entitlementId": "gg-zh-office-users", "kind": "directory_group" },
+    { "entitlementId": "gg-zh-client-advisory", "kind": "directory_group" }
+  ]
+}

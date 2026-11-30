@@ -1,0 +1,10 @@
+{
+  "why": "Defender's answer to the lookup of LAPTOP-ZH-0412 by its DNS name: exactly one machine, so the script isolates it by its id. Synthetic data only.",
+  "value": [
+    {
+      "id": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+      "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+      "healthStatus": "Active"
+    }
+  ]
+}

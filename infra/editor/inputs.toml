@@ -1,0 +1,60 @@
+# The editor image's pinned inputs (NB-073, ADR 0022 E1, E6). Every file is fetched once
+# from its official source by `editor_inputs.py fetch`, checked against its SHA-256 and kept
+# in the vendored cache (vendor/editor/, git-ignored); the image is then built from that
+# cache with no network. A new version is a change of this file: version, url, sha256,
+# published, and `pinned` (each input must be at least two weeks old on that day).
+# Extensions come from Open VSX (the registry for VS Code builds other than Microsoft's;
+# the Visual Studio Marketplace's terms allow its extensions in Microsoft's products only).
+
+pinned = 2026-11-07
+
+[base]
+# The Python of the kernel and its launcher; the same base as the backend's flow sandbox
+# and the authoring container (infra/notebooks). Must be present: docker pull once, or
+# docker load on an air-gapped host (README, "Offline").
+image = "python:3.13.18-slim-trixie"
+
+[code-server]
+version = "4.143.1"
+code = "1.143.1"
+file = "code-server-4.143.1-linux-amd64.tar.gz"
+url = "https://github.com/coder/code-server/releases/download/v4.143.1/code-server-4.143.1-linux-amd64.tar.gz"
+sha256 = "614877cf71005f14ea252bd2d9b1c12237cf7d73681ef150f0dff7f13849fdb5"
+license = "MIT"
+published = 2026-10-23
+
+[[extension]]
+id = "ms-toolsai.jupyter"
+version = "2025.9.1"
+platform = "universal"
+file = "ms-toolsai.jupyter-2025.9.1.vsix"
+url = "https://open-vsx.org/api/ms-toolsai/jupyter/2025.9.1/file/ms-toolsai.jupyter-2025.9.1.vsix"
+sha256 = "110660656944c4ab0ff687db488c2e8c59c67ec121dcf09bcaa54b6edd9ce71f"
+license = "MIT"
+published = 2025-10-14
+enabled = true
+
+[[extension]]
+id = "ms-python.python"
+version = "2026.4.0"
+platform = "universal"
+file = "ms-python.python-2026.4.0.vsix"
+url = "https://open-vsx.org/api/ms-python/python/2026.4.0/file/ms-python.python-2026.4.0.vsix"
+sha256 = "232aeafb01f069824fdd92d3e628c1c442bbcfa1d3cc945ff97076340bb2b4a6"
+license = "MIT"
+published = 2026-03-13
+enabled = true
+
+[[extension]]
+# Anthropic's commercial terms: the licence exception is NB-075's (licenses-allowlist.toml,
+# accepted by the user on 2026-11-06). Bundled, and disabled until a platform admin
+# switches on the connector ai-assistant (ADR 0022 E5, NB-075).
+id = "anthropic.claude-code"
+version = "2.1.309"
+platform = "linux-x64"
+file = "anthropic.claude-code-2.1.309-linux-x64.vsix"
+url = "https://open-vsx.org/api/Anthropic/claude-code/linux-x64/2.1.309/file/Anthropic.claude-code-2.1.309@linux-x64.vsix"
+sha256 = "fd2c304ad7bbfc76b1e6f6fc2275a79f241986f46c0aa330b74bef23d74e4dd7"
+license = "LicenseRef-Anthropic-Commercial-Terms"
+published = 2026-10-22
+enabled = false

@@ -1,0 +1,8 @@
+{
+  "id": "nb036-no-dns-0001",
+  "@knots.entity": {
+    "entityId": "device:nb036-no-dns",
+    "kind": "device",
+    "displayName": "NB036-NO-DNS"
+  }
+}

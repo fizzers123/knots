@@ -1,0 +1,20 @@
+{
+  "hostName": "LAPTOP-ZH-0388",
+  "ipAddress": "192.0.2.61",
+  "macAddress": "00:00:5E:00:53:12",
+  "switch": "SW-ZH-3F-02",
+  "port": "Gi1/0/17",
+  "vlan": 120,
+  "registeredUser": "msteiner",
+  "posture": "Compliant",
+  "role": "Corporate-Client",
+  "connectionType": "wired",
+  "zoneId": "device:fs-zh01",
+  "quarantined": false,
+  "lastSeen": null,
+  "@knots.entity": {
+    "entityId": "device:laptop-zh-0388",
+    "kind": "device",
+    "displayName": "LAPTOP-ZH-0388"
+  }
+}

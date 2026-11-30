@@ -1,0 +1,843 @@
+# Canary definitions (LIVE L7 level 4, ADR 0015): one per flow and per automation rule.
+#
+# Each event is published into PROD's source in the product's own shape, in the canary
+# namespace only (198.51.100.250-.254, canary-*.example, keys starting with canary-).
+# `entityIds` is the explicit list of the canary's entities (security review LR-1): the
+# run registers its signal ids and these entities before injecting, and the intake makes
+# a signal `testing` only when it was registered and names nothing else. List every
+# entity the flow derives from the event ({run} is filled per run, e.g. the mail id).
+# Accounts use the bank's internal domain so they resolve to `user:canary-...`.
+# Each definition has entities of its own, so canaries of different flows that run at
+# the same time never correlate into one canary item.
+#
+# Tokens: {run} {uuid} {at} {atLocal} {epoch} (see definitions.py).
+canaries:
+  # --- Source flows (stage normalise) ---------------------------------------------------
+  - id: flow-sentinel
+    name: Microsoft Sentinel flow
+    flowId: sentinel
+    sourceId: sentinel
+    events:
+      - kind: alert
+        entityIds: [device:canary-sentinel-01, user:canary-sentinel, ip:198.51.100.251]
+        payload:
+          SystemAlertId: canary-sentinel-{run}
+          AlertName: "KNOTS canary: synthetic sign-in anomaly"
+          AlertSeverity: High
+          StartTime: "{at}"
+          Tactics: InitialAccess
+          Techniques: '["T1078"]'
+          Entities: '[{"Type":"host","HostName":"canary-sentinel-01"},{"Type":"account","Name":"canary-sentinel","UPNSuffix":"privatbank.example"},{"Type":"ip","Address":"198.51.100.251"}]'
+    contextSections:
+      - kind: endpoint
+      - kind: identity_risk
+
+  - id: flow-defender-xdr
+    name: Microsoft Defender XDR flow
+    flowId: defender-xdr
+    sourceId: defender-xdr
+    events:
+      - kind: alert
+        entityIds: [device:canary-xdr-01, user:canary-xdr, ip:198.51.100.250]
+        payload:
+          # Graph's alert id is the item's id (CN-031: the native shape of defender-xdr
+          # v2 reads the id and the creation time from the record itself).
+          id: canary-{run}-0
+          createdDateTime: "{at}"
+          title: "KNOTS canary: synthetic credential theft"
+          severity: high
+          category: CredentialAccess
+          firstActivityDateTime: "{at}"
+          mitreTechniques: [T1555.003]
+          evidence:
+            - "@odata.type": "#microsoft.graph.security.deviceEvidence"
+              deviceDnsName: canary-xdr-01.canary-corp.example
+            - "@odata.type": "#microsoft.graph.security.userEvidence"
+              userAccount:
+                userPrincipalName: canary-xdr@privatbank.example
+            - "@odata.type": "#microsoft.graph.security.ipEvidence"
+              ipAddress: 198.51.100.250
+    contextSections:
+      - kind: endpoint
+      - kind: identity_risk
+
+  - id: flow-defender-office
+    name: Defender for Office 365 flow
+    flowId: defender-office
+    sourceId: defender-office
+    events:
+      - kind: alert
+        entityIds: [user:canary-office, domain:canary-mail.example]
+        payload:
+          AlertId: canary-office-{run}
+          Name: "KNOTS canary: synthetic malicious URL click"
+          Severity: High
+          AlertTime: "{at}"
+          Data:
+            recipient: canary-office@privatbank.example
+            sender: canary-sender@canary-mail.example
+    contextSections:
+      - kind: identity_risk
+
+  - id: flow-entra-id-protection
+    name: Entra ID Protection flow
+    flowId: entra-id-protection
+    sourceId: entra-id-protection
+    events:
+      - kind: alert
+        entityIds: [user:canary-entra, ip:198.51.100.252]
+        payload:
+          id: canary-entra-{run}
+          riskEventType: unfamiliarFeatures
+          riskLevel: high
+          detectedDateTime: "{at}"
+          userPrincipalName: canary-entra@privatbank.example
+          ipAddress: 198.51.100.252
+    contextSections:
+      - kind: identity_risk
+
+  - id: flow-fortianalyzer
+    name: FortiAnalyzer flow
+    flowId: fortianalyzer
+    sourceId: fortianalyzer
+    events:
+      - kind: alert
+        entityIds: [ip:198.51.100.253, ip:198.51.100.254]
+        payload:
+          alertid: canary-faz-{run}
+          alerttime: "{epoch}"
+          logtype: ips
+          severity: high
+          attack: KNOTS canary synthetic exploit attempt
+          devname: canary-fgt-01
+          srcip: 198.51.100.253
+          dstip: 198.51.100.254
+
+  - id: flow-dlp-gateway
+    name: DLP gateway flow
+    flowId: dlp-gateway
+    sourceId: dlp-gateway
+    events:
+      - kind: alert
+        entityIds: [user:canary-dlp, device:canary-dlp-01]
+        payload:
+          incident_id: canary-dlp-{run}
+          detected_at: "{atLocal}"
+          policy_name: KNOTS canary policy
+          action: blocked
+          severity: 3
+          classification_tag: confidential
+          user:
+            login: canary-dlp@privatbank.example
+          device: canary-dlp-01
+    contextSections:
+      - kind: endpoint
+
+  - id: flow-report-phishing
+    name: Report phishing mailbox flow
+    flowId: report-phishing
+    sourceId: report-phishing
+    events:
+      - kind: reported_mail
+        entityIds:
+          - user:canary-phish
+          - domain:canary-mail.example
+          - mail:canary-msg-{run}.canary-mail.example
+        payload:
+          messageId: <canary-msg-{run}.canary-mail.example>
+          reportedBy: canary-phish@privatbank.example
+          reportedAt: "{at}"
+          verdictHint: phish
+          original:
+            from: canary-sender@canary-mail.example
+            subject: KNOTS canary test mail
+            attachments: []
+    contextSections:
+      - kind: email
+
+  - id: flow-portal
+    name: Staff portal flow
+    flowId: portal
+    sourceId: portal
+    # Portal reports arrive linked to the portal's own work item; read from the source
+    # they correlate into nothing, so the canary checks the signal only.
+    workItem: false
+    events:
+      - kind: portal_report
+        entityIds: [user:canary-portal, device:canary-portal-01]
+        payload:
+          reportId: "{uuid}"
+          submittedAt: "{at}"
+          submittedBy: canary-portal
+          category: malware
+          deviceName: canary-portal-01
+
+  # --- Enrichment flow -------------------------------------------------------------------
+  - id: flow-cmdb-service-context
+    name: CMDB service context flow
+    flowId: cmdb-service-context
+    sourceId: defender-xdr
+    events:
+      - kind: alert
+        entityIds: [device:canary-cmdb-01, user:canary-cmdb]
+        payload:
+          id: canary-{run}-0 # the item's id, as Graph's alert id (CN-031)
+          createdDateTime: "{at}"
+          title: "KNOTS canary: synthetic alert for the CMDB enrichment"
+          severity: high
+          category: Execution
+          firstActivityDateTime: "{at}"
+          evidence:
+            - "@odata.type": "#microsoft.graph.security.deviceEvidence"
+              deviceDnsName: canary-cmdb-01.canary-corp.example
+            - "@odata.type": "#microsoft.graph.security.userEvidence"
+              userAccount:
+                userPrincipalName: canary-cmdb@privatbank.example
+    contextSections:
+      - kind: endpoint
+    requireFlowRun: true
+    flowSteps: [context_sections]
+
+  # --- Decision flows (KNOTS Simple, SIMPLE S3) ------------------------------------------
+  # A decision canary requests one decision about a canary subject in PROD (testing,
+  # bound to the run) and checks that the PROD version decided it as expected, not the
+  # KNOTS default. The subject and every value in the context stay in the namespace.
+  - id: flow-simple-sample-score
+    name: KNOTS Simple sample score flow
+    flowId: simple-sample-score
+    decision:
+      point: sample_score
+      subject: user:canary-sample-{run}
+      context: { failedSignIns: 6, newCountries: 2, privileged: true }
+      expect: { verdict: review, scoreMin: 60 }
+
+  # KNOTS Simple Phishing Triage (SM-014): a reported canary phish must be malicious.
+  - id: flow-simple-phishing-triage
+    name: KNOTS Simple Phishing Triage flow
+    flowId: simple-phishing-triage
+    decision:
+      point: phishing_triage
+      subject: signal:canary-phishing-{run}
+      context:
+        sender: domain:canary-phish.example
+        senderReputation: { labels: [phishing], confidence: 90 }
+        authResults: { spf: fail, dkim: none, dmarc: fail }
+        attachments: [{ extension: zip, sandboxVerdict: malicious }]
+        campaign: { otherReports: 0, otherReporters: 0 }
+      expect: { verdict: malicious }
+  # KNOTS Simple Firewall Rule Management (SM-011). The canary firewall has no rules in
+  # PROD, so the change risk flow must fail closed on it (rulebase_unknown): unknown with
+  # risk high, decided by the PROD version, not by the KNOTS fallback.
+  - id: flow-simple-firewall-risk
+    name: KNOTS Simple Firewall Rule Management change risk flow
+    flowId: simple-firewall-risk
+    decision:
+      point: firewall_change_risk
+      subject: ticket:canary-fw-chg-{run}
+      context:
+        ruleId: firewall_rule:canary-fw-01-10
+        firewallId: device:canary-fw-01
+        kind: narrow
+        current:
+          policyId: 10
+          name: canary-rule
+          sourceZoneId: zone:canary-clients
+          destinationZoneId: zone:canary-servers
+          sourceAddresses: [{ name: canary-clients, network: 198.51.100.250/31 }]
+          destinationAddresses: [{ name: canary-server, network: 198.51.100.254/32 }]
+          services: [SMB]
+          ports: [445]
+          action: accept
+          enabled: true
+        proposed:
+          policyId: 10
+          name: canary-rule
+          sourceZoneId: zone:canary-clients
+          destinationZoneId: zone:canary-servers
+          sourceAddresses: [{ name: canary-client, network: 198.51.100.250/32 }]
+          destinationAddresses: [{ name: canary-server, network: 198.51.100.254/32 }]
+          services: [SMB]
+          ports: [445]
+          action: accept
+          enabled: true
+        usage: { windowDays: 90, complete: true, hits: 3, affectedFlows: 0, affectedSources: 0 }
+      expect: { verdict: unknown, riskClass: high }
+
+  - id: flow-simple-firewall-recert
+    name: KNOTS Simple Firewall Rule Management recertification flow
+    flowId: simple-firewall-recert
+    decision:
+      point: firewall_recertification
+      subject: firewall_rule:canary-fw-01-{run}
+      context:
+        ruleId: firewall_rule:canary-fw-01-11
+        policy:
+          policyId: 11
+          name: canary-rule
+          sourceZoneId: zone:canary-clients
+          destinationZoneId: zone:canary-servers
+          sourceAddresses: [{ name: canary-clients, network: 198.51.100.250/31 }]
+          destinationAddresses: [{ name: canary-server, network: 198.51.100.254/32 }]
+          services: [SMB]
+          ports: [445]
+          action: accept
+          enabled: true
+        orphaned: true
+        hits90d: 3
+        lastHitAt: "{at}"
+        assessedAt: "{at}"
+      expect: { verdict: selected, riskClass: medium }
+  # KNOTS Simple UEBA (SM-010): a canary user whose only factor is malware on its own
+  # device, as jmeier in SEC-INC-48213: 14 of 100, likely victim.
+  - id: flow-simple-ueba
+    name: KNOTS Simple UEBA flow
+    flowId: simple-ueba
+    decision:
+      point: ueba_user_risk
+      subject: user:canary-ueba-{run}
+      context:
+        today: "2026-01-01"
+        windowDays: 30
+        office: Canary Office
+        peerGroup: { id: canary-ueba-peers, label: "KNOTS canary peers", size: 2 }
+        sources: { signIns: true, fileActivity: true, hr: true, endpoint: true }
+        peerSignInDays: [[]]
+        malwareAlerts:
+          - { day: "2026-01-01", device: CANARY-UEBA-01, threat: KNOTS canary }
+      expect: { verdict: likely_victim, scoreMin: 14, scoreMax: 14 }
+  # KNOTS Simple Detection (SM-013): a canary 7-Zip extraction without Mark-of-the-Web;
+  # passes when the PROD version of simple-detection decided it (not the KNOTS default).
+  - id: flow-simple-detection
+    name: KNOTS Simple Detection flow
+    flowId: simple-detection
+    decision:
+      point: detection_rules
+      subject: signal:canary-detection-{run}
+      context:
+        sourceId: defender-endpoint
+        kind: device_event
+        eventId: canary-detection-{run}
+        occurredAt: "{at}"
+        entityRefs: ["device:canary-detection-{run}"]
+        payload:
+          actionType: FileCreated
+          fileName: canary-detection.exe
+          initiatingProcessFileName: 7zG.exe
+          zoneIdentifierPropagated: false
+  # KNOTS Simple Identity Governance (SM-012): an access request whose person already
+  # holds the conflicting entitlement, and a leaver with one group to remove.
+  - id: flow-simple-sod
+    name: KNOTS Simple Identity Governance SoD flow
+    flowId: simple-sod
+    decision:
+      point: identity_sod
+      subject: ticket:canary-sod-{run}
+      context:
+        entitlementId: canary-release
+        entitlementKind: application_role
+        riskClass: medium
+        holdings: [{ entitlementId: canary-entry, heldSince: "2026-01-01T00:00:00Z" }]
+        catalogConflicts: []
+      expect: { verdict: acceptable, riskClass: medium }
+  - id: flow-simple-jml
+    name: KNOTS Simple Identity Governance joiner, mover, leaver flow
+    flowId: simple-jml
+    decision:
+      point: identity_jml
+      subject: ticket:canary-jml-{run}
+      context:
+        lifecycle: leaver
+        held: [{ entitlementId: canary-group, kind: directory_group }]
+      expect: { verdict: review, riskClass: medium }
+
+  # SM-020: a known exploited CVE on a synthetic internet-facing tier-0 PROD host; the
+  # flow raises it to critical, the KNOTS default would keep the priority (high).
+  - id: flow-simple-vuln-priority
+    name: KNOTS Simple Vulnerability Prioritisation flow
+    flowId: simple-vuln-priority
+    decision:
+      point: vulnerability_priority
+      subject: ticket:canary-vuln-{run}
+      context:
+        cves: [CVE-2026-0001]
+        cvss: 9.8
+        knownExploited: true
+        exploitAvailable: true
+        priority: high
+        hosts:
+          - deviceId: device:canary-vuln-01
+            environment: PROD
+            criticality: tier0
+            zoneId: zone:dmz-canary
+      expect: { verdict: acceptable, riskClass: critical }
+
+  # --- Automation rules (always a dry run for testing items) -----------------------------
+  - id: automation-isolate-critical-edr
+    name: Isolate on critical EDR alerts
+    automationId: isolate-critical-edr
+    sourceId: defender-xdr
+    events:
+      - kind: alert
+        entityIds: [device:canary-edr-01, user:canary-edr, ip:198.51.100.250]
+        payload:
+          id: canary-edr-{run}
+          title: "KNOTS canary: synthetic critical alert"
+          severity: critical
+          category: CredentialAccess
+          firstActivityDateTime: "{at}"
+          evidence:
+            - "@odata.type": "#microsoft.graph.security.deviceEvidence"
+              deviceDnsName: canary-edr-01.canary-corp.example
+            - "@odata.type": "#microsoft.graph.security.userEvidence"
+              userAccount:
+                userPrincipalName: canary-edr@privatbank.example
+            - "@odata.type": "#microsoft.graph.security.ipEvidence"
+              ipAddress: 198.51.100.250
+    automations:
+      # A signal of an enabled flow may only start allow-listed playbooks: then the
+      # honest dry-run outcome is flow_origin_not_allowed.
+      - ruleId: isolate-critical-edr
+        outcomes: [would_start, flow_origin_not_allowed]
+
+  - id: automation-phishing-purge-reported
+    name: Purge reported phishing
+    automationId: phishing-purge-reported
+    sourceId: report-phishing
+    events:
+      - kind: reported_mail
+        entityIds:
+          - user:canary-purge
+          - domain:canary-mail.example
+          - mail:canary-purge-{run}.canary-mail.example
+        payload:
+          messageId: <canary-purge-{run}.canary-mail.example>
+          reportedBy: canary-purge@privatbank.example
+          reportedAt: "{at}"
+          verdictHint: phish
+          original:
+            from: canary-sender@canary-mail.example
+            subject: KNOTS canary test mail
+            attachments: []
+    automations:
+      - ruleId: phishing-purge-reported
+        outcomes: [would_start, flow_origin_not_allowed]
+
+  # --- Silver record notebooks and Gold notebooks (NB-037) -------------------------------
+  # A record canary names its notebook (notebookId; flowId is <capability>--<stem>) and the
+  # records PROD's versions must make of its registered items. They are kept in
+  # canary_records only, never in silver_records or gold_records, so no consumer reads
+  # them. Items: events published into the source's PROD stream, read by the source's own
+  # caller (defender-endpoint: detection's poll) or, with `tick: true`, by a testing events
+  # tick of the PROD intake kernel (seals testing, the cursor untouched); or a `synthetic`
+  # batch the canary builds itself for inputs no canary can publish into a product (a
+  # canary firewall rule, account or vulnerability would be a real change in a bank's
+  # product): no product call, nothing in Bronze.
+  - id: silver-defender-endpoint
+    name: Defender for Endpoint Silver records
+    flowId: detection--silver-defender-endpoint
+    notebookId: detection/silver-defender-endpoint
+    sourceId: defender-endpoint
+    workItem: false
+    events:
+      - kind: alert
+        entityIds: [device:canary-mde-01, user:canary-mde]
+        payload:
+          id: canary-{run}-0
+          title: "KNOTS canary: synthetic credential theft"
+          severity: High
+          category: CredentialAccess
+          computerDnsName: canary-mde-01.canary-corp.example
+          mitreTechniques: [T1555.003]
+    records:
+      silver:
+        - dataset: silver.endpoint_alerts
+        - dataset: silver.events
+
+  - id: silver-threat-intel
+    name: Threat intelligence Silver records
+    flowId: detection--silver-threat-intel
+    notebookId: detection/silver-threat-intel
+    sourceId: threat-intel
+    workItem: false
+    tick: true
+    events:
+      - kind: indicator_published
+        entityIds: [domain:canary-ti.example]
+        payload:
+          indicator: canary-ti.example
+          type: domain
+          confidence: 10
+          description: "KNOTS canary indicator"
+    records:
+      silver:
+        - dataset: silver.events
+
+  - id: silver-anyrun
+    name: ANY.RUN Silver records
+    flowId: sandbox--silver-anyrun
+    notebookId: sandbox/silver-anyrun
+    sourceId: anyrun
+    workItem: false
+    tick: true
+    events:
+      - kind: analysis.completed
+        entityIds: [domain:canary-sbx.example]
+        payload:
+          taskId: canary-{run}-task
+          mainObject:
+            sha256: 8f3e5d3b2a1c0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e
+          verdict: no_threats
+          score: 0
+          mitre: []
+          completedAt: "{at}"
+    records:
+      silver:
+        - dataset: silver.events
+        - dataset: silver.sandbox_analyses
+
+  - id: silver-exabeam
+    name: Exabeam Silver records
+    flowId: ueba--silver-exabeam
+    notebookId: ueba/silver-exabeam
+    sourceId: exabeam
+    workItem: false
+    tick: true
+    events:
+      - kind: exabeam.alert
+        entityIds: [user:canary-exabeam]
+        payload:
+          alertId: canary-{run}-0
+          alertName: "KNOTS canary alert"
+          creationTimestamp: "{at}"
+          priority: LOW
+          riskScore: 0
+          users: [canary-exabeam]
+          groupedbyKey: User
+          groupedbyValue: canary-exabeam
+          rules: []
+    records:
+      silver:
+        - dataset: silver.ueba_risk_alerts
+
+  - id: silver-taxii-cti # AN-032: a STIX 2.1 indicator of the canary namespace, TLP:GREEN
+    name: TAXII CTI Silver records
+    flowId: detection--silver-taxii-cti
+    notebookId: detection/silver-taxii-cti
+    sourceId: taxii-cti
+    workItem: false
+    tick: true
+    events:
+      - kind: indicator
+        entityIds: [ip:198.51.100.250]
+        payload:
+          type: indicator
+          spec_version: "2.1"
+          id: indicator--{uuid}
+          created: "{at}"
+          modified: "{at}"
+          name: KNOTS canary indicator
+          pattern: "[ipv4-addr:value = '198.51.100.250']"
+          pattern_type: stix
+          valid_from: "{at}"
+          object_marking_refs: [marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da]
+    records:
+      silver:
+        - dataset: silver.cti_indicators
+
+  - id: silver-servicenow-cmdb
+    name: ServiceNow CMDB Silver records
+    flowId: ticketing--silver-servicenow-cmdb
+    notebookId: ticketing/silver-servicenow-cmdb
+    sourceId: servicenow-cmdb
+    workItem: false
+    tick: true
+    events:
+      - kind: ci_updated
+        entityIds: [service:canary-cmdb]
+        payload:
+          tablename: cmdb_ci_service_business
+          fieldname: short_description
+          user: canary-cmdb
+    records:
+      silver:
+        - dataset: silver.events
+
+  - id: silver-tenable
+    name: Tenable Silver records
+    flowId: ticketing--silver-tenable
+    notebookId: ticketing/silver-tenable
+    sourceId: tenable
+    workItem: false
+    tick: true
+    events:
+      - kind: scan_completed
+        entityIds: [device:canary-tio-01]
+        payload:
+          action: scan.completed
+          description: "KNOTS canary scan"
+    records:
+      silver:
+        - dataset: silver.events
+
+  - id: silver-active-directory
+    name: Active Directory Silver records
+    flowId: identity--silver-active-directory
+    notebookId: identity/silver-active-directory
+    sourceId: active-directory
+    workItem: false
+    tick: true
+    events:
+      - kind: user_modified
+        entityIds: [user:canary-ad]
+        payload:
+          sAMAccountName: canary-ad
+          attribute: description
+    records:
+      silver:
+        - dataset: silver.events
+
+  - id: silver-entra-id
+    name: Entra ID Silver records
+    flowId: identity--silver-entra-id
+    notebookId: identity/silver-entra-id
+    sourceId: entra-id
+    workItem: false
+    # Detection's poll reads entra-id only when KNOTS Simple Detection is the provider;
+    # the demo's is defender-endpoint, so the canary reads its sign-in itself.
+    tick: true
+    events:
+      - kind: sign_in
+        entityIds: [user:canary-entra]
+        payload:
+          createdDateTime: "{at}"
+          userPrincipalName: canary-entra@privatbank.example
+          location: { city: Zurich }
+          status: { errorCode: 0 }
+          ipAddress: 198.51.100.252
+    records:
+      silver:
+        - dataset: silver.events
+        - dataset: silver.cloud_sign_ins
+
+  - id: silver-citrix
+    name: Citrix Silver records
+    flowId: identity--silver-citrix
+    notebookId: identity/silver-citrix
+    sourceId: citrix
+    workItem: false
+    tick: true
+    events:
+      - kind: session_started
+        entityIds: [user:canary-vdi]
+        payload:
+          sessionKey: canary-{run}-session
+          userName: PRIVATBANK\canary-vdi
+          machineName: PRIVATBANK\canary-vda-01
+          sessionState: Active
+          protocol: HDX
+          startTime: "{at}"
+    records:
+      silver:
+        - dataset: silver.events
+        - dataset: silver.vdi_sessions
+
+  - id: silver-fortigate
+    name: FortiGate Silver records
+    flowId: firewall_policy--silver-fortigate
+    notebookId: firewall_policy/silver-fortigate
+    sourceId: fortigate
+    workItem: false
+    tick: true
+    events:
+      - kind: traffic
+        entityIds: [ip:198.51.100.253, ip:198.51.100.254]
+        payload:
+          srcip: 198.51.100.253
+          dstip: 198.51.100.254
+          action: deny
+          policyid: 0
+    records:
+      silver:
+        - dataset: silver.events
+
+  - id: silver-fortinac
+    name: FortiNAC Silver records
+    flowId: firewall_policy--silver-fortinac
+    notebookId: firewall_policy/silver-fortinac
+    sourceId: fortinac
+    workItem: false
+    tick: true
+    events:
+      - kind: host_connected
+        entityIds: [device:canary-nac-01]
+        payload:
+          hostName: canary-nac-01
+          switch: canary-sw-01
+          port: "1"
+    records:
+      silver:
+        - dataset: silver.events
+
+  # Gold notebooks: the canary's Silver records become the Gold records of the PROD Gold
+  # version (each with entities of its own).
+  - id: gold-detection
+    name: Detection Gold records
+    flowId: detection--gold
+    notebookId: detection/gold
+    sourceId: defender-endpoint
+    workItem: false
+    events:
+      - kind: alert
+        entityIds: [device:canary-mdeg-01, user:canary-mdeg]
+        payload:
+          id: canary-{run}-0
+          title: "KNOTS canary: synthetic credential theft (Gold)"
+          severity: High
+          category: CredentialAccess
+          computerDnsName: canary-mdeg-01.canary-corp.example
+          mitreTechniques: [T1555.003]
+    records:
+      silver:
+        - dataset: silver.endpoint_alerts
+      gold:
+        - dataset: gold.detection.alerts
+        - dataset: gold.detection.detection_events
+
+  - id: gold-sandbox
+    name: Sandbox Gold records
+    flowId: sandbox--gold
+    notebookId: sandbox/gold
+    sourceId: anyrun
+    workItem: false
+    tick: true
+    events:
+      - kind: analysis.completed
+        entityIds: [domain:canary-sbxg.example]
+        payload:
+          taskId: canary-{run}-task
+          mainObject:
+            sha256: 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809
+          verdict: no_threats
+          score: 0
+          mitre: []
+          completedAt: "{at}"
+    records:
+      silver:
+        - dataset: silver.sandbox_analyses
+      gold:
+        - dataset: gold.sandbox.sample_verdicts
+
+  - id: gold-ueba
+    name: UEBA Gold records
+    flowId: ueba--gold
+    notebookId: ueba/gold
+    sourceId: entra-id
+    workItem: false
+    tick: true
+    events:
+      - kind: sign_in
+        entityIds: [user:canary-uebag]
+        payload:
+          createdDateTime: "{at}"
+          userPrincipalName: canary-uebag@privatbank.example
+          location: { city: Zurich }
+          status: { errorCode: 0 }
+    records:
+      silver:
+        - dataset: silver.cloud_sign_ins
+      gold:
+        - dataset: gold.ueba.user_activity
+
+  # Synthetic inputs (the user's decision for NB-037): an account, a firewall rule and a
+  # vulnerability are inventory the canary cannot publish into a product. These canaries
+  # check PROD's Silver and Gold versions, not the product read: the intake's
+  # bronze_sealed canary covers that. ServiceNow's service numbers (AA-nnnn) cannot carry
+  # a canary key, so the ticketing canary takes the Tenable input.
+  - id: gold-identity
+    name: Identity Gold records (synthetic accounts)
+    flowId: identity--gold
+    notebookId: identity/gold
+    workItem: false
+    synthetic:
+      - sourceId: active-directory
+        request: entries
+        items:
+          - entityId: user:canary-idg-{run}
+            kind: user
+            displayName: KNOTS canary identity
+            attributes:
+              sAMAccountName: canary-idg-{run}
+              displayName: KNOTS canary identity
+              userPrincipalName: canary-idg-{run}@privatbank.example
+              department: KNOTS canary
+              enabled: true
+    records:
+      silver:
+        - dataset: silver.directory_accounts
+          sourceId: active-directory
+        - dataset: silver.inventory
+          sourceId: active-directory
+      gold:
+        - dataset: gold.identity.identities
+
+  - id: gold-firewall-policy
+    name: Firewall policy Gold records (synthetic rule)
+    flowId: firewall_policy--gold
+    notebookId: firewall_policy/gold
+    workItem: false
+    synthetic:
+      - sourceId: fortigate
+        request: cmdb_firewall_policy
+        items:
+          - entityId: firewall_rule:canary-fwg-{run}
+            kind: firewall_rule
+            displayName: KNOTS canary rule
+            attributes:
+              policyid: 999999
+              name: KNOTS canary rule
+              srcintf: [{ name: canary-zone-a }]
+              dstintf: [{ name: canary-zone-b }]
+              srcaddr: [{ name: canary-src }]
+              dstaddr: [{ name: canary-dst }]
+              service: [{ name: canary-svc }]
+              action: deny
+              status: disable
+              comments: KNOTS canary
+              firewall: canary-fw-01
+    records:
+      silver:
+        - dataset: silver.firewall_policies
+          sourceId: fortigate
+        - dataset: silver.inventory_reads
+          sourceId: fortigate
+      gold:
+        - dataset: gold.firewall_policy.firewall_rules
+        - dataset: gold.firewall_policy.rulebase_reads
+
+  - id: gold-ticketing
+    name: Ticketing Gold records (synthetic vulnerability)
+    flowId: ticketing--gold
+    notebookId: ticketing/gold
+    workItem: false
+    synthetic:
+      - sourceId: tenable
+        request: assets
+        items:
+          - entityId: device:canary-tiog-{run}
+            kind: device
+            displayName: KNOTS canary asset
+            attributes: {}
+          - entityId: vulnerability:canary-tiog-{run}
+            kind: vulnerability
+            displayName: KNOTS canary finding
+            attributes:
+              pluginId: 1
+              pluginName: KNOTS canary finding
+              severity: info
+              state: open
+    records:
+      silver:
+        - dataset: silver.vulnerability_findings
+          sourceId: tenable
+      gold:
+        - dataset: gold.ticketing.vulnerabilities

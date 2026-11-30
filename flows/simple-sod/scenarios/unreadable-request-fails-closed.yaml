@@ -1,0 +1,12 @@
+name: A request the flow cannot read fails closed
+description: Without the requested entitlement and its risk the flow cannot check the segregation of duties. It answers unknown with risk high, so the approvers see that the request was not assessed.
+decisionInputs:
+  - subject: ticket:ACC-REQ-910004
+    contextRef: payloads/unreadable-request.json
+expect:
+  decisions:
+    - id: unreadable-is-unknown
+      subject: ticket:ACC-REQ-910004
+      verdict: unknown
+      riskClass: high
+      findingKinds: [input_missing]

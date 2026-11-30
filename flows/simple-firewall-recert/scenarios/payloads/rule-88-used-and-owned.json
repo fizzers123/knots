@@ -1,0 +1,32 @@
+{
+  "ruleId": "firewall_rule:fw-zh-01-88",
+  "policy": {
+    "policyId": 88,
+    "name": "Office-Clients-to-Srv-Finance-SMB",
+    "sourceZoneId": "zone:office-clients",
+    "destinationZoneId": "zone:srv-finance",
+    "sourceAddresses": [
+      {
+        "name": "Office-Clients-Net",
+        "network": "192.0.2.0/24"
+      }
+    ],
+    "destinationAddresses": [
+      {
+        "name": "FS-ZH01",
+        "network": "198.51.100.20/32"
+      }
+    ],
+    "services": ["SMB"],
+    "ports": [445],
+    "action": "accept",
+    "enabled": true
+  },
+  "orphaned": false,
+  "businessOwnerId": "rhuber",
+  "ownerActive": true,
+  "hits90d": 18233,
+  "lastHitAt": "2026-10-27T07:31:30+00:00",
+  "nextReviewAt": "2026-12-31T00:00:00+00:00",
+  "assessedAt": "2026-10-31T09:00:00+00:00"
+}

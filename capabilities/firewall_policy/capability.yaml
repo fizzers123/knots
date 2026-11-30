@@ -1,0 +1,28 @@
+# KNOTS capability folder (ADR 0021 section 2, ND1): the home sources of this
+# capability. Each source is its connector definition without requests, actions and
+# queries (connectors/<id>/connector.yaml, version 1); its notebooks declare the
+# requests. Written once by scripts/capabilities_baseline.py (NB-020); from now on
+# content: a change is a new version through the life cycle (NB-015).
+schemaVersion: 1
+capability: firewall_policy
+ownerGroupId: ciso-office
+datasets: [firewall_rules, zones, rulebase_reads, nac_hosts]
+sources:
+  fortigate:
+    product: "Fortinet FortiGate"
+    capabilities: [firewall_policy]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /fortigate/api/v2, connector: /fortigate/api/v2 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+  fortinac:
+    product: "Fortinet FortiNAC"
+    capabilities: [firewall_policy]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /fortinac/api/v2, connector: /fortinac/api/v2 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }

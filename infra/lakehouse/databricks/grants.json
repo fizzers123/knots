@@ -1,0 +1,141 @@
+{
+  "comment": "The only grants of the reference (ADR 0019 section 6.1). Terraform reads this file (grants.tf, permissions in compute.tf); tests/test_lakehouse_grants.py compares it with vibesoar_layers.conformance.grants. Names are relative to the catalog (knots_prod or knots_test); an empty name is the catalog itself. People have no grants.",
+  "principals": {
+    "shipper": "sp-knots-shipper",
+    "ingest": "sp-knots-ingest",
+    "retention": "sp-knots-retention"
+  },
+  "grants": [
+    { "principal": "shipper", "securable": "catalog", "name": "", "privileges": ["USE_CATALOG"] },
+    {
+      "principal": "shipper",
+      "securable": "schema",
+      "name": "bronze",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "shipper",
+      "securable": "schema",
+      "name": "silver",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "shipper",
+      "securable": "volume",
+      "name": "bronze.landing",
+      "privileges": ["WRITE_VOLUME"]
+    },
+    {
+      "principal": "shipper",
+      "securable": "table",
+      "name": "bronze.events",
+      "privileges": ["SELECT"]
+    },
+    {
+      "principal": "shipper",
+      "securable": "table",
+      "name": "silver.signals",
+      "privileges": ["SELECT"]
+    },
+    {
+      "principal": "shipper",
+      "securable": "table",
+      "name": "silver.entities_daily",
+      "privileges": ["SELECT"]
+    },
+
+    { "principal": "ingest", "securable": "catalog", "name": "", "privileges": ["USE_CATALOG"] },
+    {
+      "principal": "ingest",
+      "securable": "schema",
+      "name": "bronze",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "ingest",
+      "securable": "schema",
+      "name": "silver",
+      "privileges": ["USE_SCHEMA"]
+    },
+    { "principal": "ingest", "securable": "schema", "name": "ops", "privileges": ["USE_SCHEMA"] },
+    {
+      "principal": "ingest",
+      "securable": "volume",
+      "name": "bronze.landing",
+      "privileges": ["READ_VOLUME"]
+    },
+    {
+      "principal": "ingest",
+      "securable": "table",
+      "name": "bronze.events",
+      "privileges": ["MODIFY"]
+    },
+    {
+      "principal": "ingest",
+      "securable": "table",
+      "name": "silver.signals",
+      "privileges": ["MODIFY"]
+    },
+    {
+      "principal": "ingest",
+      "securable": "table",
+      "name": "silver.entities_daily",
+      "privileges": ["MODIFY"]
+    },
+    {
+      "principal": "ingest",
+      "securable": "table",
+      "name": "ops.shipments",
+      "privileges": ["MODIFY"]
+    },
+
+    { "principal": "retention", "securable": "catalog", "name": "", "privileges": ["USE_CATALOG"] },
+    {
+      "principal": "retention",
+      "securable": "schema",
+      "name": "bronze",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "retention",
+      "securable": "schema",
+      "name": "silver",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "retention",
+      "securable": "schema",
+      "name": "ops",
+      "privileges": ["USE_SCHEMA"]
+    },
+    {
+      "principal": "retention",
+      "securable": "table",
+      "name": "bronze.events",
+      "privileges": ["MODIFY", "SELECT"]
+    },
+    {
+      "principal": "retention",
+      "securable": "table",
+      "name": "silver.signals",
+      "privileges": ["MODIFY", "SELECT"]
+    },
+    {
+      "principal": "retention",
+      "securable": "table",
+      "name": "silver.entities_daily",
+      "privileges": ["MODIFY", "SELECT"]
+    },
+    {
+      "principal": "retention",
+      "securable": "table",
+      "name": "ops.shipments",
+      "privileges": ["MODIFY", "SELECT"]
+    }
+  ],
+  "workspacePermissions": [
+    { "principal": "shipper", "object": "sql_warehouse", "level": "CAN_USE" },
+    { "principal": "ingest", "object": "cluster_policy", "level": "CAN_USE" },
+    { "principal": "retention", "object": "cluster_policy", "level": "CAN_USE" }
+  ]
+}

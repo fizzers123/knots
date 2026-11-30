@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Switch rule 88 off until FSSO is live
+description: >-
+  Why: rule 88 (FW-REQ-31402) opened Srv-Finance SMB to every office client "until FSSO
+  is live". FW-CHG-48231 switches it off; the change touches only rule 88.
+steps:
+  - id: read-rule-88
+    query: policy
+    params: { ruleId: "firewall_rule:fw-zh-01-88" }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-disable
+    action: firewall.update_policy
+    params:
+      { policyId: 88, status: disable, comment: "FW-CHG-48231: rule 88 off until FSSO is live" }
+    dryRun: true
+    expect: { status: ok, worldChanged: false }
+  - id: disable
+    action: firewall.update_policy
+    params:
+      { policyId: 88, status: disable, comment: "FW-CHG-48231: rule 88 off until FSSO is live" }
+    expect: { status: ok, count: 1, changed: ["firewall_rule:fw-zh-01-88"] }

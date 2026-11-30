@@ -1,0 +1,29 @@
+# Gold scenario (NB-042), synthetic data only.
+name: A rule missing from the latest read leaves Gold's rulebase, a refused one is counted
+description: >-
+  Why: the rulebase is the latest read; a removed rule is not shown, and the read's
+  rejected items are the gateway's Inventory.rejected.
+goldInputs:
+  - { dataset: silver.inventory, source: fortigate, payloadRef: payloads/rule-88.json }
+  - {
+      dataset: silver.inventory,
+      source: fortigate,
+      payloadRef: payloads/rule-40-of-an-earlier-read.json,
+    }
+  - { dataset: silver.inventory, source: fortigate, payloadRef: payloads/allow-action.json }
+expect:
+  goldRecords:
+    - id: rule-88-is-there
+      dataset: gold.firewall_policy.firewall_rules
+      fields: { ruleId: "firewall_rule:fw-zh-01-88" }
+    - id: rule-40-is-gone
+      dataset: gold.firewall_policy.firewall_rules
+      fields: { ruleId: "firewall_rule:fw-zh-01-40" }
+      count: 0
+    - id: the-refused-rule
+      dataset: gold.firewall_policy.firewall_rules
+      fields: { ruleId: "firewall_rule:fw-zh-01-9003" }
+      count: 0
+    - id: one-rejected
+      dataset: gold.firewall_policy.rulebase_reads
+      fields: { sourceId: fortigate, rejected: 1 }

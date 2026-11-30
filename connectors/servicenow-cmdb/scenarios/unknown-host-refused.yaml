@@ -1,0 +1,14 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown host or service is refused
+description: >-
+  Why: a host the CMDB does not know must show "not in the CMDB", never another host's
+  owner.
+steps:
+  - id: unknown-host
+    query: hosts
+    params: { name: LAPTOP-ZH-9999 }
+    expect: { status: refused, worldChanged: false }
+  - id: unknown-service
+    query: services
+    params: { number: AA-9999 }
+    expect: { status: refused, worldChanged: false }

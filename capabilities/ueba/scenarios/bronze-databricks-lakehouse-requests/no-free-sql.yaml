@@ -1,0 +1,32 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Only the named templates run, with the entity they hunt
+description: >-
+  Why: an analyst can never send SQL to the lakehouse (LAYERS L15). An unknown template,
+  a template asked for the wrong kind of entity, or a parameter the template does not
+  take is refused before anything is sent.
+steps:
+  - id: unknown-template
+    query: hunt
+    params:
+      templateId: drop_the_views
+      entityId: user:jmeier
+      since: "2026-10-01T00:00:00Z"
+      until: "2026-11-01T00:00:00Z"
+    expect: { status: refused, worldChanged: false }
+  - id: wrong-entity-kind
+    query: hunt
+    params:
+      templateId: sign_ins_of_user
+      entityId: ip:203.0.113.47
+      since: "2026-10-01T00:00:00Z"
+      until: "2026-11-01T00:00:00Z"
+    expect: { status: refused, worldChanged: false }
+  - id: a-statement-is-no-parameter
+    query: hunt
+    params:
+      templateId: sign_ins_of_user
+      entityId: user:jmeier
+      since: "2026-10-01T00:00:00Z"
+      until: "2026-11-01T00:00:00Z"
+      statement: SELECT 1
+    expect: { status: refused, worldChanged: false }

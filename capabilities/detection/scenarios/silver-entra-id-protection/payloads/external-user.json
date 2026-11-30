@@ -1,0 +1,22 @@
+{
+  "id": "e7a0000000000000000000000000000000000000000000000000000000000003",
+  "requestId": "d08f85f7-0000-4d73-ada4-f065b5dc45d5",
+  "correlationId": "e1fd69a1-0000-4709-8b43-e40306f0947b",
+  "riskEventType": "anonymizedIPAddress",
+  "riskState": "atRisk",
+  "riskLevel": "medium",
+  "riskDetail": "none",
+  "source": "IdentityProtection",
+  "detectionTimingType": "realtime",
+  "activity": "signin",
+  "ipAddress": "203.0.113.99",
+  "location": {
+    "city": "Unknown",
+    "countryOrRegion": "ZZ"
+  },
+  "activityDateTime": "2026-10-28T09:00:30Z",
+  "detectedDateTime": "2026-10-28T09:00:30Z",
+  "lastUpdatedDateTime": "2026-10-28T09:01:00Z",
+  "userId": "0234b3d8-0000-4644-92de-f708d8f0fec1",
+  "userPrincipalName": "guest@partner.example"
+}

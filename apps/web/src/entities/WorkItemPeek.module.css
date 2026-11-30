@@ -1,0 +1,103 @@
+/* The content of the side peek (RD-011): a compact, read-only work item header, then the
+ * summary strip of a case and the first context section. Long ids and titles wrap. */
+.peek {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.toolbar:empty {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ticketId {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+}
+
+/* As the drawer's title: the global focus ring, only a little away from the text. */
+.title:focus-visible {
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The header's facts: label above value, wrapping like the page's single row. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.fact dd {
+  margin: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--bevel-width) solid var(--color-bevel-dark);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.refusal {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}

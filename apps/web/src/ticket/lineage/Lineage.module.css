@@ -1,0 +1,132 @@
+/* The Lineage panel and the raw view (LY-021). Tokens only, both themes, no inline style. */
+
+.panel > * + * {
+  margin-top: var(--space-3);
+}
+
+.layerHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.late {
+  display: inline-block;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.rawDialog {
+  max-width: 56rem;
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow-y: auto;
+}
+
+.dialogHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.meta dt {
+  color: var(--color-text-muted);
+}
+
+.meta dd {
+  overflow-wrap: anywhere;
+}
+
+.raw {
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+.line {
+  display: block;
+  unicode-bidi: isolate;
+}
+
+.depth0 {
+  padding-left: 0;
+}
+
+.depth1 {
+  padding-left: var(--space-4);
+}
+
+.depth2 {
+  padding-left: calc(2 * var(--space-4));
+}
+
+.depth3 {
+  padding-left: calc(3 * var(--space-4));
+}
+
+.depth4 {
+  padding-left: calc(4 * var(--space-4));
+}
+
+.depth5 {
+  padding-left: calc(5 * var(--space-4));
+}
+
+.depth6 {
+  padding-left: calc(6 * var(--space-4));
+}
+
+.depth7 {
+  padding-left: calc(7 * var(--space-4));
+}
+
+.depth8 {
+  padding-left: calc(8 * var(--space-4));
+}
+
+.masked {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.maskedMark {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}

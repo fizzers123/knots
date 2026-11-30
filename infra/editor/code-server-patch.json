@@ -1,0 +1,43 @@
+{
+  "codeServer": "4.143.1",
+  "from": "vscode-cdn.net",
+  "to": "knots.invalid",
+  "files": {
+    "lib/vscode/extensions/copilot/dist/extension.js": {
+      "replacements": 4,
+      "sha256": "7ffbbd7db4255e42bbe1d8d9b5c1c215054ffae02b34deabf3d96511720b226b"
+    },
+    "lib/vscode/out/server-main.js": {
+      "replacements": 2,
+      "sha256": "e22fac938e17713a54e22e1a0966825e5be012dff2a6bfac8a6f10b3840dc505"
+    },
+    "lib/vscode/out/vs/code/browser/workbench/workbench.css": {
+      "replacements": 1,
+      "sha256": "9665b872d9cd909b7fdca5edc9a8ba6d3154c69481d8f2baef403368bfb59a0d"
+    },
+    "lib/vscode/out/vs/code/browser/workbench/workbench.js": {
+      "replacements": 3,
+      "sha256": "d0fa1d1d1c2a6be37e04259ff1b7a8f00858574a57b6864b5545257d4a816787"
+    },
+    "lib/vscode/out/vs/platform/agentHost/node/agentHostMain.js": {
+      "replacements": 1,
+      "sha256": "f68377ef473c8e7db51fcf4a5c0ddef183056ad95106c5773ac149bdb3b5b1d9"
+    },
+    "lib/vscode/out/vs/platform/terminal/node/ptyHostMain.js": {
+      "replacements": 1,
+      "sha256": "f9d60daafd47d5a50d5740672d6186abe875aaaf5bd7148fb6d779bbeb6a47fb"
+    },
+    "lib/vscode/out/vs/workbench/api/node/extensionHostProcess.js": {
+      "replacements": 2,
+      "sha256": "d535a0dc48208b2db80d4cfab0b77bab280a27b914722160c3b169ce2593ef83"
+    },
+    "lib/vscode/out/vs/workbench/api/worker/extensionHostWorkerMain.js": {
+      "replacements": 2,
+      "sha256": "1fcbbd576d9e03d3be97aa1d2ce663af8ba6fd6ef9e5d919eeecda4c81775b53"
+    },
+    "lib/vscode/product.json": {
+      "replacements": 1,
+      "sha256": "74e0812e03c395e95445c50b734b6afe3e0ce25a943d50a64d0906cc22fce3e4"
+    }
+  }
+}

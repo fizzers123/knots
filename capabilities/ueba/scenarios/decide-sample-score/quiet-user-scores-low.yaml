@@ -1,0 +1,12 @@
+name: A quiet user scores low
+description: One failed sign-in and nothing else stays well below the review threshold.
+decisionInputs:
+  - subject: user:sample-quiet
+    contextRef: payloads/quiet-user.json
+expect:
+  decisions:
+    - id: quiet-user
+      subject: user:sample-quiet
+      verdict: low_risk
+      scoreMax: 29
+      factors: [failed_sign_ins]

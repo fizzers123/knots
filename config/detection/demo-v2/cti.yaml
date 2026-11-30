@@ -1,0 +1,18 @@
+# CTI settings, domain detection, schema 1 (ADR 0030 CT3 and CT4, AN-032): demo version 2.
+# Version 1 (config/detection/*.yaml, the shipped baseline byte for byte) has no cti.yaml:
+# the CTI rule is off and the TLP floors in code apply. The demo reset commits this file
+# next to version 1's documents and promotes it with the owner's approval (soc-leads,
+# approving role soc_lead). The sync reads config/detection/*.yaml only, so this folder is
+# never version 1.
+#
+# Floors in code, whatever this file says: TLP:RED is never accepted; a mapping can only
+# raise a classification (clear and green internal, amber and amber+strict confidential);
+# two markings take the stricter; AMBER+STRICT and RED never leave the bank; an object
+# without a TLP marking takes its instance's defaultClassification (config/connectors).
+schemaVersion: 1
+tlp:
+  mapping: {} # TLP -> KNOTS classification, only raising; empty: the floors
+  outgoing: amber # what a sighting carries (AN-034): TLP 2.0 and its TLP 1.0 equivalent
+rule: # KNOTS Simple Detection "traffic or DNS to an active CTI indicator" (vs-cti-0001)
+  enabled: true # off in version 1 (no cti.yaml), so existing detections did not change
+  highFromConfidence: 80 # high from this confidence, else medium

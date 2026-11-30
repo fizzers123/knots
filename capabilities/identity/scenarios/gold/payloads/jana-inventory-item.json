@@ -1,0 +1,9 @@
+{
+  "sourceId": "active-directory",
+  "entityId": "user:jmeier",
+  "kind": "user",
+  "displayName": "Jana Meier",
+  "attributes": { "sAMAccountName": "jmeier" },
+  "observedAt": "2026-10-28T09:00:00+00:00",
+  "position": 0
+}

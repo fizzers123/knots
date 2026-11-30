@@ -1,0 +1,20 @@
+{
+  "Id": "b1d0f000-0000-4000-8000-000000000002",
+  "RecordType": 40,
+  "CreationTime": "2026-10-28T09:01:00",
+  "Operation": "AlertTriggered",
+  "Workload": "SecurityComplianceCenter",
+  "AlertId": "a1d0f000-0000-4000-8000-000000000002",
+  "AlertTime": "2026-10-28T09:00:30",
+  "Name": "Malicious attachment blocked before delivery",
+  "Severity": "Informational",
+  "Category": "ThreatManagement",
+  "Source": "Office 365 Security and Compliance",
+  "Status": "Active",
+  "Data": {
+    "recipient": "avogel@privatbank.example",
+    "sender": "noreply@parcel-notice.example",
+    "networkMessageId": "0b1c2d3e-0000-4000-8000-000000000002",
+    "deliveryAction": "Blocked"
+  }
+}

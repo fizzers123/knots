@@ -1,0 +1,24 @@
+# The steps of nac.quarantine of connectors/fortinac/scenarios/quarantine-laptop.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: release.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Quarantine the infected laptop on the network
+description: >-
+  Why: besides the Defender isolation, the bank contains LAPTOP-ZH-0412 on the network as
+  well: FortiNAC moves it to the quarantine VLAN, and releases it after the reimage. Only
+  that host changes.
+steps:
+  - id: look-up-host
+    query: host
+    params: { deviceId: device:laptop-zh-0412 }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-quarantine
+    action: nac.quarantine
+    params: { deviceIds: [device:laptop-zh-0412], reason: "SEC-INC-48213: contain on the network" }
+    dryRun: true
+    expect: { status: ok, worldChanged: false }
+  - id: quarantine
+    action: nac.quarantine
+    params: { deviceIds: [device:laptop-zh-0412], reason: "SEC-INC-48213: contain on the network" }
+    expect: { status: ok, count: 1, changed: [device:laptop-zh-0412] }

@@ -1,0 +1,114 @@
+/* Admin → Connectors (CN-030). Builds on the flows views' classes (Flows.module.css);
+   these are the additions. Tokens only, status colours on their -subtle background (the
+   pairings tested in src/styles/tokens.test.ts). No inline styles (strict CSP). */
+
+/* The structural diff: wider in the warning colour, narrower in the success colour, both
+   counts as wider. The word is always written too, never colour alone. */
+.wider,
+.narrower,
+.both {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.wider,
+.both {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.narrower {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.lineWider {
+  border-left: 4px solid var(--color-warning);
+}
+
+.lineNarrower {
+  border-left: 4px solid var(--color-success);
+}
+
+/* The emergency stop banner (K18): every call to the instance has stopped. */
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-left: var(--space-1) solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.banner > * + * {
+  margin-top: var(--space-1);
+}
+
+.bannerTitle {
+  font-weight: var(--font-weight-bold);
+}
+
+.requestName {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-semibold);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.input {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  font-weight: var(--font-weight-medium);
+}
+
+.problem {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.counter {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.inputLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}

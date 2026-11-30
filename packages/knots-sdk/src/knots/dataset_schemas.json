@@ -1,0 +1,4667 @@
+{
+  "datasets": {
+    "gold.detection.alerts": {
+      "$defs": {
+        "Capability": {
+          "enum": [
+            "detection",
+            "orchestration",
+            "firewall_policy",
+            "identity",
+            "ueba",
+            "sandbox",
+            "ticketing"
+          ],
+          "type": "string"
+        },
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "DecisionRef": {
+          "additionalProperties": false,
+          "properties": {
+            "commitSha": {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            "flowId": {
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            "version": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": ["flowId", "version", "commitSha"],
+          "type": "object"
+        },
+        "FallbackReason": {
+          "enum": [
+            "no_flow",
+            "ambiguous_flows",
+            "run_failed",
+            "no_record",
+            "record_rejected",
+            "skipped"
+          ],
+          "type": "string"
+        },
+        "SignalSeverity": {
+          "enum": ["informational", "low", "medium", "high", "critical"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/Capability"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "decidedBy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecisionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decisionId": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entityIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "externalId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s]+$",
+          "type": "string"
+        },
+        "fallbackReason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FallbackReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "primaryEntityId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "pattern": "^(builtin|[a-z][a-z0-9_-]{1,63})$",
+          "type": "string"
+        },
+        "ruleId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "$ref": "#/$defs/SignalSeverity"
+        },
+        "signalId": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "testing": {
+          "type": "boolean"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "via": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["provider", "externalId", "via", "title", "severity", "occurredAt"],
+      "type": "object"
+    },
+    "gold.detection.detection_events": {
+      "additionalProperties": false,
+      "properties": {
+        "entityRefs": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "eventId": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": {},
+          "type": "object"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "kind", "eventId", "occurredAt"],
+      "type": "object"
+    },
+    "gold.detection.indicators": {
+      "$defs": {
+        "IndicatorAction": {
+          "enum": ["alert", "block", "allow"],
+          "type": "string"
+        },
+        "IndicatorType": {
+          "enum": ["ip", "domain", "file_sha256"],
+          "type": "string"
+        },
+        "Tlp": {
+          "enum": ["clear", "green", "amber", "amber_strict", "red"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndicatorAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstSeen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indicatorType": {
+          "$ref": "#/$defs/IndicatorType"
+        },
+        "labels": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "lastSeen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "malwareFamily": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "tlp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tlp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "entityId", "indicatorType", "value"],
+      "type": "object"
+    },
+    "gold.firewall_policy.firewall_rules": {
+      "$defs": {
+        "RuleAction": {
+          "enum": ["accept", "deny"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/RuleAction"
+        },
+        "businessOwnerId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comments": {
+          "maxLength": 1023,
+          "type": "string"
+        },
+        "createdAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destinationAddresses": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "destinationInterfaces": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "destinationZoneIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "firewall": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "firewallId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hitCount": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lastHitAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "policyId": {
+          "maximum": 999999,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "position": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "provenanceReported": {
+          "type": "boolean"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "requestTicketId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ruleId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "seenAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "services": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sourceAddresses": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "sourceInterfaces": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sourceZoneIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "technicalOwnerGroupId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sourceId",
+        "ruleId",
+        "policyId",
+        "name",
+        "sourceZoneIds",
+        "destinationZoneIds",
+        "sourceAddresses",
+        "destinationAddresses",
+        "services",
+        "action",
+        "enabled",
+        "displayName",
+        "sourceInterfaces",
+        "destinationInterfaces",
+        "position",
+        "seenAt"
+      ],
+      "type": "object"
+    },
+    "gold.firewall_policy.nac_hosts": {
+      "additionalProperties": false,
+      "properties": {
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "ipId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "port": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "posture": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quarantined": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "switch": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vlan": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zoneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "deviceId"],
+      "type": "object"
+    },
+    "gold.firewall_policy.rulebase_reads": {
+      "additionalProperties": false,
+      "properties": {
+        "observedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "rejected": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "observedAt", "rejected"],
+      "type": "object"
+    },
+    "gold.firewall_policy.zones": {
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "network": {
+          "anyOf": [
+            {
+              "maxLength": 43,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seenAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "zoneId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "zoneId", "displayName"],
+      "type": "object"
+    },
+    "gold.identity.identities": {
+      "$defs": {
+        "AccountKind": {
+          "enum": ["directory", "cloud"],
+          "type": "string"
+        },
+        "RiskLevel": {
+          "enum": ["none", "low", "medium", "high"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "accountKind": {
+          "$ref": "#/$defs/AccountKind"
+        },
+        "department": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "login": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mustChangePassword": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "office": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passwordLastSetAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskLevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskState": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seenAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "userPrincipalName": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "userId", "accountKind", "displayName", "seenAt"],
+      "type": "object"
+    },
+    "gold.identity.memberships": {
+      "$defs": {
+        "MembershipKind": {
+          "enum": ["group", "share_access", "application"],
+          "type": "string"
+        },
+        "ShareGrant": {
+          "additionalProperties": false,
+          "properties": {
+            "position": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rights": {
+              "anyOf": [
+                {
+                  "pattern": "^[\\x20-\\x7e]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "pattern": "^[\\x20-\\x7e]{1,64}$",
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            }
+          },
+          "required": ["rights", "position"],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "dataOwnerId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grantedByRequestId": {
+          "anyOf": [
+            {
+              "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/ShareGrant"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/MembershipKind"
+        },
+        "memberId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "memberName": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rights": {
+          "items": {
+            "pattern": "^[\\x20-\\x7e]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "seenAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "targetId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "targetName": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "kind", "memberId", "targetId"],
+      "type": "object"
+    },
+    "gold.identity.sessions": {
+      "$defs": {
+        "SessionState": {
+          "enum": ["active", "disconnected", "ended"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "applications": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "clientDeviceId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clientIpId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hostId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "startedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "sessionId", "userId", "state", "startedAt"],
+      "type": "object"
+    },
+    "gold.sandbox.sample_verdicts": {
+      "$defs": {
+        "DnsAnswer": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            "ip": {
+              "anyOf": [
+                {
+                  "maxLength": 45,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["domain"],
+          "type": "object"
+        },
+        "DroppedFile": {
+          "additionalProperties": false,
+          "properties": {
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SampleVerdict": {
+          "enum": ["no_threats", "suspicious", "malicious"],
+          "type": "string"
+        },
+        "SandboxConnection": {
+          "additionalProperties": false,
+          "properties": {
+            "ip": {
+              "maxLength": 45,
+              "minLength": 1,
+              "type": "string"
+            },
+            "port": {
+              "anyOf": [
+                {
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "protocol": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["ip"],
+          "type": "object"
+        },
+        "SandboxIoc": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["type", "value"],
+          "type": "object"
+        },
+        "SandboxNetwork": {
+          "additionalProperties": false,
+          "properties": {
+            "connections": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/SandboxConnection"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dns": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/DnsAnswer"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SandboxObject": {
+          "additionalProperties": false,
+          "properties": {
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SandboxTechnique": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "maxLength": 20,
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["id"],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "completedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contactedIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "droppedFiles": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DroppedFile"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fileId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "iocs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SandboxIoc"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mainObject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mitre": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SandboxTechnique"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "network": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxNetwork"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportRef": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "taskId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "threatName": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SampleVerdict"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "fileId", "taskId"],
+      "type": "object"
+    },
+    "gold.ticketing.services": {
+      "$defs": {
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "ServiceCriticality": {
+          "enum": ["tier0", "tier1", "tier2", "tier3"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "businessUnit": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "criticality": {
+          "$ref": "#/$defs/ServiceCriticality"
+        },
+        "dataClassification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "description": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "entityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "type": "string"
+        },
+        "ownerName": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "serviceId": {
+          "pattern": "^AA-[0-9]{4}$",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "serviceId",
+        "entityId",
+        "name",
+        "criticality",
+        "dataClassification",
+        "ownerId",
+        "ownerName",
+        "businessUnit"
+      ],
+      "type": "object"
+    },
+    "gold.ticketing.vulnerabilities": {
+      "$defs": {
+        "VulnerabilitySeverity": {
+          "enum": ["critical", "high", "medium", "low", "info"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "applicationId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cisaKnownExploited": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cves": {
+          "items": {
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,7}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "cvssV3": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "exploitAvailable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstFound": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fixedVersion": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "installedVersion": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastFound": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pluginId": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "severity": {
+          "$ref": "#/$defs/VulnerabilitySeverity"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vpr": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vulnerabilityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "deviceId", "vulnerabilityId", "pluginId", "name", "severity"],
+      "type": "object"
+    },
+    "gold.ueba.activity_reads": {
+      "additionalProperties": false,
+      "properties": {
+        "observedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "observedAt"],
+      "type": "object"
+    },
+    "gold.ueba.external_risk": {
+      "$defs": {
+        "RiskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+              "type": "string"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "riskScore": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "ruleId": {
+              "pattern": "^[\\x21-\\x7e]{1,200}$",
+              "type": "string"
+            }
+          },
+          "required": ["ruleId", "name", "riskScore"],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "alertId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "alertName": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z_]{1,32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskScore": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RiskRule"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "useCases": {
+          "items": {
+            "maxLength": 1024,
+            "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "alertId", "userId", "riskScore", "alertName", "createdAt"],
+      "type": "object"
+    },
+    "gold.ueba.peer_baselines": {
+      "additionalProperties": false,
+      "properties": {
+        "members": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "metric": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        "p50": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "p90": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "p99": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "peerGroupId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "samples": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "since": {
+          "format": "date",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "until": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "peerGroupId",
+        "metric",
+        "since",
+        "until",
+        "members",
+        "samples",
+        "p50",
+        "p90",
+        "p99"
+      ],
+      "type": "object"
+    },
+    "gold.ueba.user_activity": {
+      "$defs": {
+        "HrSignalKind": {
+          "enum": ["notice_period", "role_change"],
+          "type": "string"
+        },
+        "UserActivityKind": {
+          "enum": ["sign_in", "file_activity", "hr_signal", "malware_alert"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "activityId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[\\x21-\\x7e]+$",
+          "type": "string"
+        },
+        "alertId": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deviceId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deviceName": {
+          "anyOf": [
+            {
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effectiveFrom": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effectiveTo": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filesRead": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hrSignal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HrSignalKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/UserActivityKind"
+        },
+        "listedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seenAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "success": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "threat": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "userPrincipalName": {
+          "anyOf": [
+            {
+              "maxLength": 320,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "activityId", "userId", "kind"],
+      "type": "object"
+    },
+    "silver.cloud_accounts": {
+      "$defs": {
+        "AccountKind": {
+          "enum": ["directory", "cloud"],
+          "type": "string"
+        },
+        "RiskLevel": {
+          "enum": ["none", "low", "medium", "high"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "accountKind": {
+          "$ref": "#/$defs/AccountKind"
+        },
+        "department": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "login": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mustChangePassword": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "office": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passwordLastSetAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskLevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskState": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "userPrincipalName": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "userId", "accountKind", "displayName"],
+      "type": "object"
+    },
+    "silver.cloud_sign_ins": {
+      "$defs": {
+        "RiskLevel": {
+          "enum": ["none", "low", "medium", "high"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskLevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signInId": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "userPrincipalName": {
+          "anyOf": [
+            {
+              "maxLength": 320,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "signInId", "userId", "at", "success"],
+      "type": "object"
+    },
+    "silver.cmdb_services": {
+      "$defs": {
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "ServiceCriticality": {
+          "enum": ["tier0", "tier1", "tier2", "tier3"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "businessUnit": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "criticality": {
+          "$ref": "#/$defs/ServiceCriticality"
+        },
+        "dataClassification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "description": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "entityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "type": "string"
+        },
+        "ownerName": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "serviceId": {
+          "pattern": "^AA-[0-9]{4}$",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "serviceId",
+        "entityId",
+        "name",
+        "criticality",
+        "dataClassification",
+        "ownerId",
+        "ownerName",
+        "businessUnit"
+      ],
+      "type": "object"
+    },
+    "silver.cti_indicators": {
+      "$defs": {
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "CtiIndicatorValue": {
+          "additionalProperties": false,
+          "properties": {
+            "entityId": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/CtiValueKind"
+            },
+            "value": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "pattern": "^[^\\s]+$",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "value", "entityId"],
+          "type": "object"
+        },
+        "CtiValueKind": {
+          "enum": [
+            "ipv4-addr",
+            "ipv6-addr",
+            "domain-name",
+            "url",
+            "sha256",
+            "md5",
+            "sha1",
+            "email-addr"
+          ],
+          "type": "string"
+        },
+        "NotMatchableReason": {
+          "enum": [
+            "pattern_type_not_stix",
+            "operator_not_supported",
+            "qualifier_not_supported",
+            "object_path_not_supported",
+            "comparison_not_supported",
+            "pattern_invalid",
+            "value_invalid",
+            "too_many_values"
+          ],
+          "type": "string"
+        },
+        "Tlp": {
+          "enum": ["clear", "green", "amber", "amber_strict", "red"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "collectionId": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indicatorTypes": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "instanceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "matchable": {
+          "type": "boolean"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notMatchableReason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NotMatchableReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "originalIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "otherMarkingRefs": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "pattern": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "patternType": {
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "producerId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producerName": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relatedRefs": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "stixId": {
+          "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "tlp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tlp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validFrom": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "validUntil": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/CtiIndicatorValue"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "version": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "instanceId",
+        "collectionId",
+        "stixId",
+        "version",
+        "pattern",
+        "patternType",
+        "matchable",
+        "classification",
+        "validFrom"
+      ],
+      "type": "object"
+    },
+    "silver.cti_reports": {
+      "$defs": {
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "CtiSoftware": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["name"],
+          "type": "object"
+        },
+        "Tlp": {
+          "enum": ["clear", "green", "amber", "amber_strict", "red"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "advisories": {
+          "type": "boolean"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "collectionId": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cveIds": {
+          "items": {
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,7}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instanceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "objectRefs": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "originalIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "otherMarkingRefs": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "producerId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producerName": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportTypes": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "software": {
+          "items": {
+            "$ref": "#/$defs/CtiSoftware"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "stixId": {
+          "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "tlp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tlp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "instanceId",
+        "collectionId",
+        "stixId",
+        "version",
+        "name",
+        "classification"
+      ],
+      "type": "object"
+    },
+    "silver.directory_accounts": {
+      "$defs": {
+        "AccountKind": {
+          "enum": ["directory", "cloud"],
+          "type": "string"
+        },
+        "RiskLevel": {
+          "enum": ["none", "low", "medium", "high"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "accountKind": {
+          "$ref": "#/$defs/AccountKind"
+        },
+        "department": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "login": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mustChangePassword": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "office": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passwordLastSetAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskLevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskState": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "userPrincipalName": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "userId", "accountKind", "displayName"],
+      "type": "object"
+    },
+    "silver.endpoint_alerts": {
+      "$defs": {
+        "SignalSeverity": {
+          "enum": ["informational", "low", "medium", "high", "critical"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entityIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "externalId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s]+$",
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/SignalSeverity"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "externalId", "title", "severity", "occurredAt"],
+      "type": "object"
+    },
+    "silver.endpoint_devices": {
+      "additionalProperties": false,
+      "properties": {
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "healthStatus": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isolated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastIpId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastSeenAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loggedOnUserIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "machineId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "osPlatform": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskScore": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "deviceId", "machineId", "displayName"],
+      "type": "object"
+    },
+    "silver.endpoint_machines": {
+      "additionalProperties": false,
+      "properties": {
+        "computerDnsName": {
+          "maxLength": 253,
+          "type": "string"
+        },
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "loggedOnUsers": {
+          "items": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "machineId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "seenAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "machineId", "deviceId", "computerDnsName", "seenAt"],
+      "type": "object"
+    },
+    "silver.endpoint_threats": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "externalId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s]+$",
+          "type": "string"
+        },
+        "machineId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seenAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "threatFamilyName": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "externalId", "machineId", "at"],
+      "type": "object"
+    },
+    "silver.entity_observations": {
+      "$defs": {
+        "EntityKind": {
+          "enum": [
+            "user",
+            "device",
+            "ip",
+            "domain",
+            "file",
+            "process",
+            "mail",
+            "firewall_rule",
+            "zone",
+            "vulnerability",
+            "share",
+            "group",
+            "application",
+            "service",
+            "service_instance"
+          ],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "additionalProperties": {},
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EntityKind"
+        },
+        "sources": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        }
+      },
+      "required": ["id", "kind", "displayName"],
+      "type": "object"
+    },
+    "silver.events": {
+      "additionalProperties": false,
+      "properties": {
+        "entityRefs": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "eventId": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": {},
+          "type": "object"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "kind", "eventId", "occurredAt"],
+      "type": "object"
+    },
+    "silver.firewall_policies": {
+      "$defs": {
+        "RuleAction": {
+          "enum": ["accept", "deny"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/RuleAction"
+        },
+        "businessOwnerId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comments": {
+          "maxLength": 1023,
+          "type": "string"
+        },
+        "destinationAddresses": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "destinationZoneIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "firewallId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hitCount": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lastHitAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "policyId": {
+          "maximum": 999999,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "requestTicketId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ruleId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "services": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sourceAddresses": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "sourceZoneIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "type": "array"
+        },
+        "technicalOwnerGroupId": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sourceId",
+        "ruleId",
+        "policyId",
+        "name",
+        "sourceZoneIds",
+        "destinationZoneIds",
+        "sourceAddresses",
+        "destinationAddresses",
+        "services",
+        "action",
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "silver.intel_indicators": {
+      "$defs": {
+        "IndicatorAction": {
+          "enum": ["alert", "block", "allow"],
+          "type": "string"
+        },
+        "IndicatorType": {
+          "enum": ["ip", "domain", "file_sha256"],
+          "type": "string"
+        },
+        "Tlp": {
+          "enum": ["clear", "green", "amber", "amber_strict", "red"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndicatorAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstSeen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indicatorType": {
+          "$ref": "#/$defs/IndicatorType"
+        },
+        "labels": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "lastSeen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "malwareFamily": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "tlp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tlp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "entityId", "indicatorType", "value"],
+      "type": "object"
+    },
+    "silver.inventory": {
+      "$defs": {
+        "EntityKind": {
+          "enum": [
+            "user",
+            "device",
+            "ip",
+            "domain",
+            "file",
+            "process",
+            "mail",
+            "firewall_rule",
+            "zone",
+            "vulnerability",
+            "share",
+            "group",
+            "application",
+            "service",
+            "service_instance"
+          ],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "additionalProperties": {},
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "displayName": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "entityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EntityKind"
+        },
+        "observedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "entityId", "kind", "displayName", "observedAt"],
+      "type": "object"
+    },
+    "silver.inventory_reads": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "observedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "observedAt", "items"],
+      "type": "object"
+    },
+    "silver.nac_observations": {
+      "additionalProperties": false,
+      "properties": {
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "ipId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "port": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "posture": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quarantined": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "switch": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vlan": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zoneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "deviceId"],
+      "type": "object"
+    },
+    "silver.sandbox_analyses": {
+      "$defs": {
+        "DnsAnswer": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            "ip": {
+              "anyOf": [
+                {
+                  "maxLength": 45,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["domain"],
+          "type": "object"
+        },
+        "DroppedFile": {
+          "additionalProperties": false,
+          "properties": {
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SampleVerdict": {
+          "enum": ["no_threats", "suspicious", "malicious"],
+          "type": "string"
+        },
+        "SandboxConnection": {
+          "additionalProperties": false,
+          "properties": {
+            "ip": {
+              "maxLength": 45,
+              "minLength": 1,
+              "type": "string"
+            },
+            "port": {
+              "anyOf": [
+                {
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "protocol": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["ip"],
+          "type": "object"
+        },
+        "SandboxIoc": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["type", "value"],
+          "type": "object"
+        },
+        "SandboxNetwork": {
+          "additionalProperties": false,
+          "properties": {
+            "connections": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/SandboxConnection"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dns": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/DnsAnswer"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SandboxObject": {
+          "additionalProperties": false,
+          "properties": {
+            "filename": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SandboxTechnique": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "maxLength": 20,
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["id"],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "completedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contactedIds": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "droppedFiles": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DroppedFile"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fileId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "iocs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SandboxIoc"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mainObject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mitre": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SandboxTechnique"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "network": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxNetwork"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportRef": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "taskId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "threatName": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SampleVerdict"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["sourceId", "fileId", "taskId"],
+      "type": "object"
+    },
+    "silver.signals": {
+      "$defs": {
+        "Classification": {
+          "enum": ["internal", "confidential", "cid"],
+          "type": "string"
+        },
+        "SignalKind": {
+          "enum": ["alert", "event", "reported_mail", "portal_report"],
+          "type": "string"
+        },
+        "SignalSeverity": {
+          "enum": ["informational", "low", "medium", "high", "critical"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "entityRefs": {
+          "items": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "externalId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SignalKind"
+        },
+        "observedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/SignalSeverity"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["externalId", "kind", "severity", "title", "observedAt"],
+      "type": "object"
+    },
+    "silver.ueba_risk_alerts": {
+      "$defs": {
+        "RiskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+              "type": "string"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "riskScore": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "ruleId": {
+              "pattern": "^[\\x21-\\x7e]{1,200}$",
+              "type": "string"
+            }
+          },
+          "required": ["ruleId", "name", "riskScore"],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "alertId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "alertName": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z_]{1,32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskScore": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RiskRule"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "techniques": {
+          "items": {
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "useCases": {
+          "items": {
+            "maxLength": 1024,
+            "pattern": "^[^\\x00-\\x1f\\x7f<>]*$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "alertId", "userId", "riskScore", "alertName", "createdAt"],
+      "type": "object"
+    },
+    "silver.vdi_sessions": {
+      "$defs": {
+        "SessionState": {
+          "enum": ["active", "disconnected", "ended"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "applications": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "clientDeviceId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clientIpId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hostId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionId": {
+          "pattern": "^[\\x21-\\x7e]{1,200}$",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "startedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "userId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "sessionId", "userId", "state", "startedAt"],
+      "type": "object"
+    },
+    "silver.vulnerability_findings": {
+      "$defs": {
+        "VulnerabilitySeverity": {
+          "enum": ["critical", "high", "medium", "low", "info"],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "applicationId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cisaKnownExploited": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cves": {
+          "items": {
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,7}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "cvssV3": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deviceId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        },
+        "exploitAvailable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstFound": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fixedVersion": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "installedVersion": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastFound": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pluginId": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "severity": {
+          "$ref": "#/$defs/VulnerabilitySeverity"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vpr": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vulnerabilityId": {
+          "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+          "type": "string"
+        }
+      },
+      "required": ["sourceId", "deviceId", "vulnerabilityId", "pluginId", "name", "severity"],
+      "type": "object"
+    }
+  },
+  "generatedBy": "packages/knots-sdk/scripts/dataset_schemas.py"
+}

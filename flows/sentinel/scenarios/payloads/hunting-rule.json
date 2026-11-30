@@ -1,0 +1,15 @@
+{
+  "TenantId": "8c1f4e2a-6b3d-4f7e-9a10-5d2c7b8e4f61",
+  "TimeGenerated": "2026-10-28T09:01:00Z",
+  "StartTime": "2026-10-28T09:00:30Z",
+  "EndTime": "2026-10-28T09:00:30Z",
+  "SystemAlertId": "5c3e0d1a-0000-4000-8000-000000000002",
+  "AlertName": "Rare process launched by an office application",
+  "AlertSeverity": "Informational",
+  "ProviderName": "ASI Scheduled Alerts",
+  "ProductName": "Azure Sentinel",
+  "Tactics": "Execution",
+  "Techniques": "[\"T1204\"]",
+  "Entities": "[{\"$id\": \"2\", \"Type\": \"host\", \"HostName\": \"LAPTOP-ZH-0412\", \"DnsDomain\": \"corp.privatbank.example\"}]",
+  "Status": "New"
+}

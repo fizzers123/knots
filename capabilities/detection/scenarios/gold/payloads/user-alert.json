@@ -1,0 +1,10 @@
+{
+  "sourceId": "defender-endpoint",
+  "externalId": "da-user",
+  "title": "Unusual sign-in for jmeier",
+  "severity": "medium",
+  "occurredAt": "2026-10-28T08:47:00+00:00",
+  "entityIds": ["ip:198.51.100.7", "user:jmeier"],
+  "category": null,
+  "techniques": []
+}

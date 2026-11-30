@@ -1,0 +1,19 @@
+{
+  "sessionKey": "f2d5b8a3-6c9e-4f4b-8a71-3e8d2c5f9b06",
+  "userName": "PRIVATBANK\\msteiner",
+  "machineName": "PRIVATBANK\\CTX-ZH-VDA-07",
+  "deliveryGroup": "DG-ZH-Office",
+  "clientName": "LAPTOP-ZH-0388",
+  "clientAddress": "192.0.2.61",
+  "applicationsInUse": ["Core Banking Workspace", "Microsoft Outlook"],
+  "startTime": "2026-10-27T07:02:11Z",
+  "protocol": "HDX",
+  "sessionState": "LoggedOff",
+  "endTime": null,
+  "@knots.event": {
+    "id": "ctx-scn-0002",
+    "kind": "session",
+    "occurredAt": "2026-10-28T08:30:00Z",
+    "entityIds": ["user:msteiner"]
+  }
+}

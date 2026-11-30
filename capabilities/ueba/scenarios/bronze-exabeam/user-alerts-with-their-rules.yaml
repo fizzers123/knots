@@ -1,0 +1,20 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: UEBA reads Exabeam's user alerts once, with the rules behind each score
+description: >-
+  Why: the bank's Exabeam tenant scores users on its own. KNOTS shows that score as a
+  second, named score next to KNOTS Simple UEBA's, so it must read every alert grouped by
+  a user (jmeier's Multiple Anomalies of SEC-INC-48213, rhuber's file share access,
+  msteiner's first access to the firewall) and never an alert grouped by an asset; a read
+  never changes Exabeam.
+steps:
+  - id: the-user-alerts
+    fetch: events
+    since: "2026-10-01T00:00:00Z"
+    expect:
+      count: 3
+      ids:
+        - 73cd884d-f88c-5c0d-94cf-f997361aef84
+        - ec1d3e6b-5d8e-558a-b1e6-876eaee8bf7c
+        - 2d354c7f-e6e3-5f02-8c7d-e39611811861
+      kinds: [exabeam.alert]
+      worldChanged: false

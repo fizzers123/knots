@@ -1,0 +1,32 @@
+{
+  "taskId": "6a1f3c9e-2b7d-4e8a-9c41-5d0e7f2b8a63",
+  "status": "done",
+  "completedAt": "2026-10-28T08:48:30Z",
+  "mainObject": {
+    "filename": "Rechnung_2026-10.zip",
+    "sha256": "3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+    "type": "zip"
+  },
+  "verdict": "malicious",
+  "score": 100,
+  "threatName": "VaultLeech Stealer",
+  "mitre": [
+    {
+      "id": "T1566.001"
+    },
+    {
+      "id": "T1555.003"
+    }
+  ],
+  "reportRef": "anyrun-report-scn-0001",
+  "@knots.event": {
+    "id": "anyrun-scn-0001",
+    "kind": "analysis.completed",
+    "occurredAt": "2026-10-28T08:48:30Z",
+    "entityIds": [
+      "file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+      "ip:203.0.113.47",
+      "domain:update-check.example"
+    ]
+  }
+}

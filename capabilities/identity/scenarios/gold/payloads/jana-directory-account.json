@@ -1,0 +1,10 @@
+{
+  "sourceId": "active-directory",
+  "userId": "user:jmeier",
+  "login": "jmeier",
+  "accountKind": "directory",
+  "displayName": "Jana Meier",
+  "userPrincipalName": "jmeier@privatbank.example",
+  "department": "Finance ZH",
+  "office": "Zurich"
+}

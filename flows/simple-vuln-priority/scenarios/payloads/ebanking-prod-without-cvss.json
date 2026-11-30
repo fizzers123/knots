@@ -1,0 +1,15 @@
+{
+  "cves": [],
+  "cvss": null,
+  "knownExploited": false,
+  "exploitAvailable": false,
+  "priority": "high",
+  "hosts": [
+    {
+      "deviceId": "device:ebk-zh-app01",
+      "environment": "PROD",
+      "criticality": "tier0",
+      "zoneId": null
+    }
+  ]
+}

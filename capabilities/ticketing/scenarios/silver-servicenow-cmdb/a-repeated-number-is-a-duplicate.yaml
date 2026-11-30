@@ -1,0 +1,23 @@
+# Silver scenario (NB-036), synthetic data only.
+name: The first of a repeated service number wins, a broken service is rejected
+description: >-
+  Why: as the inventory sync, the second service with a number is a duplicate and a
+  service with an unknown criticality is refused.
+silverInputs:
+  - { request: table_cmdb_ci, payloadRef: payloads/finance-file-services.json }
+  - { request: table_cmdb_ci, payloadRef: payloads/same-number.json }
+  - { request: table_cmdb_ci, payloadRef: payloads/unknown-criticality.json }
+expect:
+  records:
+    - id: one-service
+      dataset: silver.cmdb_services
+      fields: { serviceId: AA-1107, name: Finance File Services }
+    - {
+        id: no-broken-service,
+        dataset: silver.cmdb_services,
+        fields: { serviceId: AA-9036 },
+        count: 0,
+      }
+  rejected:
+    - { id: the-duplicate, reason: duplicate }
+    - { id: the-broken-one, reason: schema }

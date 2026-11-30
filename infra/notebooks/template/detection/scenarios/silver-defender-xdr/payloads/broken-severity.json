@@ -1,0 +1,10 @@
+{
+  "id": "da-scenario-xdr-0003",
+  "status": "new",
+  "severity": "urgent",
+  "title": "Broken alert from a misconfigured connector",
+  "createdDateTime": "2026-10-28T09:03:00Z",
+  "firstActivityDateTime": "2026-10-28T09:02:30Z",
+  "mitreTechniques": [],
+  "evidence": []
+}

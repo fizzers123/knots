@@ -1,0 +1,221 @@
+# The bank's own lint rules (AN-074). They run after the KNOTS rules and only add to them:
+# no rule here can disable, waive or lower a KNOTS rule. Five example rules, one per kind;
+# the shipped content passes every one. A pattern is in the bounded dialect of
+# packages/knots-sdk/src/knots/lint/_pattern.py (checked when the rules load).
+schemaVersion: 1
+rules:
+  - id: BL-1
+    kind: forbidden_import
+    severity: warning
+    title: An action script builds a URL by hand
+    appliesTo: [action_script]
+    modules: [urllib.parse]
+    message: >-
+      The script imports urllib.parse to build or take apart a URL itself.
+    fix: >-
+      Pass the values as the named params of ctx.request; the connector definition builds
+      the URL and encodes it, so every request stays inside the definition's uses.
+    example: connectors/defender-endpoint/connector.yaml
+    why: >-
+      A URL built in a script bypasses the request templates the owner approved with the
+      connector definition, and encoding mistakes turn into wrong targets.
+    origin: example rule of the shipped configuration
+    bad:
+      kind: action_script
+      cells:
+        - |
+          from urllib.parse import quote
+
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name=quote(ctx.params["name"]))
+    good:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name=ctx.params["name"])
+  - id: BL-2
+    kind: forbidden_call
+    severity: blocking
+    title: A fingerprint is computed with MD5 or SHA-1
+    appliesTo: [notebook, legacy_flow, action_script]
+    calls: [hashlib.md5, hashlib.sha1]
+    message: >-
+      The code computes a hash with MD5 or SHA-1.
+    fix: >-
+      Use hashlib.sha256 for every fingerprint and key the code computes; read an MD5 or
+      SHA-1 that a product reports as a field of the record instead of computing one.
+    example: capabilities/detection/silver/silver-defender-xdr.ipynb
+    why: >-
+      MD5 and SHA-1 collide, so a fingerprint made with them can join two different
+      records; the bank's cryptography standard allows SHA-256 and above.
+    origin: example rule of the shipped configuration
+    bad:
+      kind: notebook
+      stem: silver-defender-xdr
+      knots:
+        kind: silver
+        capability: detection
+        source: defender-xdr
+        inputs: [{ dataset: bronze.defender-xdr }]
+        outputs: [silver.signals]
+      cells:
+        - |
+          import hashlib
+
+          import knots
+
+          for alert in knots.read("bronze.defender-xdr"):
+              alert["key"] = hashlib.md5(alert["id"].encode()).hexdigest()
+              knots.emit("silver.signals", alert)
+    good:
+      kind: notebook
+      stem: silver-defender-xdr
+      knots:
+        kind: silver
+        capability: detection
+        source: defender-xdr
+        inputs: [{ dataset: bronze.defender-xdr }]
+        outputs: [silver.signals]
+      cells:
+        - |
+          import hashlib
+
+          import knots
+
+          for alert in knots.read("bronze.defender-xdr"):
+              alert["key"] = hashlib.sha256(alert["id"].encode()).hexdigest()
+              knots.emit("silver.signals", alert)
+  - id: BL-3
+    kind: forbidden_literal
+    severity: blocking
+    title: An internal host name is written into the code
+    appliesTo: [notebook, legacy_flow, action_script]
+    pattern: '[a-z0-9-]+\.corp\.example'
+    ignoreCase: true
+    message: >-
+      A string literal of the code names a host of the internal domain.
+    fix: >-
+      Take the host from the connector instance (config/connectors) or from the input
+      record, never from the code, so TEST and PROD each reach their own systems.
+    example: config/connectors/instances.yaml
+    why: >-
+      A host written into code reaches the same system from TEST and PROD, and moves with
+      the code into every copy of it.
+    origin: example rule of the shipped configuration
+    bad:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name="srv01.corp.example")
+    good:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name=ctx.params["name"])
+  - id: BL-4
+    kind: required_metadata
+    severity: warning
+    title: A flow does not say what it does
+    appliesTo: [legacy_flow]
+    field: description
+    message: >-
+      The flow has no description in metadata.knots.description.
+    fix: >-
+      Write one or two sentences in metadata.knots.description: what the flow reads, what
+      it decides or writes, and for whom.
+    example: flows/cmdb-service-context/flow.ipynb
+    why: >-
+      The capability page, the promotion card and the reviewer read the description; a
+      flow without one is promoted without anyone saying what it is for.
+    origin: example rule of the shipped configuration
+    bad:
+      kind: legacy_flow
+      knots: { name: Service context, stage: normalise }
+      cells:
+        - |
+          import knots
+
+          knots.fetch(knots.cursor())
+    good:
+      kind: legacy_flow
+      knots:
+        name: Service context
+        stage: normalise
+        description: Reads the service records and adds their owner to each signal.
+      cells:
+        - |
+          import knots
+
+          knots.fetch(knots.cursor())
+  - id: BL-5
+    kind: playbook_action
+    severity: blocking
+    title: A playbook checks out a privileged account unattended
+    appliesTo: [playbook]
+    actions: [pam.checkout_account, pam.start_recorded_session]
+    requires: [approval, dry_run]
+    message: >-
+      A playbook step checks out a privileged account without an approval step before it
+      on every path, or with an action that has no dry run.
+    fix: >-
+      Put an approval step before the checkout on every path, so a second person sees the
+      preview first, and use the catalog's PAM actions, which have a dry run.
+    example: apps/worker/src/vibesoar_worker/playbooks/library/credential-stealer-response.yaml
+    why: >-
+      A privileged session is the bank's most sensitive access; JIT access needs a person
+      who approves it, never only the risk class a configuration sets.
+    origin: example rule of the shipped configuration
+    bad:
+      kind: playbook
+      actions:
+        pam.checkout_account: { risk: high, supportsDryRun: true }
+      cells:
+        - |
+          id: privileged-checkout
+          version: 1
+          title: Check out a privileged account for the responder
+          appliesTo: [incident]
+          inputs:
+            - {name: account, title: Privileged account, type: entity_id}
+          steps:
+            - id: checkout
+              type: action
+              title: Check out the account
+              actionId: pam.checkout_account
+              params: {accountId: "{{ inputs.account }}", reason: "{{ ticket.id }}"}
+    good:
+      kind: playbook
+      actions:
+        pam.checkout_account: { risk: high, supportsDryRun: true }
+      cells:
+        - |
+          id: privileged-checkout
+          version: 1
+          title: Check out a privileged account for the responder
+          appliesTo: [incident]
+          inputs:
+            - {name: account, title: Privileged account, type: entity_id}
+          steps:
+            - id: approve-checkout
+              type: approval
+              title: A second person approves the checkout
+            - id: checkout
+              type: action
+              title: Check out the account
+              actionId: pam.checkout_account
+              params: {accountId: "{{ inputs.account }}", reason: "{{ ticket.id }}"}

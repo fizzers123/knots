@@ -1,0 +1,27 @@
+{
+  "cves": ["CVE-2026-27481"],
+  "cvss": 9.1,
+  "knownExploited": true,
+  "exploitAvailable": true,
+  "priority": "critical",
+  "hosts": [
+    {
+      "deviceId": "device:ebk-zh-web01",
+      "environment": "PROD",
+      "criticality": "tier0",
+      "zoneId": "zone:dmz-ebanking"
+    },
+    {
+      "deviceId": "device:ebk-zh-web02",
+      "environment": "PROD",
+      "criticality": "tier0",
+      "zoneId": "zone:dmz-ebanking"
+    },
+    {
+      "deviceId": "device:ebk-ge-web01",
+      "environment": "PROD",
+      "criticality": "tier0",
+      "zoneId": "zone:dmz-ebanking"
+    }
+  ]
+}

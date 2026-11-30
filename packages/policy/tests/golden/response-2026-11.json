@@ -1,0 +1,31 @@
+{
+  "playbooks": {
+    "credential-stealer-response": {
+      "playbookVersion": 1,
+      "values": {
+        "approvalFromRisk": "critical",
+        "excludedServiceTiers": [],
+        "furtherDevicesLimit": 5,
+        "iocExpirationDays": 90,
+        "isolationType": "Full"
+      }
+    },
+    "ioc-block": {
+      "playbookVersion": 1,
+      "values": {
+        "approvalFromRisk": "critical",
+        "blockedAddressesLimit": 20
+      }
+    },
+    "phishing-purge": {
+      "playbookVersion": 1,
+      "values": {
+        "approvalFromRisk": "critical",
+        "purgeType": "softDelete",
+        "purgedMailsLimit": 50,
+        "revokedUsersLimit": 10
+      }
+    }
+  },
+  "schemaVersion": 1
+}

@@ -1,0 +1,29 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Isolate SEC-INC-48213's laptop by its name
+description: >-
+  Why: Defender for Endpoint isolates a machine by its machine id, which KNOTS does not
+  keep. Version 2 looks LAPTOP-ZH-0412 up by its name and isolates exactly that machine.
+  The preview only looks it up and changes nothing (NFR-16), and no other machine is
+  touched.
+baseline: inventory
+steps:
+  - id: preview-isolation
+    action: endpoint.isolate
+    params:
+      deviceIds: [device:laptop-zh-0412]
+      isolationType: Full
+      comment: "SEC-INC-48213: contain the credential stealer"
+    dryRun: true
+    expect: { status: ok, count: 1, ids: [device:laptop-zh-0412], worldChanged: false }
+  - id: isolate
+    action: endpoint.isolate
+    params:
+      deviceIds: [device:laptop-zh-0412]
+      isolationType: Full
+      comment: "SEC-INC-48213: contain the credential stealer"
+    idempotencyKey: scn-sec-inc-48213-isolate-0412
+    expect: { status: ok, count: 1, changed: [device:laptop-zh-0412] }
+  - id: isolated-machine-is-listed
+    query: device
+    params: { deviceId: device:laptop-zh-0412 }
+    expect: { count: 1, worldChanged: false }

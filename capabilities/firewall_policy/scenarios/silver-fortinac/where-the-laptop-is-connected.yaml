@@ -1,0 +1,23 @@
+# Silver scenario (NB-036), synthetic data only.
+name: The infected laptop is in the office clients zone, not quarantined
+description: >-
+  Why: the network section shows the zone, VLAN and switch port of a device; quarantine
+  moves it to the quarantine VLAN.
+silverInputs:
+  - { request: host, payloadRef: payloads/laptop.json }
+expect:
+  records:
+    - id: the-host
+      dataset: silver.nac_observations
+      fields:
+        deviceId: "device:laptop-zh-0412"
+        ipId: "ip:192.0.2.45"
+        zoneId: "zone:office-clients"
+        vlan: 120
+        quarantined: false
+        port: Gi1/0/17
+    - {
+        id: the-inventory-item,
+        dataset: silver.inventory,
+        fields: { entityId: "device:laptop-zh-0412" },
+      }

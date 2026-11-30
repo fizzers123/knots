@@ -1,0 +1,13 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: KNOTS reads one TAXII collection's objects on request, at the instance's API root
+description: >-
+  Why: a sighting is confirmed only by reading it back (ADR 0030 CT6), and the read-back
+  is the query cti.objects on the collection. In this root-relative version (AN-038) the
+  API root is the instance's endpoint URL; TEST runs it at the mock world's OpenCTI-like
+  API root, whose knots-cti collection has its own id. A query is a read and never changes
+  the server.
+steps:
+  - id: the-collection
+    query: objects
+    params: { collectionId: 95083b28-7c43-5b36-9a9e-2efb294bea46 }
+    expect: { count: 19, worldChanged: false }

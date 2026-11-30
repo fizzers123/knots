@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+uv.lock
+.venv/
+vendor/
+dist/
+*.md
+.worktrees/
+/reports/
+/var/
+docs/design/

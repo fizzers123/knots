@@ -1,0 +1,6 @@
+# Flows are linted and formatted like the rest of the code (notebooks included); their
+# tests are pytest files, so plain asserts are fine there.
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+"*/test_flow.py" = ["S101"]

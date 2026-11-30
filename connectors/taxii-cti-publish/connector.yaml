@@ -1,0 +1,52 @@
+# KNOTS connector definition, schema 1 (ADR 0018). Unknown keys are refused;
+# templates are literal text with {{ placeholders }} through code filters.
+# taxii-cti-publish (ADR 0030 CT6, AN-034): the push collection's own low-privilege
+# writer of a TAXII 2.1 server, separate from the reading account of taxii-cti. It
+# publishes a sighting KNOTS built (cti.publish_objects: the envelope POSTed in the TAXII
+# media type, dry run preview, no idempotency header: TAXII has none, and the sighting's
+# UUIDv5 id and version keep one object on the server) and reads the status of that POST
+# (cti.status: a status belongs to its poster). The run's result is the status's id,
+# state and counts only (response taxii_status). Only vibesoar_worker.cti_publish calls
+# it, after the run's own checks; the read-back is taxii-cti's (the reader).
+#
+# The base path is the server's API root: the mock world's standard TAXII server
+# (/taxii/api1). A bank's own server is a new version with its API root (OpenCTI:
+# /taxii2/root), approved by the owner team (ADR 0018 K5); the instance (config/connectors)
+# names the endpoint, the tenant and the writer's secret reference.
+# Optional: never activated at first start (OPTIONAL_CONNECTORS).
+schemaVersion: 1
+id: taxii-cti-publish
+product: "TAXII 2.1 server (sightings writer)"
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token } # the writer (knots-sightings-writer)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+connector:
+  basePath: /taxii/api1
+  health: { request: health } # the API root resource: a 200 is healthy
+  actions:
+    cti.publish_objects: { request: publish } # one envelope, one write (CG12)
+  queries:
+    status: { request: status }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /
+    response: { model: status_ok }
+    mediaType: taxii
+  publish:
+    effect: write
+    method: POST
+    path: "/collections/{{ params.collectionId | segment }}/objects/"
+    body: { objects: "{{ params.objects | json }}" }
+    response: { model: taxii_status } # the status id, state and counts, never an object
+    mediaType: taxii
+    idempotency: none
+  status:
+    effect: read
+    method: GET
+    path: "/status/{{ params.statusId | segment }}/"
+    response: { model: taxii_status }
+    mediaType: taxii
+limits: { pageSize: 500, maxPages: 1 }

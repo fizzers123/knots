@@ -1,0 +1,640 @@
+/* The staff portal as Workstation windows (RD-026, ADR 0020 U1). The window chrome, page
+ * header and buttons come from src/ui; this module lays out the pages and styles the
+ * fields, tiles and cards inside the wells with tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stepTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Start page: three windows; Report (the phishing tile, demo step A1) spans the row. */
+
+.startGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  max-width: 64rem;
+}
+
+.startWide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 48rem) {
+  .startGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-raised);
+}
+
+/* The preset tile: the most common report, marked by an edge in the KNOTS green. */
+.entry[data-preset="true"] {
+  box-shadow: inset 4px 0 0 var(--color-accent);
+  padding-left: calc(var(--space-3) + 4px);
+}
+
+.entryLink {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.footnote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Wizard: the progress strip with the step heading, then the step's window. */
+
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 52rem;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-face);
+}
+
+.progressNav {
+  overflow-x: auto;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progressStep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.progressStep[aria-current="step"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.progressNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.375rem;
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.progressStep[aria-current="step"] .progressNumber {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  background: var(--color-titlebar-active);
+  color: var(--color-on-titlebar-active);
+}
+
+.progressStep[data-done="true"] .progressNumber {
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+}
+
+/* Form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--color-border);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Fields are sunken, as on the Workstation (bevel-sunken, from tokens). */
+.input,
+.textarea {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.input:disabled {
+  opacity: 0.7;
+}
+
+.counter,
+.counterOver {
+  font-size: var(--font-size-sm);
+  text-align: right;
+}
+
+.counter {
+  color: var(--color-text-muted);
+}
+
+.counterOver {
+  color: var(--color-danger);
+}
+
+.choices,
+.inlineChoices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inlineChoices {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.choice input {
+  flex: none;
+  margin-top: 0.2rem;
+  accent-color: var(--color-accent);
+}
+
+.choice label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choiceName {
+  font-weight: var(--font-weight-bold);
+}
+
+.choiceHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.fieldError {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.summary,
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--bevel-width) solid var(--color-danger);
+  border-left-width: 4px;
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.summaryTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-danger);
+}
+
+.summaryList {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  color: var(--color-accent-hover);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cancelLink {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+}
+
+.success {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+}
+
+/* Review and confirmation */
+
+.review {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.reviewRow {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 40rem) {
+  .reviewRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reviewLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.reviewValue,
+.reviewChange {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.freeText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plainList {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.narrow {
+  max-width: 52rem;
+}
+
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-success);
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.ticketId {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-semibold);
+}
+
+.warning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--bevel-width) solid var(--color-warning);
+  border-left-width: 4px;
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.warningTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+/* My requests */
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filterLegend {
+  float: left;
+  margin-right: var(--space-3);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.more {
+  justify-self: start;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-raised);
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.meta dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.meta dd {
+  margin: 0;
+}
+
+.meta .ticketId {
+  font-family: var(--font-mono);
+}
+
+.state {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-well);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-well);
+}
+
+.card .outcome {
+  background: var(--color-well);
+}
+
+.outcomeLabel {
+  font-weight: var(--font-weight-bold);
+}
+
+/* One request: Details and Approval at the side, the replies in the wide column. */
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.detailSide {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.detailMain {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: 64rem) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detailSide,
+  .detailMain {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply,
+.systemNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reply {
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-raised);
+}
+
+.systemNote {
+  padding: 0 var(--space-3);
+  border-left: 2px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.replyMeta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Approval progress (role terms only) */
+
+.approvalSummary {
+  font-weight: var(--font-weight-bold);
+}
+
+.approvalSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.approvalStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--color-border-strong);
+}
+
+.approvalStep[data-status="approved"] {
+  border-left-color: var(--color-accent);
+}
+
+.approvalStep[data-status="rejected"] {
+  border-left-color: var(--color-danger);
+}
+
+.approvalRole {
+  font-weight: var(--font-weight-bold);
+}

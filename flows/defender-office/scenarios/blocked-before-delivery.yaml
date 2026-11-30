@@ -1,0 +1,16 @@
+name: A mail blocked before delivery is recorded but opens nothing
+description: >-
+  Informational alerts about mails the gateway blocked are suppressed
+  (mail-blocked-before-delivery): stored and counted, no incident.
+inputs:
+  - product: defender-office
+    kind: alert
+    payloadRef: payloads/blocked-before-delivery.json
+    offsetSeconds: 30
+expect:
+  signals:
+    - id: blocked-mail
+      kind: alert
+      severity: informational
+      entityRefs: [user:avogel, domain:parcel-notice.example]
+  workItem: { id: no-incident, none: true }

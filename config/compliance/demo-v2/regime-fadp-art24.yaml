@@ -1,0 +1,52 @@
+# Swiss FADP Art. 24: report of a data security breach to the FDPIC (demo data, NOT
+# validated by the DPO or Legal). Decision support, not legal advice. The readings below
+# are ADR 0028's (docs/adr/0028-personal-data-breach-handling.md, "What the law says");
+# the bank's DPO and Legal check them against the current text before production use.
+schemaVersion: 1
+validated: false
+source: "Swiss FADP (SR 235.1) Art. 24 and its ordinance DSV (SR 235.11) Art. 15; FDPIC guidelines on reporting data security breaches under Art. 24 FADP, version 1.2 of 23 April 2025"
+channel: "the FDPIC's DataBreach portal (databreach.edoeb.admin.ch), which confirms the time of the report; a person submits and records the confirmation here"
+ticketTypes: [data_breach]
+calendar:
+  timezone: Europe/Zurich
+notes:
+  report: "FADP Art. 24 para. 1: notify the FDPIC of a breach likely to lead to a high risk 'as quickly as possible' (German: 'so rasch als möglich'). The Act and the ordinance set no hour limit, so this is a bank target, not a legal deadline: 72 h after awareness in the demo data (ADR 0028 Q2 A), equal to GDPR Art. 33 and FINMA's full report. FDPIC guidelines §1.3: no waiting for lengthy investigations."
+  follow_up: "DSV Art. 15 para. 2: what is not known yet is supplied as quickly as possible, so a report comes in phases. Bank target: 14 days after the previous submission."
+  subjects: "FADP Art. 24 para. 4: inform the data subjects if this is required for their protection or if the FDPIC so requests; a test separate from the high-risk test (FDPIC guidelines §2); para. 5 allows limiting, delaying or dispensing with it. Bank target: 72 h after the decision that the regime applies, and at most 144 h (6 days) after awareness, so the clock runs from awareness (CMP2). Applies only when subject information is needed: otherwise the person records the dispensation (subjectInformationNeeded) and the breach's closure check counts it (AN-013)."
+criteriaSignals:
+  controller-ch:
+    allOf: [controller_ch]
+  high-risk:
+    allOf: [risk_high]
+  subject-information-needed:
+    allOf: [subject_information_needed]
+suggestApplies:
+  allOf: [controller-ch, high-risk]
+regime:
+  id: fadp-art24
+  name: "FADP Art. 24 report of a data security breach"
+  authority: FDPIC
+  criteria:
+    - id: controller-ch
+      description: "The controller of the breached personal data is the Swiss bank (FADP)."
+    - id: high-risk
+      description: "The breach is likely to lead to a high risk to the data subjects' personality or fundamental rights (FADP Art. 24 para. 1)."
+    - id: subject-information-needed
+      description: "Informing the data subjects is required for their protection, or the FDPIC requests it (FADP Art. 24 para. 4)."
+  deadlines:
+    - id: report
+      name: "Report to the FDPIC"
+      kind: target
+      offsets:
+        - { anchor: discovered, amount: 72, unit: hours }
+    - id: follow_up
+      name: "Follow-up report to the FDPIC"
+      kind: target
+      offsets:
+        - { anchor: previous_submission, amount: 14, unit: days, submissionRef: report }
+    - id: subjects
+      name: "Information of the data subjects"
+      kind: target
+      offsets:
+        - { anchor: classified, amount: 72, unit: hours }
+        - { anchor: discovered, amount: 144, unit: hours }

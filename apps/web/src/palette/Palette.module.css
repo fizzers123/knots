@@ -1,0 +1,198 @@
+/* The command palette (RD-010): a modal Workstation window over a dimmed page, as in
+ * docs/design/workstation/shots/palette-light.png. Tokens only (src/styles, RD-002). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8vh var(--space-4) var(--space-4);
+  overflow-y: auto;
+  background: var(--color-overlay);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 40rem;
+  white-space: normal;
+}
+
+.search {
+  border-bottom: 1px solid var(--color-bevel-dark);
+}
+
+.field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: var(--font-weight-regular) var(--font-size-lg) / 1.3 var(--font-body);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.close {
+  flex: none;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+  color: var(--color-text);
+  font: var(--font-weight-semibold) var(--font-size-xs) / 1 var(--font-mono);
+  cursor: pointer;
+}
+
+.close:active {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+}
+
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.scopeKeys {
+  color: var(--color-text);
+}
+
+.key {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0.125rem 0.3125rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+  color: var(--color-text);
+  font: var(--font-weight-semibold) 0.68rem / 1 var(--font-mono);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.results {
+  max-height: min(26rem, 55vh);
+  overflow-y: auto;
+}
+
+.listbox {
+  padding: var(--space-1) 0;
+}
+
+.group + .group {
+  margin-top: var(--space-1);
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.option {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+/* The active option is the keyboard focus inside the listbox: the solid green of the active
+ * title bar, with its ink (a tested contrast pair). */
+.option[aria-selected="true"] {
+  background: var(--color-titlebar-active);
+  color: var(--color-on-titlebar-active);
+}
+
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.optionTitle {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.option[aria-selected="true"] .optionMeta {
+  color: inherit;
+}
+
+.status,
+.error {
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.status {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.footer {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-bevel-dark);
+  background: var(--color-face);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.safe {
+  margin-top: var(--space-1);
+}
+
+@media (width < 40rem) {
+  .backdrop {
+    padding: var(--space-4);
+  }
+
+  .keys {
+    display: none;
+  }
+}

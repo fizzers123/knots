@@ -1,0 +1,193 @@
+# License allowlist for third-party dependencies (NFR-10), checked by
+# scripts/check_licenses.py for both Python and npm packages.
+# Expressions with OR or ";" pass if one option is allowed, AND needs all.
+
+allowed = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache 2.0", # the spelling some packages declare (asttokens), the same licence
+  "Apache Software License",
+  "BlueOak-1.0.0",
+  "BSD",
+  "BSD License",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CC-BY-4.0",
+  "ISC",
+  "ISC License (ISCL)",
+  "MIT",
+  "MIT License",
+  "MIT-0",
+  "MPL-2.0",
+  "Mozilla Public License 2.0 (MPL 2.0)",
+  # SIL Open Font License 1.1, for fonts only (ADR 0020 U1, RD-002): the web app bundles
+  # Chivo, Chivo Mono, Atkinson Hyperlegible Next and Inter from @fontsource unmodified
+  # and serves them from its own origin (NFR-01). The OFL allows bundling and
+  # redistribution with software, sold or not; it forbids selling the fonts on their
+  # own and requires a renamed font if the files are modified. Each served font file
+  # carries its copyright notice and the licence URL in its metadata; the full text is in
+  # each package's LICENSE file, and the CycloneDX SBOM lists OFL-1.1 per package.
+  "OFL-1.1",
+  "PSF-2.0",
+  "Python Software Foundation License",
+]
+
+# Package-specific exceptions. Each needs a reason that Legal can review.
+[exceptions]
+psycopg = "LGPL-3.0-only, used unmodified as a library"
+psycopg-binary = "LGPL-3.0-only, used unmodified as a library"
+psycopg-pool = "LGPL-3.0-only, used unmodified as a library"
+argparse = "Python-2.0 (the PSF licence, permissive): a build-time dependency of js-yaml through orval, which generates packages/contracts-ts; not shipped"
+isbot = "Unlicense (public-domain dedication): shipped in the web bundle through @tanstack/react-router, used unmodified"
+mdn-data = "CC0-1.0 (public-domain dedication of CSS data): a test-time dependency of css-tree through jsdom; not shipped"
+pillow = "MIT-CMU (the Historical Permission Notice and Disclaimer, HPND: permissive, OSI approved, no copyleft): used unmodified as a library by vibesoar-attachments to re-encode images attached to comments (ADR 0023 A4); the licence text with its copyright notice ships unchanged in the wheel (dist-info/licenses/LICENSE), and the CycloneDX SBOM names it"
+jupyterlab = "BSD-3-Clause for JupyterLab itself; its prebuilt frontend bundles elkjs 0.9.3 (EPL-2.0, weak copyleft) and Font Awesome Free 5.15.4 (CC-BY-4.0 AND OFL-1.1 AND MIT) among 275 npm packages (the wheel's jupyterlab/static/third-party-licenses.json); installed unmodified from its wheel in the authoring container only (infra/notebooks, make notebooks), never linked by KNOTS's code"
+# The Claude Code extension in the notebook editor (NB-075; ADR 0022 E5 and E6, the user's
+# decision of 2026-11-06): Anthropic's commercial terms (LicenseRef-Anthropic-Commercial-Terms),
+# not an open-source licence. Bundled unmodified from Open VSX, pinned by version and
+# SHA-256 (infra/editor/inputs.toml) and listed in the editor's SBOM; loaded only with the
+# ai-assistant switch on (infra/editor/egress/compose.yml), and each person signs in with
+# their own Claude account under their organisation's terms. Fallback if Legal refuses
+# it: JupyterLab with Jupyter AI (ADR 0022, Alternatives).
+"anthropic.claude-code" = "LicenseRef-Anthropic-Commercial-Terms (Anthropic's commercial terms), an exception the user accepted on 2026-11-06 for the editor's Claude Code extension, see ADR 0022 E6; bundled unmodified, pinned by SHA-256, in the editor SBOM, off until the ai-assistant switch"
+
+# Third-party container images that the stack runs as services of their own, unmodified
+# (ADR 0026 I2, I4). Each is checked as one program, by its main program's licence: the
+# licence must be on the allowlist above, or the entry gives an `exception` with a reason.
+# Network-copyleft and source-available licences (AGPL, SSPL, BUSL, the Elastic License,
+# Commons Clause) are never allowed here (I3): they need a decision of the user and Legal.
+# scripts/check_licenses.py fails when a compose file in infra/ or e2e/stack/ names an image
+# that is not listed here, or names it without this digest. `make images-sbom` writes one
+# CycloneDX SBOM per entry. An upgrade changes the version and the digest here and in every
+# compose file together, after the review of docs/runbook.md section 3.3.
+# `digest` is the multi-platform index (`docker buildx imagetools inspect <image>`).
+[images.postgres]
+image = "postgres:16.14-alpine"
+digest = "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777"
+program = "PostgreSQL 16.14"
+license = "PostgreSQL"
+exception = "the PostgreSQL License: permissive, BSD-like, OSI approved, no copyleft"
+reviewed = 2026-11-14
+reason = "The database server (and the worker's scratch server scenario-db), reached only over the PostgreSQL protocol; the Alpine base's GPL packages are aggregated, not linked (ADR 0026 I2)"
+
+[images.keycloak]
+image = "quay.io/keycloak/keycloak:26.8.0"
+digest = "sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741"
+program = "Keycloak 26.8.0"
+license = "Apache-2.0"
+reviewed = 2026-11-14
+reason = "The demo's identity provider, reached only over OIDC and its admin REST API; the realm and the login theme are mounted files, the image is unmodified"
+
+[images.openbao]
+image = "quay.io/openbao/openbao:2.7.2"
+digest = "sha256:5046911075e137e154ce49ab051502f4ec7cf367d484ae4a4dce665d9b90561f"
+program = "OpenBao 2.7.2"
+license = "MPL-2.0"
+reviewed = 2026-11-14
+reason = "The demo's optional secrets provider (FT-060), reached only over the Vault HTTP API; configuration and scripts are mounted files; its Alpine packages and Go modules outside the allowlist are recorded in its SBOM (ADR 0026 I2)"
+
+[images.caddy]
+image = "caddy:2.10.2-alpine"
+digest = "sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
+program = "Caddy 2.10.2"
+license = "Apache-2.0"
+reviewed = 2026-11-14
+reason = "The homelab kit's TLS reverse proxy (infra/homelab), reached only over HTTP(S); the Caddyfile is a mounted file, the image is unmodified"
+
+# What ships (OS-001): scripts/check_licenses.py --shipped, run by make test
+# (scripts/licenses/tests/test_shipped_licences.py), writes docs/licences.md with --report.
+
+# Shipped Python packages that the checking environment does not install: those only in an
+# image's requirements file (infra/notebooks, infra/editor) and those whose platform marker
+# names another system. Each is reviewed for its pinned version, with the licence PyPI
+# declares for that version; a new version fails the check until it is reviewed again.
+# Where a package is installed, its installed metadata counts and this entry is not read.
+[packages-not-installed]
+appnope = { version = "1.0.0", license = "BSD-2-Clause", reviewed = 2026-11-28 }
+argon2-cffi = { version = "25.1.0", license = "MIT", reviewed = 2026-11-28 }
+argon2-cffi-bindings = { version = "26.1.0", license = "MIT", reviewed = 2026-11-28 }
+async-lru = { version = "2.4.0", license = "MIT", reviewed = 2026-11-28 }
+babel = { version = "2.18.0", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+beautifulsoup4 = { version = "4.15.0", license = "MIT", reviewed = 2026-11-28 }
+bleach = { version = "6.4.0", license = "Apache-2.0", reviewed = 2026-11-28 }
+colorama = { version = "0.4.6", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+jinja2 = { version = "3.1.6", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+json5 = { version = "0.17.3", license = "Apache-2.0", reviewed = 2026-11-28 }
+jupyter-builder = { version = "1.2.3", license = "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT", reviewed = 2026-11-28 }
+jupyter-events = { version = "0.12.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+jupyter-lsp = { version = "2.3.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+jupyter-server = { version = "2.21.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+jupyter-server-terminals = { version = "0.5.4", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+# JupyterLab is BSD-3-Clause; its prebuilt frontend bundles 275 npm packages, listed with
+# their licences in the wheel's jupyterlab/static/third-party-licenses.json. The expression
+# names every licence of that list, so the exception below carries the weak copyleft one.
+jupyterlab = { version = "4.6.4", license = "BSD-3-Clause AND MIT AND ISC AND Apache-2.0 AND BSD-2-Clause AND EPL-2.0 AND CC-BY-4.0 AND OFL-1.1", reviewed = 2026-11-28 }
+jupyterlab-pygments = { version = "0.3.0", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+jupyterlab-server = { version = "2.28.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+mistune = { version = "3.3.4", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+nbconvert = { version = "7.17.2", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+notebook-shim = { version = "0.2.4", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+pandocfilters = { version = "1.5.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+python-json-logger = { version = "4.2.0", license = "BSD-2-Clause", reviewed = 2026-11-28 }
+send2trash = { version = "2.1.0", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+soupsieve = { version = "3.0.3", license = "MIT", reviewed = 2026-11-28 }
+terminado = { version = "0.18.1", license = "BSD-2-Clause", reviewed = 2026-11-28 }
+tinycss2 = { version = "1.5.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+webencodings = { version = "0.6.1", license = "BSD-3-Clause", reviewed = 2026-11-28 }
+websocket-client = { version = "1.9.2", license = "Apache-2.0", reviewed = 2026-11-28 }
+
+# Every tracked font, image and icon file belongs to exactly one entry (`paths` are globs
+# from the repository root). Third-party files are copied unmodified and say where from.
+[assets.knots-brand]
+paths = [
+  "apps/web/public/brand/*.svg",
+  "infra/keycloak/themes/knots/login/resources/img/*.svg",
+]
+license = "Apache-2.0"
+origin = "the KNOTS mark, logo and favicon, hand-drawn for KNOTS (apps/web/public/brand/README.md); the login theme's copies are the same files"
+ships-in = "the web bundle, the Keycloak login theme"
+
+[assets.knots-screenshots]
+paths = ["docs/design/workstation/shots/*.png"]
+license = "Apache-2.0"
+origin = "screenshots of the KNOTS web app with the fictional demo data (docs/design/workstation)"
+ships-in = "the repository's documentation"
+
+[assets.login-font-atkinson-hyperlegible-next]
+paths = ["infra/keycloak/themes/knots/login/resources/fonts/atkinson-hyperlegible-next/*.woff2"]
+license = "OFL-1.1"
+origin = "unmodified from @fontsource-variable/atkinson-hyperlegible-next 5.3.0, OFL.txt beside the files"
+ships-in = "the Keycloak login theme"
+
+[assets.login-font-chivo]
+paths = ["infra/keycloak/themes/knots/login/resources/fonts/chivo/*.woff2"]
+license = "OFL-1.1"
+origin = "unmodified from @fontsource-variable/chivo 5.3.0, OFL.txt beside the files"
+ships-in = "the Keycloak login theme"
+
+[assets.login-font-chivo-mono]
+paths = ["infra/keycloak/themes/knots/login/resources/fonts/chivo-mono/*.woff2"]
+license = "OFL-1.1"
+origin = "unmodified from @fontsource-variable/chivo-mono 5.3.0, OFL.txt beside the files"
+ships-in = "the Keycloak login theme"
+
+# The base image of each Dockerfile's final stage, by its main program. Its OS packages are
+# separate programs aggregated in the image (GPL ones among them), listed by the image SBOMs.
+[base-images.python]
+image = "python:3.13.18-slim-trixie"
+program = "CPython 3.13.18 on Debian trixie"
+license = "PSF-2.0"
+reason = "The interpreter of the backend, editor, egress and notebook images, unmodified; its Debian packages are the base's own, aggregated in the image"
+
+[base-images.nginx-unprivileged]
+image = "nginxinc/nginx-unprivileged:1.31.7-alpine"
+program = "nginx 1.31.7 on Alpine"
+license = "BSD-2-Clause"
+reason = "Serves the built web bundle as static files; the configuration is a copied file, the program is unmodified"
+
+# OS packages a final stage installs. Each is a separate program that KNOTS runs as a
+# process and never links (aggregation), so a GPL licence stays with that program; NOTICE
+# says where its source is.
+[os-packages.git]
+license = "GPL-2.0-only"
+reason = "Installed unmodified from Debian trixie by apt in the backend image; the flow repository sync (KN-014) runs it as a subprocess, never links it"

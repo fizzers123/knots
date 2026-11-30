@@ -1,0 +1,452 @@
+/* Compliance views and the reporting card. Tokens only; colour pairings as tested in
+   src/styles/tokens.test.ts (status colours always sit on --color-surface or their
+   -subtle background). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The windows of one framework, one under the other. */
+.windows {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h4 {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+/* An id in a table's first column stays on one line; the table scrolls instead. */
+.id {
+  white-space: nowrap;
+}
+
+.coverage {
+  margin-top: var(--space-6);
+}
+
+.windows .coverage {
+  margin-top: 0;
+}
+
+.coverage > * + * {
+  margin-top: var(--space-2);
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: var(--space-3);
+}
+
+/* The label that must appear wherever the app makes a compliance judgement. */
+.disclaimer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-left-width: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.disclaimerDetail {
+  color: var(--color-text-muted);
+}
+
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reportingCard {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A framework in the frameworks window: ruled entries on the well. */
+.card {
+  padding: var(--space-3) 0;
+  border-bottom: var(--bevel-width) solid var(--color-border);
+}
+
+.card:first-child {
+  padding-top: 0;
+}
+
+.card:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.card .coverage {
+  margin-top: var(--space-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.75;
+}
+
+.chip a {
+  color: var(--color-badge-text);
+}
+
+.badgeWarning,
+.badgeDanger,
+.badgeNeutral {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.75;
+  white-space: nowrap;
+}
+
+.badgeWarning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.badgeDanger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.badgeNeutral {
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+}
+
+.plainList {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* Reporting clocks: the kit's mono SLA clock look (src/ui/badges.module.css .sla) with
+   the same states; every colour has 4.5:1 on the well and the face (tokens.test.ts). */
+.clock {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.clock[data-clock="breached"] {
+  color: var(--color-severity-critical);
+}
+
+.clock[data-clock="at_risk"] {
+  color: var(--color-severity-high);
+}
+
+.clock[data-clock="running"] {
+  color: var(--color-text);
+}
+
+.clock[data-clock="met"] {
+  color: var(--color-success);
+  font-weight: var(--font-weight-regular);
+}
+
+/* AN-059: a data-subject clock that needs no notice: never a countdown, never overdue. */
+.clock[data-clock="not_required"] {
+  color: var(--color-text-muted);
+}
+
+.clock[data-clock="met_late"] {
+  color: var(--color-severity-high);
+}
+
+.notRequired {
+  display: inline;
+}
+
+.riskMark {
+  font-size: 0.7em;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.errorText {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.warningText {
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.success {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+}
+
+/* Reporting card */
+
+.reportingCard > * + * {
+  margin-top: var(--space-3);
+}
+
+.obligation {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.obligationHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.block {
+  margin-top: var(--space-4);
+}
+
+.block > * + * {
+  margin-top: var(--space-2);
+}
+
+.subBlock > * + * {
+  margin-top: var(--space-1);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rationale {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deadlineList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.deadlineName {
+  font-weight: var(--font-weight-medium);
+}
+
+.form > * + * {
+  margin-top: var(--space-2);
+}
+
+.form {
+  margin-top: var(--space-3);
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend,
+.field {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  font-size: var(--font-size-sm);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+.inline > .stack {
+  flex: 1 1 12rem;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.button,
+.primary {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.button:disabled,
+.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 400px: tables scroll inside their region, deadline rows stack. */
+@media (max-width: 40rem) {
+  .deadline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reportingCard {
+    padding: var(--space-3);
+  }
+}
+
+/* Compact reporting card (ticket rail): one row per regime, details on demand. */
+
+.obligationSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.obligationDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.obligationDetails[hidden] {
+  display: none;
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

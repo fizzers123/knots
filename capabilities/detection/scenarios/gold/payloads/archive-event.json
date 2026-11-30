@@ -1,0 +1,11 @@
+{
+  "sourceId": "defender-endpoint",
+  "kind": "device_event",
+  "eventId": "mde-1",
+  "occurredAt": "2026-10-28T08:46:00+00:00",
+  "entityRefs": ["device:laptop-zh-0412"],
+  "payload": {
+    "actionType": "FileCreated",
+    "fileName": "invoice.zip"
+  }
+}

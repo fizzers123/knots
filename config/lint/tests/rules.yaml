@@ -1,0 +1,178 @@
+suite: rules
+why: >-
+  Each shipped example rule finds what it names in the content kinds it applies to, and
+  nothing in the paved road of the same content.
+cases:
+  - id: script-url-built-by-hand
+    pinned: true
+    content:
+      kind: action_script
+      cells:
+        - |
+          import urllib.parse
+
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name=urllib.parse.quote(ctx.params["name"]))
+    expect: { findings: [BL-1] }
+  - id: script-url-from-request-params
+    content:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name=ctx.params["name"])
+    expect: { absent: [BL-1, BL-2, BL-3] }
+  - id: md5-through-an-alias
+    why: The import is resolved, so an alias of hashlib.md5 is found too.
+    pinned: true
+    content:
+      kind: action_script
+      cells:
+        - |
+          from hashlib import md5 as fingerprint
+
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.result(key=fingerprint(ctx.params["name"].encode()).hexdigest())
+    expect: { findings: [BL-2] }
+  - id: sha256-is-the-paved-road
+    content:
+      kind: action_script
+      cells:
+        - |
+          import hashlib
+
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.result(key=hashlib.sha256(ctx.params["name"].encode()).hexdigest())
+    expect: { absent: [BL-2] }
+  - id: internal-host-in-any-case
+    pinned: true
+    content:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name="FS02.Corp.Example")
+    expect: { findings: [BL-3] }
+  - id: external-documentation-host-is-not-internal
+    content:
+      kind: action_script
+      cells:
+        - |
+          from knots.connector import ActionContext
+
+
+          def run(ctx: ActionContext) -> None:
+              ctx.request("machines_by_name", name="www.example")
+    expect: { absent: [BL-3] }
+  - id: flow-without-description
+    pinned: true
+    content:
+      kind: legacy_flow
+      knots: { name: Service context, stage: normalise, description: "" }
+      cells:
+        - |
+          import knots
+
+          knots.fetch(knots.cursor())
+    expect: { findings: [BL-4] }
+  - id: notebook-needs-no-description
+    why: BL-4 applies to legacy flows only; a notebook of ADR 0021 names its kind instead.
+    content:
+      kind: notebook
+      stem: silver-defender-xdr
+      knots:
+        kind: silver
+        capability: detection
+        source: defender-xdr
+        inputs: [{ dataset: bronze.defender-xdr }]
+        outputs: [silver.signals]
+      cells:
+        - |
+          import knots
+
+          for alert in knots.read("bronze.defender-xdr"):
+              knots.emit("silver.signals", alert)
+    expect: { absent: [BL-1, BL-2, BL-3, BL-4] }
+  - id: checkout-without-approval
+    why: The checkout runs with no approval step before it.
+    pinned: true
+    content:
+      kind: playbook
+      actions:
+        pam.checkout_account: { risk: high, supportsDryRun: true }
+      cells:
+        - |
+          id: privileged-checkout
+          version: 1
+          title: Check out a privileged account
+          appliesTo: [incident]
+          inputs:
+            - {name: account, title: Privileged account, type: entity_id}
+          steps:
+            - id: checkout
+              type: action
+              title: Check out the account
+              actionId: pam.checkout_account
+              params: {accountId: "{{ inputs.account }}"}
+    expect: { findings: [BL-5] }
+  - id: checkout-without-a-dry-run
+    content:
+      kind: playbook
+      actions:
+        pam.checkout_account: { risk: high, supportsDryRun: false }
+      cells:
+        - |
+          id: privileged-checkout
+          version: 1
+          title: Check out a privileged account
+          appliesTo: [incident]
+          inputs:
+            - {name: account, title: Privileged account, type: entity_id}
+          steps:
+            - id: approve
+              type: approval
+              title: Approve
+            - id: checkout
+              type: action
+              title: Check out the account
+              actionId: pam.checkout_account
+              params: {accountId: "{{ inputs.account }}"}
+    expect: { findings: [BL-5] }
+  - id: checkout-after-approval
+    content:
+      kind: playbook
+      actions:
+        pam.checkout_account: { risk: high, supportsDryRun: true }
+      cells:
+        - |
+          id: privileged-checkout
+          version: 1
+          title: Check out a privileged account
+          appliesTo: [incident]
+          inputs:
+            - {name: account, title: Privileged account, type: entity_id}
+          steps:
+            - id: approve
+              type: approval
+              title: Approve
+            - id: checkout
+              type: action
+              title: Check out the account
+              actionId: pam.checkout_account
+              params: {accountId: "{{ inputs.account }}"}
+    expect: { absent: [BL-5] }

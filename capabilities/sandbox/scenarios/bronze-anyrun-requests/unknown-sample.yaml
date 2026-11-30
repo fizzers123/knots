@@ -1,0 +1,10 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A file never analysed has no analysis
+description: >-
+  Why: enrichment must show "no analysis" for a file the sandbox never saw, not someone
+  else's verdict, and reading must not submit anything.
+steps:
+  - id: read-unknown-analysis
+    query: analysis
+    params: { sha256: "1111111111111111111111111111111111111111111111111111111111111111" }
+    expect: { status: ok, count: 0, worldChanged: false }

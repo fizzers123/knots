@@ -1,0 +1,19 @@
+{
+  "messageId": "<newsletter.2026-10@newsletter.example>",
+  "reportedBy": "avogel@privatbank.example",
+  "reportedAt": "2026-10-28T09:00:40Z",
+  "forwardedAt": "2026-10-28T09:01:30Z",
+  "original": {
+    "from": "news@newsletter.example",
+    "subject": "Your October newsletter",
+    "receivedAt": "2026-10-28T08:50:00Z",
+    "urls": [],
+    "attachments": [],
+    "authResults": {
+      "spf": "fail",
+      "dkim": "none",
+      "dmarc": "fail"
+    }
+  },
+  "verdictHint": "clean"
+}

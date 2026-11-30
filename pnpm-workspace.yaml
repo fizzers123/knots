@@ -1,0 +1,16 @@
+packages:
+  - apps/web
+  - packages/contracts-ts
+  - e2e
+
+# Supply chain (NFR-10): exact versions, nothing younger than two weeks (minutes).
+saveExact: true
+minimumReleaseAge: 20160
+engineStrict: true
+# Entries already in the lockfile were checked when added. CI re-checks the whole
+# lockfile with --no-trust-lockfile; locally this keeps offline runs working (NFR-01).
+trustLockfile: true
+# Dependency install scripts are denied unless listed here. esbuild (via orval) works
+# without its postinstall check; an unlisted script fails non-interactive installs.
+allowBuilds:
+  esbuild: false

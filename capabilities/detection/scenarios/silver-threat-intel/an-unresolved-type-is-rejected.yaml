@@ -1,0 +1,15 @@
+# Silver scenario (NB-036), synthetic data only.
+name: An indicator of a type KNOTS does not resolve is rejected
+description: >-
+  Why: only IP addresses, domains and file hashes become indicators; the item stays in
+  the inventory as fetch_inventory returns it.
+silverInputs:
+  - { request: indicators, payloadRef: payloads/url-indicator.json }
+expect:
+  records:
+    - { id: no-indicator, dataset: silver.intel_indicators, count: 0 }
+    - id: still-inventory
+      dataset: silver.inventory
+      fields: { entityId: "domain:nb036-url.example" }
+  rejected:
+    - { id: rejected, reason: schema }

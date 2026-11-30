@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An IPS alert from the perimeter reaches the SOC
+description: >-
+  Why: FortiAnalyzer collects the IPS alerts of fw-zh-01. The intake must read each one
+  with its source and destination address, and a read must never change the log view.
+steps:
+  - id: exploit-blocked
+    inject:
+      kind: alert
+      at: "2026-10-28T11:20:00Z"
+      eventId: faz-scn-0001
+      entityIds: [ip:203.0.113.47, ip:192.0.2.45]
+      payload:
+        logtype: ips
+        severity: high
+        attack: Exploit attempt against an office client (synthetic)
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    since: "2026-10-28T11:00:00Z"
+    expect: { count: 1, ids: [faz-scn-0001], kinds: [alert], worldChanged: false }

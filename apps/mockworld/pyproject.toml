@@ -1,0 +1,32 @@
+[project]
+name = "vibesoar-mockworld"
+version = "0.1.0"
+description = "The simulated products of the demo bank over HTTP (demo only)"
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi==0.143.1",
+  "uvicorn[standard]==0.54.0",
+  "pydantic==2.14.1",
+  "pydantic-settings==2.16.0",
+  "structlog==26.1.0",
+  "httpx==0.28.1",
+  "vibesoar-contracts",
+  "vibesoar-connector-sdk",
+  "vibesoar-connectors-mock",
+]
+
+[project.scripts]
+vs-mockworld = "vibesoar_mockworld.cli:run"
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibesoar_mockworld"]
+
+[tool.uv.sources]
+vibesoar-contracts = { workspace = true }
+vibesoar-connector-sdk = { workspace = true }
+vibesoar-connectors-mock = { workspace = true }

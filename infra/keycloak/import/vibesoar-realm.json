@@ -1,0 +1,1036 @@
+{
+  "realm": "vibesoar",
+  "displayName": "KNOTS (LOCAL DEV ONLY)",
+  "loginTheme": "knots",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "passwordPolicy": "length(12) and notUsername",
+  "ssoSessionIdleTimeout": 900,
+  "ssoSessionMaxLifespan": 28800,
+  "accessTokenLifespan": 300,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanLogin": 600,
+  "accessCodeLifespanUserAction": 600,
+  "offlineSessionIdleTimeout": 900,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyCodeReusable": false,
+  "browserFlow": "vibesoar-browser",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "de", "fr", "it"],
+  "defaultLocale": "en",
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "analyst_l1",
+        "description": "SOC analyst level 1"
+      },
+      {
+        "name": "analyst_l2",
+        "description": "SOC analyst level 2"
+      },
+      {
+        "name": "incident_responder",
+        "description": "Incident responder"
+      },
+      {
+        "name": "approver",
+        "description": "Approver for requests and actions (four-eyes)"
+      },
+      {
+        "name": "auditor",
+        "description": "Read-only auditor"
+      },
+      {
+        "name": "platform_admin",
+        "description": "Platform administrator, no business data by default"
+      },
+      {
+        "name": "employee",
+        "description": "Every staff member: the staff portal and their own items (KNOTS)"
+      },
+      {
+        "name": "soc_lead",
+        "description": "SOC lead: analyst_l2 plus automations, shift handovers, flow and source read"
+      },
+      {
+        "name": "hr_case_officer",
+        "description": "HR case officer: the HR step of insider case reveals, HR referrals; no other ticket (ADR 0029 IR3)"
+      },
+      {
+        "name": "legal_counsel",
+        "description": "Legal counsel: the Legal step of reveals, collections, extensions and legal holds; no other ticket (ADR 0029 IR3, IR7)"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "soc-l1",
+      "path": "/soc-l1"
+    },
+    {
+      "name": "soc-l2",
+      "path": "/soc-l2"
+    },
+    {
+      "name": "soc-leads",
+      "path": "/soc-leads"
+    },
+    {
+      "name": "insider-risk",
+      "path": "/insider-risk"
+    },
+    {
+      "name": "network-security",
+      "path": "/network-security"
+    },
+    {
+      "name": "finance",
+      "path": "/finance"
+    },
+    {
+      "name": "internal-audit",
+      "path": "/internal-audit"
+    },
+    {
+      "name": "platform",
+      "path": "/platform"
+    },
+    {
+      "name": "vulnerability-management",
+      "path": "/vulnerability-management"
+    },
+    {
+      "name": "iam",
+      "path": "/iam"
+    },
+    {
+      "name": "service-desk",
+      "path": "/service-desk"
+    },
+    {
+      "name": "ciso-office",
+      "path": "/ciso-office"
+    },
+    {
+      "name": "malware-analysis",
+      "path": "/malware-analysis"
+    },
+    {
+      "name": "dpo-ch",
+      "path": "/dpo-ch"
+    },
+    {
+      "name": "dpo-eu",
+      "path": "/dpo-eu"
+    },
+    {
+      "name": "hr-er",
+      "path": "/hr-er"
+    },
+    {
+      "name": "legal",
+      "path": "/legal"
+    }
+  ],
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": true,
+      "priority": 10,
+      "config": {}
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "vibesoar",
+      "name": "KNOTS",
+      "description": "KNOTS API (backend for frontend). Public client, PKCE S256 required.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "redirectUris": ["http://127.0.0.1:8000/api/v1/auth/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:5173/##http://127.0.0.1:4173/",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "backchannel.logout.session.required": "true"
+      },
+      "defaultClientScopes": ["basic", "profile", "email", "roles", "acr", "web-origins"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "claim.name": "groups",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "clearance",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "clearance",
+            "claim.name": "clearance",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "amr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "consentRequired": false,
+          "config": {
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "knots default role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "knots_default_role",
+            "claim.name": "knots_default_role",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "vibesoar-amr-pwd",
+      "config": {
+        "default.reference.value": "pwd",
+        "default.reference.maxAge": "28800"
+      }
+    },
+    {
+      "alias": "vibesoar-amr-otp",
+      "config": {
+        "default.reference.value": "otp",
+        "default.reference.maxAge": "28800"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "vibesoar-browser",
+      "description": "Password plus TOTP for every user",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "vibesoar-browser-forms",
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "vibesoar-browser-forms",
+      "description": "Username, password and TOTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "authenticatorConfig": "vibesoar-amr-pwd",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "authenticatorConfig": "vibesoar-amr-otp",
+          "requirement": "${VIBESOAR_KC_OTP_REQUIREMENT:REQUIRED}",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "rkeller",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "R.",
+      "lastName": "Keller",
+      "email": "rkeller@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"],
+        "knots_default_role": ["analyst_l2"]
+      },
+      "realmRoles": ["employee", "analyst_l1", "analyst_l2", "incident_responder"],
+      "groups": ["/soc-l2", "/malware-analysis"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-rkeller"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-rkeller\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "avogel",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "A.",
+      "lastName": "Vogel",
+      "email": "avogel@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["analyst_l1"],
+      "groups": ["/soc-l1"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-avogel"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-avogel\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "msteiner",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "M.",
+      "lastName": "Steiner",
+      "email": "msteiner@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"],
+        "knots_default_role": ["approver"]
+      },
+      "realmRoles": ["approver", "auditor"],
+      "groups": ["/network-security"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-msteiner"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-msteiner\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "rhuber",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "R.",
+      "lastName": "Huber",
+      "email": "rhuber@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/finance"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-rhuber"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-rhuber\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "auditor1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Internal",
+      "lastName": "Auditor",
+      "email": "auditor1@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["auditor"],
+      "groups": ["/internal-audit"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-auditor1"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-auditor1\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "email": "admin1@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["platform_admin"],
+      "groups": ["/platform"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-admin1"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-admin1\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "pfrei",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "P.",
+      "lastName": "Frei",
+      "email": "pfrei@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["analyst_l2", "incident_responder", "soc_lead"],
+      "groups": ["/soc-l2", "/soc-leads", "/insider-risk"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-pfrei"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-pfrei\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "kzimmermann",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "K.",
+      "lastName": "Zimmermann",
+      "email": "kzimmermann@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["soc_lead"],
+      "groups": ["/soc-leads"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-kzimmermann"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-kzimmermann\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "admin2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Second",
+      "lastName": "Platform Admin",
+      "email": "admin2@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["platform_admin"],
+      "groups": ["/platform"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-admin2"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-admin2\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "jmeier",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jana",
+      "lastName": "Meier",
+      "email": "jmeier@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["employee"],
+      "groups": ["/finance"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-jmeier"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-jmeier\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "tmeyer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tim",
+      "lastName": "Meyer",
+      "email": "tmeyer@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["employee"],
+      "groups": ["/finance"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-tmeyer"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-tmeyer\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "droth",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Daniel",
+      "lastName": "Roth",
+      "email": "droth@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["employee"],
+      "groups": ["/finance"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-droth"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-droth\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "nammann",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Nadia",
+      "lastName": "Ammann",
+      "email": "nammann@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["employee"],
+      "groups": [],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-nammann"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-nammann\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "sbrunner",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "S.",
+      "lastName": "Brunner",
+      "email": "sbrunner@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/ciso-office"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-sbrunner"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-sbrunner\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "bfrei",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "B.",
+      "lastName": "Frei",
+      "email": "bfrei@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["analyst_l2"],
+      "groups": ["/network-security", "/vulnerability-management"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-bfrei"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-bfrei\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "lhofer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "L.",
+      "lastName": "Hofer",
+      "email": "lhofer@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["analyst_l1"],
+      "groups": ["/iam", "/service-desk"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-lhofer"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-lhofer\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "ulehmann",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "U.",
+      "lastName": "Lehmann",
+      "email": "ulehmann@privatbank.example",
+      "attributes": {
+        "clearance": ["internal"]
+      },
+      "realmRoles": ["employee"],
+      "groups": ["/finance"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-ulehmann"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-ulehmann\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "nmarti",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "N.",
+      "lastName": "Marti",
+      "email": "nmarti@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/dpo-ch"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-nmarti"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-nmarti\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "abrunold",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "A.",
+      "lastName": "Brunold",
+      "email": "abrunold@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/dpo-ch"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-abrunold"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-abrunold\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "lschmit",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "L.",
+      "lastName": "Schmit",
+      "email": "lschmit@privatbank.example",
+      "attributes": {
+        "clearance": ["cid"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/dpo-eu"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-lschmit"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-lschmit\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "pwagner",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "P.",
+      "lastName": "Wagner",
+      "email": "pwagner@privatbank.example",
+      "attributes": {
+        "clearance": ["cid"]
+      },
+      "realmRoles": ["approver"],
+      "groups": ["/dpo-eu"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-pwagner"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-pwagner\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "hbaer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "H.",
+      "lastName": "Baer",
+      "email": "hbaer@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["hr_case_officer"],
+      "groups": ["/hr-er"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-hbaer"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-hbaer\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "ylang",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Y.",
+      "lastName": "Lang",
+      "email": "ylang@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["legal_counsel"],
+      "groups": ["/legal"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-ylang"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-ylang\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "mkessler",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "M.",
+      "lastName": "Kessler",
+      "email": "mkessler@privatbank.example",
+      "attributes": {
+        "clearance": ["confidential"]
+      },
+      "realmRoles": ["legal_counsel"],
+      "groups": ["/legal"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-mkessler"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-mkessler\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "esutter",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "E.",
+      "lastName": "Sutter",
+      "email": "esutter@privatbank.example",
+      "attributes": {
+        "clearance": ["cid"]
+      },
+      "realmRoles": ["analyst_l2"],
+      "groups": ["/insider-risk"],
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "userLabel": "LOCAL DEV ONLY demo password",
+          "value": "local-dev-only-esutter"
+        },
+        {
+          "type": "otp",
+          "userLabel": "LOCAL DEV ONLY demo TOTP",
+          "secretData": "{\"value\": \"local-dev-only-totp-esutter\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A report before the cursor is not read again
+description: >-
+  Why: a report older than the intake's cursor was read already; a second read would
+  purge and notify twice for one report.
+steps:
+  - id: mail-reported
+    inject:
+      kind: reported_mail
+      at: "2026-10-28T07:55:00Z"
+      eventId: rph-scn-0002
+      entityIds: [user:rhuber]
+      payload: { verdictHint: spam }
+    expect: { worldChanged: true }
+  - id: intake-after-the-report
+    fetch: events
+    since: "2026-10-28T08:30:00Z"
+    expect: { count: 0, worldChanged: false }

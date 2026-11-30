@@ -1,0 +1,78 @@
+# SEC-HUN-48255: UEBA: review a score of 64 for a Client Advisory user
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48255
+summary: "UEBA review: a Client Advisory user's score is 64 (bulk downloads, one restricted HR factor)."
+ticket:
+  id: SEC-HUN-48255
+  type: threat_hunt
+  title: "UEBA: review a score of 64 for a Client Advisory user"
+  priority: medium
+  classification: confidential
+  team: insider-risk
+  descriptionMd: The UEBA score is above the review threshold of 60. One factor is restricted (HR
+    need-to-know); open the user only with that grant.
+creation:
+  by: operator
+  actor: pfrei
+  seedActor: vibesoar
+stage: open
+people:
+  - login: u10264
+    displayName: Client Advisory ZH (u10264)
+    department: Client Advisory ZH
+    title: Client Advisor
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+      - group: gg-zh-client-advisory
+        request: ACC-REQ-26114
+sections:
+  - identity_risk
+  - access
+notes:
+  - "The seed shows the UEBA module as creator, which has no live path that opens work items: P. Frei
+    opens the review hunt."
+timeline:
+  - key: offhours
+    at: -9h
+    kind: sign_in
+    login: u10264
+    ip: 203.0.113.205
+    success: true
+    location: Lisbon
+  - key: bulk
+    at: 0m
+    kind: sentinel_alert
+    alertName: Mass download from a file share
+    severity: Medium
+    tactic: Collection
+    techniques:
+      - T1039
+    accounts:
+      - u10264
+    delay: 5m
+    expect:
+      kind: alert
+      severity: medium
+      title: Mass download from a file share
+      entityRefs:
+        - user:u10264
+      disposition: new
+      category: collection
+steps:
+  - action: create
+    actor: pfrei
+    type: threat_hunt
+    title: "UEBA: review a score of 64 for a Client Advisory user"
+    priority: medium
+    classification: confidential
+    team: insider-risk
+    descriptionMd: "The UEBA score is above the review threshold of 60. One factor is restricted (HR
+      need-to-know); open the user only with that grant.
+
+
+      - **Entities:** `user:u10264`"
+    entityRef: user:u10264

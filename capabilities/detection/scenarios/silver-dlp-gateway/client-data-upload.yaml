@@ -1,0 +1,20 @@
+name: A blocked client-data upload opens an incident
+description: >-
+  The DLP gateway blocks an upload of client data from LAPTOP-ZH-0412 (local time with
+  an offset, severity 3). The signal is cid and opens a high incident for the user and
+  the device.
+inputs:
+  - product: dlp-gateway
+    kind: alert
+    payloadRef: payloads/client-data-upload.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: dlp-alert
+      kind: alert
+      severity: high
+      entityRefs: [user:jmeier, device:laptop-zh-0412]
+      titlePattern: "^DLP blocked: Client data - web upload$"
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }
+  contextSections:
+    - { id: endpoint-section, kind: endpoint }

@@ -1,0 +1,67 @@
+# Project Semgrep rules (VS-040), run next to the registry packs p/python, p/typescript
+# and p/react by `make sast` and the CI job sast:semgrep. Test files are not scanned.
+rules:
+  - id: vibesoar-inner-html-outside-the-sanitizing-component
+    # Replaces the registry's react-dangerouslysetinnerhtml audit rule, which cannot see
+    # the DOMPurify pass: HTML may be assigned in exactly one reviewed component.
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      HTML may only be assigned in apps/web/src/activity/MarkdownHtml.tsx, which sanitizes
+      with DOMPurify (VS-034, NFR-11). Render text, or reuse MarkdownHtml.
+    pattern-either:
+      - pattern: <$EL dangerouslySetInnerHTML={...} />
+      - pattern: <$EL dangerouslySetInnerHTML={...}>...</$EL>
+      - pattern: $NODE.innerHTML = $VALUE
+      - pattern: $NODE.outerHTML = $VALUE
+      - pattern: $NODE.insertAdjacentHTML(...)
+    paths:
+      exclude:
+        - apps/web/src/activity/MarkdownHtml.tsx
+
+  - id: vibesoar-sql-text-built-from-strings
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL built with string formatting. Use bound parameters (text("... :name"), {...}),
+      psycopg sql.Identifier / sql.Literal for names, or SQLAlchemy constructs.
+    pattern-either:
+      # SQLAlchemy text() and raw driver SQL
+      - pattern: sqlalchemy.text(f"...")
+      - pattern: sqlalchemy.text("..." % $X)
+      - pattern: sqlalchemy.text("...".format(...))
+      - pattern: sqlalchemy.text("..." + $X)
+      - pattern: sqlalchemy.text($X + "...")
+      - pattern: text(f"...")
+      - pattern: text("..." % $X)
+      - pattern: text("...".format(...))
+      - pattern: text("..." + $X)
+      - pattern: $CONN.exec_driver_sql(f"...", ...)
+      - pattern: $CONN.exec_driver_sql("..." % $X, ...)
+      - pattern: $CONN.exec_driver_sql("...".format(...), ...)
+      # execute() on sessions, connections and psycopg cursors
+      - pattern: $CONN.execute(f"...", ...)
+      - pattern: $CONN.execute("..." % $X, ...)
+      - pattern: $CONN.execute("...".format(...), ...)
+      - pattern: $CONN.execute("..." + $X, ...)
+      - pattern: $CONN.executemany(f"...", ...)
+      # psycopg sql.SQL must be a constant; names and values go in as Identifier/Literal
+      - pattern: psycopg.sql.SQL(f"...")
+      - pattern: psycopg.sql.SQL("..." + $X)
+      - pattern: psycopg.sql.SQL("..." % $X)
+      - pattern: sql.SQL(f"...")
+      - pattern: sql.SQL("..." % $X)
+    paths:
+      exclude:
+        # Alembic migrations interpolate only module constants (role and table names).
+        - packages/db/src/vibesoar_db/migrations/
+
+  - id: vibesoar-tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: TLS verification must stay on for every connector and IdP call (NFR-09).
+    pattern-either:
+      - pattern: httpx.$FUNC(..., verify=False, ...)
+      - pattern: httpx.AsyncClient(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)

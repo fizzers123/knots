@@ -1,0 +1,8 @@
+{
+  "mail": "mail:3a9d0c27.77e1@cloud-share.example",
+  "reportedBy": "user:tmeyer",
+  "sender": "domain:cloud-share.example",
+  "urls": [{ "domain": "domain:cloud-share.example", "labels": [] }],
+  "attachments": [],
+  "campaign": { "otherReports": 0, "otherReporters": 0 }
+}

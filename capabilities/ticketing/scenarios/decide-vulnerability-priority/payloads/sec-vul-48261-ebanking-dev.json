@@ -1,0 +1,15 @@
+{
+  "cves": ["CVE-2026-27481"],
+  "cvss": 9.1,
+  "knownExploited": true,
+  "exploitAvailable": true,
+  "priority": "medium",
+  "hosts": [
+    {
+      "deviceId": "device:ebk-zh-d-app01",
+      "environment": "DEV",
+      "criticality": "tier0",
+      "zoneId": null
+    }
+  ]
+}

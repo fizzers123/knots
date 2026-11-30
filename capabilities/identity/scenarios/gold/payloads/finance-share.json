@@ -1,0 +1,18 @@
+{
+  "sourceId": "active-directory",
+  "entityId": "share:fs-zh01-finance",
+  "kind": "share",
+  "displayName": "\\\\FS-ZH01\\Finance$",
+  "attributes": {
+    "server": "FS-ZH01",
+    "path": "D:\\Shares\\Finance",
+    "acl": [
+      { "group": "GG-FS-ZH01-Finance-RW", "rights": "Modify" },
+      { "group": "GG-FS-ZH01-Finance-RW", "rights": ["Read"] }
+    ],
+    "dataOwnerId": "rhuber",
+    "requestTicketId": "ACC-REQ-19044"
+  },
+  "observedAt": "2026-10-28T09:00:00+00:00",
+  "position": 11
+}

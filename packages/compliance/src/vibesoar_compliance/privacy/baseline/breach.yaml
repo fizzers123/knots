@@ -1,0 +1,102 @@
+# Personal-data breach handling (ADR 0028 PD6), version 1: the shipped baseline.
+# Decision support, not legal advice. A demo example (validated: false): the bank's DPO and
+# Legal check the controllers, the vocabularies, the risk method and the templates.
+schemaVersion: 1
+validated: false
+notes: >-
+  Demo data of Example Privatbank AG and its EU subsidiary (ADR 0028). ADR 0028 PD2: "The
+  method itself (which matrix, which floors) is the bank's choice. The shipped matrix is a
+  demo example, validated: false."
+
+# PD1: "Each breach names one controller from a list in configuration".
+controllers:
+  example-privatbank-ag:
+    name: Example Privatbank AG
+    jurisdiction: CH
+    dpoTeam: dpo-ch
+  eu-subsidiary:
+    name: Example Privatbank (Europe) S.A.
+    jurisdiction: LU
+    dpoTeam: dpo-eu
+
+# PD2: "closed vocabulary from configuration" (DSV Art. 15(1)(c), GDPR Art. 33(3)(a), FADP
+# Art. 5 let. c, GDPR Art. 9 and 10). PRV6 keeps client_identifying, special_category,
+# criminal_proceedings and credentials.
+dataCategories:
+  contact: { label: Contact data }
+  identification: { label: Identification data }
+  account_financial: { label: Account and financial data }
+  credentials: { label: Credentials }
+  client_identifying: { label: Client-identifying data (CID), clientIdentifying: true }
+  employee_hr: { label: Employee and HR data }
+  health: { label: Health data, sensitive: true }
+  criminal_proceedings: { label: Criminal proceedings and sanctions, sensitive: true }
+  special_category: { label: Special category data, sensitive: true }
+  social_assistance: { label: Social assistance measures, sensitive: true }
+  minors: { label: Data of minors }
+
+# PD2: DSV Art. 15(1)(d), GDPR Art. 33(3)(a).
+subjectCategories:
+  clients: { label: Clients }
+  prospects: { label: Prospects }
+  employees: { label: Employees }
+  applicants: { label: Applicants }
+  counterparties: { label: Counterparties }
+  other: { label: Other persons }
+
+# PD2: "selected likely harms from configuration" (DSV Art. 15(1)(e), GDPR Art. 33(3)(c)).
+likelyHarms:
+  fraud: { label: Fraud }
+  identity_theft: { label: Identity theft }
+  phishing_follow_up: { label: Follow-up phishing }
+  discrimination: { label: Discrimination }
+  reputational: { label: Reputational damage }
+  financial_loss: { label: Financial loss }
+  loss_of_confidentiality_professional_secrecy:
+    label: Loss of confidentiality protected by professional secrecy
+
+# PD2: "A matrix in config/privacy/breach.yaml maps likelihood x severity to a rating, and
+# floors raise it". Rows: likelihood; columns: severity.
+riskMethod:
+  matrix:
+    low: { low: unlikely, medium: unlikely, high: risk }
+    medium: { low: unlikely, medium: risk, high: high }
+    high: { low: risk, medium: high, high: high }
+  floors:
+    sensitive_or_credentials:
+      categories: [special_category, criminal_proceedings, credentials]
+      severity: medium
+      why: special_category, criminal_proceedings or credentials in the categories (PD2)
+    client_identifying:
+      categories: [client_identifying]
+      severity: high
+      why: client_identifying (bank client confidentiality), in the demo data (PD2)
+
+# PD3: "the type of breach; the likely consequences; the measures taken, and what the person
+# can do; a contact" (DSV Art. 15(3), GDPR Art. 34(2)). PRV4 requires all four.
+noticeTemplates:
+  letter:
+    name: Letter to the persons concerned
+    sections:
+      breach_type:
+        heading: What happened
+        guidance: >-
+          The type of breach in plain language: which data, when, and whether it was
+          disclosed, changed or lost. Categories and counts only, never names, account
+          numbers or client-identifying data.
+      consequences:
+        heading: What this may mean for you
+        guidance: The likely consequences for the person, from the assessment.
+      measures:
+        heading: What we have done and what you can do
+        guidance: >-
+          The measures the bank has taken or plans, and what the person can do to protect
+          themselves.
+      contact:
+        heading: Who to contact
+        guidance: The contact point for questions, for example the data protection officer.
+
+# PD4: "default 10 years (NFR-06's default; above DSV Art. 15(4)'s minimum of two years;
+# the GDPR sets none). A guardrail refuses less than two years."
+retention:
+  years: 10

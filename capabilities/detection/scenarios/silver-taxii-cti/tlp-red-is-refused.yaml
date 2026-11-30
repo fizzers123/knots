@@ -1,0 +1,12 @@
+# Silver scenario (AN-032), synthetic data only.
+name: A TLP:RED indicator is refused even when the server served it
+description: >-
+  Why: TLP:RED is for the eyes and ears of individual recipients only; a shared SOC tool
+  cannot honour that, so KNOTS never holds it, whatever a server filtered (ADR 0030 Q6).
+silverInputs:
+  - { request: feed, payloadRef: payloads/red-indicator.json }
+expect:
+  records:
+    - { id: no-indicator, dataset: silver.cti_indicators, count: 0 }
+  rejected:
+    - { id: refused, reason: tlp_red_refused }

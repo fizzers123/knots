@@ -1,0 +1,31 @@
+# KNOTS role activation and JIT, domain rbac, schema 1 (LV-040).
+schemaVersion: 1
+defaultOrder: # least privileged first: the default role is the first eligible one
+  - employee
+  - analyst_l1
+  - analyst_l2
+  - incident_responder
+  - approver
+  - hr_case_officer # ADR 0029 IR3: each active alone (code, case_role_alone)
+  - legal_counsel
+  - soc_lead
+  - auditor
+  - platform_admin
+stepUp: # floor: at least these, and every configured case role (AN-020)
+  [approver, incident_responder, soc_lead, auditor, platform_admin, hr_case_officer, legal_counsel]
+maxDuration: # ceilings: 8h business, auditor and portal, 4h platform_admin; at least 15m
+  employee: 8h
+  analyst_l1: 8h
+  analyst_l2: 8h
+  incident_responder: 8h
+  approver: 8h
+  hr_case_officer: 8h
+  legal_counsel: 8h
+  soc_lead: 8h
+  auditor: 8h
+  platform_admin: 4h
+extraConflicts: [] # "auditor alone", "platform admin separate" and "case role alone" are code
+standingRolesMaxUnconfirmed: 30d # ceiling 30d
+jit:
+  autoApprovePamRoles: [workstation_admin, edr_live_response] # only roles the PAM catalog marks auto-approvable
+  autoApprovePriorities: [high, critical]

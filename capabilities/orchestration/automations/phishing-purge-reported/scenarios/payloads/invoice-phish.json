@@ -1,0 +1,24 @@
+{
+  "messageId": "<7f3c2a91.4b6e@invoices-portal.example>",
+  "reportedBy": "jmeier@privatbank.example",
+  "reportedAt": "2026-10-28T09:01:00Z",
+  "forwardedAt": "2026-10-28T09:01:30Z",
+  "original": {
+    "from": "billing@invoices-portal.example",
+    "subject": "Offene Rechnung 2026-10 / Outstanding invoice",
+    "receivedAt": "2026-10-28T08:50:00Z",
+    "urls": [],
+    "attachments": [
+      {
+        "name": "Rechnung_2026-10.zip",
+        "sha256": "9e2b7c41d8a35f60b1e4c7a92d5f8036b9c1e7a4d2f5b8c0e3a6d9f1b4c7e2a5"
+      }
+    ],
+    "authResults": {
+      "spf": "fail",
+      "dkim": "none",
+      "dmarc": "fail"
+    }
+  },
+  "verdictHint": "phish"
+}

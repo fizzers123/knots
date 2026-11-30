@@ -1,0 +1,105 @@
+suite: requests
+why: What the SOC may suppress is bounded by role, severity, scope and time (ADR 0025 S3).
+cases:
+  - id: l1-hides-the-printer-sweep-for-seven-days
+    pinned: true
+    request:
+      roles: [analyst_l1]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      days: 7
+    refused: []
+  - id: l1-may-not-hide-it-for-thirty-days
+    request:
+      roles: [analyst_l1]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      days: 30
+    refused: [scope_too_wide_for_role]
+  - id: l2-may-hide-it-for-thirty-days
+    request:
+      roles: [analyst_l2]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      days: 30
+    refused: []
+  - id: nobody-hides-it-for-more-than-thirty-days
+    request:
+      roles: [soc_lead]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      days: 31
+    refused: [expiry_too_long, scope_too_wide_for_role]
+  - id: never-a-high-alert
+    pinned: true
+    request:
+      roles: [soc_lead]
+      scope:
+        sourceId: defender-endpoint
+        kinds: [alert]
+        severities: [high]
+        detection: { category: credential-access }
+        entities: ["device:laptop-zh-0412"]
+      days: 1
+    refused: [severity_not_suppressible, severity_not_allowed]
+  - id: never-a-reported-mail
+    pinned: true
+    request:
+      roles: [soc_lead]
+      scope:
+        sourceId: report-phishing
+        kinds: [reported_mail]
+        severities: [low]
+        detection: { titlePrefix: invoice-reminder }
+      days: 1
+    refused: [kind_not_suppressible, source_not_suppressible]
+  - id: never-a-tier0-host
+    pinned: true
+    request:
+      roles: [soc_lead]
+      scope:
+        sourceId: sentinel
+        kinds: [alert]
+        severities: [medium]
+        detection: { titlePrefix: privileged account used }
+        entities: ["device:dc-zh-01"]
+      days: 7
+      tier0Entities: ["device:dc-zh-01"]
+    refused: [tier0_scope]
+  - id: an-auditor-never-creates
+    request:
+      roles: [auditor]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      days: 1
+    refused: [role_cannot_create]
+  - id: l1-never-the-whole-source-rule
+    request:
+      roles: [analyst_l1]
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly }
+      days: 1
+    refused: [scope_too_wide_for_role]

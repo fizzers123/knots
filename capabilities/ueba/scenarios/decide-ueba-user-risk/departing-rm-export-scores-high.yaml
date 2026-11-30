@@ -1,0 +1,18 @@
+name: The departing relationship manager's export scores high (SEC-INC-48198)
+description: A relationship manager of Client Advisory ZH resigned on 10-23 (notice period, need-to-know HR) and then signed in on evenings and the weekend, from a place new for the peer group and from an unknown one, and read thousands of files on three days (the client list export). Off-hours, bulk downloads and unusual places score even without HR; with HR the score is 78. A colleague with an ordinary month stays at 0.
+decisionInputs:
+  - subject: user:u10227
+    contextRef: payloads/departing-rm-u10227.json
+  - subject: user:u10301
+    contextRef: payloads/advisor-colleague.json
+expect:
+  decisions:
+    - id: departing-rm-high
+      subject: user:u10227
+      verdict: review
+      scoreMin: 60
+      factors: [off_hours_activity, bulk_downloads, unusual_sign_in_location, hr_signals]
+    - id: colleague-stays-low
+      subject: user:u10301
+      verdict: low_risk
+      scoreMax: 0

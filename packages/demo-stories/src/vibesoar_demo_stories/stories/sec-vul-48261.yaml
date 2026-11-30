@@ -1,0 +1,61 @@
+# SEC-VUL-48261: CVE-2026-27481: request smuggling in the reverse proxy on EBK-ZH-D-APP01 (DEV)
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-vul-48261
+summary: The same CVE on the DEV instance EBK-ZH-D-APP01 (SLA 90 days).
+ticket:
+  id: SEC-VUL-48261
+  type: vulnerability
+  title: "CVE-2026-27481: request smuggling in the reverse proxy on EBK-ZH-D-APP01 (DEV)"
+  priority: medium
+  classification: internal
+  team: vulnerability-management
+  requester: bfrei
+  services:
+    - AA-1160
+  descriptionMd: "Same CVE as SEC-VUL-48260 on the DEV instance: SLA 90 days."
+creation:
+  by: operator
+  actor: bfrei
+stage: open
+hosts:
+  - name: EBK-ZH-D-APP01
+    tenable:
+      operatingSystem: Red Hat Enterprise Linux 9.4
+      acr: 3
+      aes: 310
+      lastScan: "2026-10-28T03:00:00Z"
+      findings:
+        - pluginId: 241877
+          pluginName: Reverse proxy < 2.6.4 HTTP request smuggling (CVE-2026-27481)
+          entityId: vulnerability:cve-2026-27481
+          cves:
+            - CVE-2026-27481
+          severity: critical
+          cvss: 9.1
+          vpr: 9.4
+          exploitAvailable: true
+          kev: true
+          installedVersion: 2.6.1
+          fixedVersion: 2.6.4
+          firstFound: "2026-10-28T03:00:00Z"
+requires:
+  - sec-vul-48260
+sections:
+  - vulnerabilities
+notes:
+  - B. Frei has no login in the demo realm (see SEC-VUL-48260).
+steps:
+  - action: create
+    actor: bfrei
+    type: vulnerability
+    title: "CVE-2026-27481: request smuggling in the reverse proxy on EBK-ZH-D-APP01 (DEV)"
+    priority: medium
+    classification: internal
+    team: vulnerability-management
+    requester: bfrei
+    entityRef: device:ebk-zh-d-app01
+    descriptionMd: "Same CVE as SEC-VUL-48260 on the DEV instance: SLA 90 days.
+
+
+      - **Entities:** `device:ebk-zh-d-app01`"

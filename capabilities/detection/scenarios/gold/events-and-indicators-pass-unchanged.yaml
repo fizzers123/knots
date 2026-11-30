@@ -1,0 +1,23 @@
+name: Silver events (Identity's Entra ID ones too) and indicators are Detection's Gold unchanged
+goldInputs:
+  - { dataset: silver.events, source: defender-endpoint, payloadRef: payloads/archive-event.json }
+  - { dataset: silver.events, source: entra-id, payloadRef: payloads/risk-event.json }
+  - {
+      dataset: silver.intel_indicators,
+      source: threat-intel,
+      payloadRef: payloads/c2-indicator.json,
+    }
+expect:
+  goldRecords:
+    - id: the-event
+      dataset: gold.detection.detection_events
+      fields: { sourceId: defender-endpoint, eventId: mde-1, kind: device_event }
+    - id: the-risk-event
+      dataset: gold.detection.detection_events
+      fields: { sourceId: entra-id, eventId: risk-1, kind: risk_detection }
+    - id: the-indicator
+      dataset: gold.detection.indicators
+      fields: { entityId: "ip:203.0.113.47", confidence: 90 }
+    - id: no-alert
+      dataset: gold.detection.alerts
+      count: 0

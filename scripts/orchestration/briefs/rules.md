@@ -1,0 +1,21 @@
+# Standing rules for every agent of this run
+
+Template (OS-004). `<repo>` is the absolute path of the repository's main checkout, `<backlog>` the wave's backlog file. A run copies this file to `var/orchestration/briefs/rules.md` with both filled in (`docs/vibe-coding.md`, "Brief an agent"), or a brief names this file and the two values.
+
+- Read `CLAUDE.md`, `scripts/orchestration/AGENT_BRIEF.md` and the issue in its backlog. The decisions and rules at the top of `<backlog>` apply.
+- **Location:** one worktree per issue: `.worktrees/<branch>`. Branch `vs-<id>-<short-name>`, merge title `[<ID>] <title>`, merged by the local merge queue; the final report, not a pull request body, carries the acceptance checklist with its evidence.
+- **Owns:** stay inside the Owns list. Anything else you never make and never work around: write the exact diff to `<repo>/var/orchestration/handoffs/<id>-contract-<n>.diff` (`git apply --check` clean on your HEAD), run `make check` with it applied and revert it, name it with its reason under "Contract change needed" in your report, and you stop there.
+- **`make lint`'s message is the instruction:** follow the fix it names, never suppress it. A suppression names exactly the rule it silences and a reason, and is never added to make an existing finding pass. A reviewer (you or the orchestrator) who refuses the same pattern a second time writes a rule; its catalog entry's `source` names that review's issue id (AN-077, `packages/lint/README.md`).
+- **Never push, never merge.** The orchestrator merges one branch at a time.
+- **Never weaken a test, an acceptance criterion or a security rule** to make something pass. If one cannot be met, report it.
+- **Never touch the owner's own stack:** not their running containers, not their demo database. Scratch databases on the local Postgres server are fine; drop yours when done. Only stacks you started yourself (your slot), and tear those down at the end (`down -v`, slot secrets file removed).
+- **Never print secrets.** No real names, customers or credentials.
+- **Test database:** export `VIBESOAR_TEST_DATABASE_URL` from the root `.env`'s `VIBESOAR_DATABASE_URL`, as `scripts/orchestration/merge.sh` does. If the permission system refuses that, say so in your report and do not work around it.
+- **Timing tests:** the `test_*_latency.py` benchmarks, `test_role_review.py::test_a_black_holed_idp_never_blocks_other_sessions` and `test_config_sweep.py`'s 30 s budget (the list is `TIMING` in `scripts/orchestration/common.sh`). If one fails under load, rerun it alone as `<repo>/scripts/orchestration/guard.sh flock "${TMPDIR:-/tmp}/vibesoar-bench.lock" uv run pytest ...` (the guard first, then the bench lock, the order `make check` takes them; the reverse order deadlocks against a running check) (with `-m benchmark` for benchmarks) and report both runs. Never loosen them.
+- **CPU and memory guardrails.** Several agents' checks on one machine can use up its memory together, and the kernel's OOM killer then ends any process, the editor and the shell included:
+  - Run every heavy command through `<repo>/scripts/orchestration/guard.sh`, for example `<repo>/scripts/orchestration/guard.sh make check`. That covers `make check`, full or large pytest runs, Vitest, `notebooks-test`, Docker builds and a slot's `up` or reset. The guard runs the command at low priority, waits for room before starting, and pauses or ends it before the machine runs out of memory. Exit 137 from the guard means it ended your job for lack of memory: report it, don't loop. The guard needs Linux.
+  - At most one slot stack (Docker) at a time on the machine, and only when the orchestrator says so.
+  - Never search the whole tree without its ignore files. No `rg --no-ignore`, no `grep -r` from the repo root over `.worktrees/`, `node_modules/`, `.venv/` or `var/`. Search your own worktree, and exclude those folders.
+- **Logs and evidence** go in your worktree's `var/` (git-ignored), never in `/tmp`: a reboot wipes `/tmp`.
+- **Commits** end with the trailer the orchestrator names (the merge queue's `MERGE_TRAILER`). A commit outside Owns that the orchestrator approved is titled `[CONTRACT] (for <id>): ...`.
+- **The report:** commit ids, the acceptance checklist with evidence, the `make check` result, and the contract diffs. Say plainly what is unproven.

@@ -1,0 +1,28 @@
+# The steps of vuln.start_scan of connectors/tenable/scenarios/rescan-after-patch.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: none.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Rescan the laptop after the 7-Zip patch
+description: >-
+  Why: CVE-2025-0411 in 7-Zip let the archive run the stealer. After patching, the
+  vulnerability team rescans LAPTOP-ZH-0412 to close the vulnerability ticket on evidence;
+  the scan names only that device.
+steps:
+  - id: read-findings
+    query: asset_vulnerabilities
+    params: { deviceId: device:laptop-zh-0412 }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-scan
+    action: vuln.start_scan
+    params: { deviceIds: [device:laptop-zh-0412], template: basic }
+    dryRun: true
+    expect: { status: ok, worldChanged: false }
+  - id: scan
+    action: vuln.start_scan
+    params: { deviceIds: [device:laptop-zh-0412], template: basic }
+    expect: { status: ok, count: 1, changed: [device:laptop-zh-0412] }
+  - id: read-scan
+    query: scan
+    params: { scanId: 1001 }
+    expect: { count: 1, worldChanged: false }

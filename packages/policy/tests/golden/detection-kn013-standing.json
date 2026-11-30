@@ -1,0 +1,81 @@
+{
+  "rules": [
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "network-denied-traffic",
+      "kinds": ["event"],
+      "outcome": "suppressed",
+      "reason": "Denied traffic is expected at the perimeter; kept for the record and for hunts.",
+      "severities": ["informational", "low"],
+      "sources": ["fortianalyzer"],
+      "titlePrefixes": []
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "eicar-test-file",
+      "kinds": ["alert"],
+      "outcome": "false_positive",
+      "reason": "The antivirus test file IT uses to check the gateways.",
+      "severities": ["informational", "low"],
+      "sources": ["fortianalyzer"],
+      "titlePrefixes": ["EICAR_TEST_FILE"]
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "av-remediated",
+      "kinds": ["alert"],
+      "outcome": "suppressed",
+      "reason": "The product removed the threat itself; nothing left to do.",
+      "severities": ["informational"],
+      "sources": ["defender-xdr"],
+      "titlePrefixes": []
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "mail-blocked-before-delivery",
+      "kinds": ["alert"],
+      "outcome": "suppressed",
+      "reason": "Blocked before delivery, no mailbox reached.",
+      "severities": ["informational"],
+      "sources": ["defender-office"],
+      "titlePrefixes": []
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "entra-risk-none",
+      "kinds": ["alert"],
+      "outcome": "false_positive",
+      "reason": "Entra ID Protection rated the risk as none.",
+      "severities": ["informational"],
+      "sources": ["entra-id-protection"],
+      "titlePrefixes": []
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "dlp-monitoring-only",
+      "kinds": ["alert"],
+      "outcome": "suppressed",
+      "reason": "DLP policy in monitoring mode, logged only.",
+      "severities": ["low"],
+      "sources": ["dlp-gateway"],
+      "titlePrefixes": []
+    },
+    {
+      "categories": [],
+      "entityPrefixes": [],
+      "id": "sentinel-hunting-rules",
+      "kinds": ["alert"],
+      "outcome": "suppressed",
+      "reason": "Informational analytics rules feed hunts, not the queue.",
+      "severities": ["informational"],
+      "sources": ["sentinel"],
+      "titlePrefixes": []
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A host whose zone is another kind of entity is rejected, the quarantine zone stays inventory
+description: >-
+  Why: a host's zone must be a zone of the entity graph; the contract refuses anything else,
+  the item stays in the inventory.
+silverInputs:
+  - { request: host, payloadRef: payloads/wrong-zone.json }
+  - { request: host, payloadRef: payloads/quarantine-zone.json }
+expect:
+  records:
+    - { id: no-host, dataset: silver.nac_observations, count: 0 }
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }
+  rejected:
+    - { id: the-host, reason: contract }

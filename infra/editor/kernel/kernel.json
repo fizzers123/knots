@@ -1,0 +1,11 @@
+{
+  "argv": ["/opt/knots/venv/bin/python", "-I", "-m", "knots_editor.launcher", "{connection_file}"],
+  "display_name": "KNOTS sandbox (fixtures)",
+  "language": "python",
+  "interrupt_mode": "message",
+  "env": {},
+  "metadata": {
+    "debugger": false,
+    "knots": "ADR 0022 E4: python -I -m knots.sandbox run, on the draft's fixtures, no network"
+  }
+}

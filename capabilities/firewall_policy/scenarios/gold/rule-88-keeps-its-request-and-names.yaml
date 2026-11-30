@@ -1,0 +1,27 @@
+# Gold scenario (NB-042), synthetic data only.
+name: Rule 88 keeps its request, its creation, its names and its place in Gold
+description: >-
+  Why: with the switch on gold the firewall gateway shows exactly what the firewall's own
+  read shows; the import dates the rule's next review from the provenance's creation.
+goldInputs:
+  - { dataset: silver.inventory, source: fortigate, payloadRef: payloads/rule-88.json }
+  - { dataset: silver.inventory, source: fortigate, payloadRef: payloads/office-zone.json }
+expect:
+  goldRecords:
+    - id: the-rule
+      dataset: gold.firewall_policy.firewall_rules
+      fields:
+        ruleId: "firewall_rule:fw-zh-01-88"
+        requestTicketId: FW-REQ-31402
+        businessOwnerId: rhuber
+        displayName: "fw-zh-01 #88"
+        firewall: fw-zh-01
+        provenanceReported: true
+        createdAt: "2022-03-14T09:12:00Z"
+        position: 3
+    - id: the-zone
+      dataset: gold.firewall_policy.zones
+      fields: { zoneId: "zone:office-clients", displayName: Office-Clients, position: 4 }
+    - id: the-read
+      dataset: gold.firewall_policy.rulebase_reads
+      fields: { sourceId: fortigate, rejected: 0 }

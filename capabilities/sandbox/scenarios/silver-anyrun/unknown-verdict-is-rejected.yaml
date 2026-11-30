@@ -1,0 +1,12 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A report with a verdict the sandbox never gives is rejected
+description: >-
+  Why: no analysis record is made of it; the event stays.
+silverInputs:
+  - { request: history, payloadRef: payloads/unknown-verdict.json }
+expect:
+  records:
+    - { id: no-verdict, dataset: silver.sandbox_analyses, count: 0 }
+    - { id: still-an-event, dataset: silver.events, fields: { eventId: anyrun-scn-0002 } }
+  rejected:
+    - { id: rejected, reason: schema }

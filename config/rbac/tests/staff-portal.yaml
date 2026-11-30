@@ -1,0 +1,135 @@
+# The staff portal (ADR 0012): every employee raises and follows their own requests, nothing more.
+suite: staff-portal
+why: thousands of staff accounts, some of them compromised; the portal shows only what names you
+people: # synthetic subjects, never real users
+  staff: { roles: [employee] }
+  colleague: { roles: [employee] }
+  manager: { roles: [employee] }
+  owner: { roles: [employee] }
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+resources:
+  own-fw-request:
+    {
+      kind: ticket,
+      type: firewall_request,
+      state: waiting_for_approval,
+      team: network-security,
+      requester: staff,
+      creator: staff,
+    }
+  colleague-request: { like: own-fw-request, requester: colleague, creator: colleague }
+  mentioned-request: { like: colleague-request, mentioned: [staff], watchers: [staff] }
+  incident: { kind: ticket, type: incident, state: in_progress, team: soc-l1 }
+  new-access-request: { kind: ticket, type: access_request, state: open, team: iam }
+  new-incident: { kind: ticket, type: incident, state: new, team: soc-l1 }
+  new-service-request: { kind: ticket, type: service_request, state: open, team: service-desk }
+  routed-access-request:
+    {
+      kind: ticket,
+      type: access_request,
+      state: waiting_for_approval,
+      team: iam,
+      requester: staff,
+      creator: staff,
+      stepAssignees: [manager, owner],
+    }
+  iam-request-watched:
+    {
+      kind: ticket,
+      type: access_request,
+      state: open,
+      classification: internal,
+      team: iam,
+      watchers: [l1],
+    }
+cases:
+  - id: staff-reads-own-request
+    who: staff
+    do: ticket.read
+    on: own-fw-request
+    expect: allow
+    pinned: true
+    why: a requester follows their own request in the portal
+  - id: staff-comments-own-request
+    who: staff
+    do: ticket.comment
+    on: own-fw-request
+    expect: allow
+    why: a requester answers questions on what they raised
+  - id: staff-never-reads-a-colleagues-request
+    who: staff
+    do: ticket.read
+    on: colleague-request
+    expect: deny
+    reason: out_of_scope
+    pinned: true
+    why: the portal shows only what names you
+  - id: a-mention-never-grants-a-read
+    who: staff
+    do: ticket.read
+    on: mentioned-request
+    expect: deny
+    reason: out_of_scope
+    why: a mention and a watch are notifications, never access (G11)
+  - id: staff-never-reads-an-incident
+    who: staff
+    do: ticket.read
+    on: incident
+    expect: deny
+    reason: out_of_scope
+    why: incidents are for the SOC; the portal is not a back door
+  - id: staff-raises-an-access-request
+    who: staff
+    do: portal.create
+    on: new-access-request
+    expect: allow
+    why: access requests are a portal type
+  - id: staff-cannot-raise-an-incident
+    who: staff
+    do: portal.create
+    on: new-incident
+    expect: deny
+    reason: not_a_portal_type
+    why: the portal raises only its own types; incidents come from detection or the SOC
+  - id: staff-cannot-raise-a-service-request
+    who: staff
+    do: portal.create
+    on: new-service-request
+    expect: deny
+    reason: not_a_portal_type
+    why: service requests go through the service desk
+  - id: staff-never-files-a-ticket
+    who: staff
+    do: ticket.create
+    on: new-access-request
+    expect: deny
+    reason: no_rule
+    why: staff raise requests only through the portal
+  - id: line-manager-approves-the-routed-step
+    who: manager
+    do: ticket.decide
+    on: routed-access-request
+    expect: allow
+    why: routing assigned the first step to the line manager (ADR 0012)
+  - id: service-owner-waits-for-the-line-manager
+    who: owner
+    do: ticket.decide
+    on: routed-access-request
+    expect: deny
+    reason: not_eligible_approver
+    why: steps run in order; the service owner decides the second step
+  - id: requester-never-approves-the-routed-request
+    who: staff
+    do: ticket.decide
+    on: routed-access-request
+    expect: deny
+    reason: self_approval
+    pinned: true
+    why: nobody approves their own request (NFR-05)
+  - id: a-watch-never-grants-a-read
+    who: l1
+    do: ticket.read
+    on: iam-request-watched
+    expect: deny
+    reason: out_of_scope
+    why: watching an item is a notification subscription, never access (G11)

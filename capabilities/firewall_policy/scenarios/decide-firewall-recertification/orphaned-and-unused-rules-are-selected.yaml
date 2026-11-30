@@ -1,0 +1,29 @@
+name: Orphaned and unused rules are selected
+description: >-
+  The rule base of fw-zh-01 at the end of October: rule #12 has no request ticket
+  (orphaned), rule #61 has not matched for almost a year (unused). Both are selected for
+  recertification with their reason. Rule #88 is used, has its request (FW-REQ-31402) and
+  an active owner, and its yearly review is not due: it is not selected.
+decisionInputs:
+  - subject: firewall_rule:fw-zh-01-12
+    contextRef: payloads/rule-12-orphaned.json
+  - subject: firewall_rule:fw-zh-01-61
+    contextRef: payloads/rule-61-unused.json
+  - subject: firewall_rule:fw-zh-01-88
+    contextRef: payloads/rule-88-used-and-owned.json
+expect:
+  decisions:
+    - id: orphan-selected
+      subject: firewall_rule:fw-zh-01-12
+      verdict: selected
+      findingKinds: [orphaned]
+      absentFindingKinds: [unused]
+    - id: unused-selected
+      subject: firewall_rule:fw-zh-01-61
+      verdict: selected
+      findingKinds: [unused]
+      absentFindingKinds: [orphaned]
+    - id: used-owned-not-selected
+      subject: firewall_rule:fw-zh-01-88
+      verdict: not_selected
+      riskClass: low

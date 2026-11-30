@@ -1,0 +1,42 @@
+# Template: a connector definition with one sandboxed action script (ADR 0018, CN-023).
+# Copy this folder to connectors/<id>/ of the flows repository and adapt it. The folder
+# name is the connector id. Unknown keys are refused; templates are literal text with
+# {{ placeholders }} through code filters, never expressions.
+schemaVersion: 1
+id: defender-endpoint
+product: "Microsoft Defender for Endpoint"
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token } # the instance maps the slot to a secret (CG1)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+connector:
+  basePath: /mde/api
+  health: { request: health }
+  actions:
+    endpoint.isolate:
+      script: actions/endpoint_isolate.py # runs in the worker's sandbox only (CG15)
+      uses: [machines_by_name, machine_isolate] # the only requests it can ask for
+      riskClass: high # the kind's floor; higher is allowed, lower is refused (CG10)
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health
+    response: { model: health_report }
+  machines_by_name:
+    effect: read
+    method: GET
+    path: /machines
+    params: { name: hostname } # a script's param: a type from code, checked before rendering
+    query: { $filter: "computerDnsName eq {{ name | odata_string }}", $top: "2" }
+    response: { envelope: { list: value, next: "@odata.nextLink" } }
+  machine_isolate:
+    effect: write # counted against the write budget: targets x writesPerTarget (CG12)
+    method: POST
+    path: "/machines/{{ machineId | segment }}/isolate"
+    params:
+      machineId: { pattern: "^[0-9a-f]{40}$" }
+      comment: { maxLength: 1000 }
+      isolationType: { pattern: "^(Full|Selective)$" }
+    body: { Comment: "{{ comment }}", IsolationType: "{{ isolationType }}" }
+    idempotency: none # the product has none: one call per run, never retried

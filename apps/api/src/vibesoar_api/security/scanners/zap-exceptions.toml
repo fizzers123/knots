@@ -1,0 +1,15 @@
+# Documented exceptions for the ZAP gate (VS-040 review M5), used by the CI job dast:zap:
+#   python -m vibesoar_api.security.zapgate reports/zap-api.json <this file>
+# The gate fails on every High alert (no exception possible) and on every Medium alert
+# that is not listed here. Low and informational alerts are reported, never gating.
+#
+# An entry names the ZAP plugin id, the reason, who accepted it and until when:
+#
+#   [[exception]]
+#   plugin = "10098"
+#   reason = "Why the finding does not apply or is accepted"
+#   accepted_by = "Role of the person who accepted the risk"
+#   expires = 2027-03-31
+#
+# There are no accepted Medium findings.
+exception = []

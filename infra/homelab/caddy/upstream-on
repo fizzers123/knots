@@ -1,0 +1,7 @@
+# KNOTS_UPSTREAM_PROXY is set (GP-008): a TLS-terminating reverse proxy in front of Caddy.
+# Caddy believes X-Forwarded-For from these addresses only. Strict: the client is the first
+# untrusted address from the right, so an X-Forwarded-For the visitor wrote themselves
+# (which the proxy keeps and appends to) never decides it. A request from any other address
+# keeps its connection's address, whatever headers it brings.
+trusted_proxies static {$KNOTS_CADDY_TRUSTED_PROXIES}
+trusted_proxies_strict

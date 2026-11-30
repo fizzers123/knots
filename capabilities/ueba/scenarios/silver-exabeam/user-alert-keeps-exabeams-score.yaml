@@ -1,0 +1,16 @@
+# Silver scenario (FT-021), synthetic data only.
+name: jmeier's alert of SEC-INC-48213 keeps Exabeam's score and the rules behind it
+description: >-
+  Why: the analyst sees Exabeam's score as Exabeam computed it, named as Exabeam's, with
+  the three rules that make it up; KNOTS never rescales or blends it.
+silverInputs:
+  - { request: search_alerts, payloadRef: payloads/jmeier-multiple-anomalies.json }
+expect:
+  records:
+    - id: the-alert
+      dataset: silver.ueba_risk_alerts
+      fields:
+        alertId: 2d354c7f-e6e3-5f02-8c7d-e39611811861
+        userId: "user:jmeier"
+        riskScore: 61
+        priority: HIGH

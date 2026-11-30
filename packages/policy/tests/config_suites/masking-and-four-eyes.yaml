@@ -1,0 +1,55 @@
+# CID masking, the portal and four-eyes, in the bank's words (examples for CF-023).
+suite: masking-and-four-eyes
+why: client data stays masked without need to know; nobody approves their own request
+people:
+  auditor: { roles: [auditor], clearance: confidential }
+  owner: { roles: [approver], clearance: cid }
+  staff: { roles: [employee] }
+  netsec: { roles: [approver], teams: [network-security], clearance: confidential }
+resources:
+  cid-incident:
+    { kind: ticket, type: incident, state: contained, classification: cid, team: soc-l2 }
+  my-fw-request:
+    {
+      kind: ticket,
+      type: firewall_request,
+      state: waiting_for_approval,
+      team: network-security,
+      requester: staff,
+      dataOwner: owner,
+    }
+  owner-approved: { like: my-fw-request, approvals: [{ step: 1, by: owner }] }
+  owner-requested: { like: my-fw-request, requester: owner }
+cases:
+  - id: auditor-reads-cid-masked
+    who: auditor
+    do: ticket.read
+    on: cid-incident
+    expect: allow_masked
+    why: internal audit reads every queue, client data masked
+  - id: auditor-never-reveals
+    who: auditor
+    do: cid.reveal
+    on: cid-incident
+    expect: deny
+    pinned: true
+  - { id: staff-reads-own-request, who: staff, do: ticket.read, on: my-fw-request, expect: allow }
+  - { id: owner-approves-first, who: owner, do: ticket.decide, on: my-fw-request, expect: allow }
+  - { id: team-approves-second, who: netsec, do: ticket.decide, on: owner-approved, expect: allow }
+  - {
+      id: team-waits-for-the-owner,
+      who: netsec,
+      do: ticket.decide,
+      on: my-fw-request,
+      expect: deny,
+      reason: not_eligible_approver,
+    }
+  - {
+      id: nobody-approves-own-request,
+      who: owner,
+      do: ticket.decide,
+      on: owner-requested,
+      expect: deny,
+      reason: self_approval,
+      pinned: true,
+    }

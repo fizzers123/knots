@@ -1,0 +1,25 @@
+.page {
+  max-width: 48rem;
+}
+
+/* Page titles in Chivo, as the mockup's page header (ADR 0020 U1). */
+.title {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1.1;
+}
+
+.body {
+  color: var(--color-text-muted);
+}
+
+.body + .body {
+  margin-top: var(--space-3);
+}
+
+/* The home page uses the full content width for its cards. */
+.home {
+  max-width: var(--layout-content-max);
+}

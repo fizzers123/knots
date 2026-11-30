@@ -1,0 +1,22 @@
+# Gold scenario (NB-041), synthetic data only.
+name: Jana's failed sign-in is a sign-in activity with its UPN
+description: >-
+  Why: UEBA attributes a sign-in to a directory user by the UPN it was made with, and
+  judges only successful sign-ins; the failed attacker sign-in stays a failed one.
+goldInputs:
+  - {
+      dataset: silver.cloud_sign_ins,
+      source: entra-id,
+      payloadRef: payloads/janas-failed-sign-in.json,
+    }
+expect:
+  goldRecords:
+    - id: the-sign-in
+      dataset: gold.ueba.user_activity
+      fields:
+        {
+          kind: sign_in,
+          activityId: entra-signin-00001,
+          success: false,
+          userPrincipalName: jmeier@privatbank.example,
+        }

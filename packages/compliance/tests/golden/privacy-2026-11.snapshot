@@ -1,0 +1,186 @@
+{
+  "breach": {
+    "controllers": {
+      "eu-subsidiary": {
+        "dpoTeam": "dpo-eu",
+        "jurisdiction": "LU",
+        "name": "Example Privatbank (Europe) S.A.",
+        "notes": null
+      },
+      "example-privatbank-ag": {
+        "dpoTeam": "dpo-ch",
+        "jurisdiction": "CH",
+        "name": "Example Privatbank AG",
+        "notes": null
+      }
+    },
+    "dataCategories": {
+      "account_financial": {
+        "clientIdentifying": false,
+        "label": "Account and financial data",
+        "sensitive": false
+      },
+      "client_identifying": {
+        "clientIdentifying": true,
+        "label": "Client-identifying data (CID)",
+        "sensitive": false
+      },
+      "contact": {
+        "clientIdentifying": false,
+        "label": "Contact data",
+        "sensitive": false
+      },
+      "credentials": {
+        "clientIdentifying": false,
+        "label": "Credentials",
+        "sensitive": false
+      },
+      "criminal_proceedings": {
+        "clientIdentifying": false,
+        "label": "Criminal proceedings and sanctions",
+        "sensitive": true
+      },
+      "employee_hr": {
+        "clientIdentifying": false,
+        "label": "Employee and HR data",
+        "sensitive": false
+      },
+      "health": {
+        "clientIdentifying": false,
+        "label": "Health data",
+        "sensitive": true
+      },
+      "identification": {
+        "clientIdentifying": false,
+        "label": "Identification data",
+        "sensitive": false
+      },
+      "minors": {
+        "clientIdentifying": false,
+        "label": "Data of minors",
+        "sensitive": false
+      },
+      "social_assistance": {
+        "clientIdentifying": false,
+        "label": "Social assistance measures",
+        "sensitive": true
+      },
+      "special_category": {
+        "clientIdentifying": false,
+        "label": "Special category data",
+        "sensitive": true
+      }
+    },
+    "likelyHarms": {
+      "discrimination": {
+        "label": "Discrimination"
+      },
+      "financial_loss": {
+        "label": "Financial loss"
+      },
+      "fraud": {
+        "label": "Fraud"
+      },
+      "identity_theft": {
+        "label": "Identity theft"
+      },
+      "loss_of_confidentiality_professional_secrecy": {
+        "label": "Loss of confidentiality protected by professional secrecy"
+      },
+      "phishing_follow_up": {
+        "label": "Follow-up phishing"
+      },
+      "reputational": {
+        "label": "Reputational damage"
+      }
+    },
+    "notes": "Demo data of Example Privatbank AG and its EU subsidiary (ADR 0028). ADR 0028 PD2: \"The method itself (which matrix, which floors) is the bank's choice. The shipped matrix is a demo example, validated: false.\"",
+    "noticeTemplates": {
+      "letter": {
+        "name": "Letter to the persons concerned",
+        "sections": {
+          "breach_type": {
+            "guidance": "The type of breach in plain language: which data, when, and whether it was disclosed, changed or lost. Categories and counts only, never names, account numbers or client-identifying data.",
+            "heading": "What happened"
+          },
+          "consequences": {
+            "guidance": "The likely consequences for the person, from the assessment.",
+            "heading": "What this may mean for you"
+          },
+          "contact": {
+            "guidance": "The contact point for questions, for example the data protection officer.",
+            "heading": "Who to contact"
+          },
+          "measures": {
+            "guidance": "The measures the bank has taken or plans, and what the person can do to protect themselves.",
+            "heading": "What we have done and what you can do"
+          }
+        }
+      }
+    },
+    "retention": {
+      "years": 10
+    },
+    "riskMethod": {
+      "floors": {
+        "client_identifying": {
+          "categories": [
+            "client_identifying"
+          ],
+          "severity": "high",
+          "why": "client_identifying (bank client confidentiality), in the demo data (PD2)"
+        },
+        "sensitive_or_credentials": {
+          "categories": [
+            "special_category",
+            "criminal_proceedings",
+            "credentials"
+          ],
+          "severity": "medium",
+          "why": "special_category, criminal_proceedings or credentials in the categories (PD2)"
+        }
+      },
+      "matrix": {
+        "high": {
+          "high": "high",
+          "low": "risk",
+          "medium": "high"
+        },
+        "low": {
+          "high": "risk",
+          "low": "unlikely",
+          "medium": "unlikely"
+        },
+        "medium": {
+          "high": "high",
+          "low": "unlikely",
+          "medium": "risk"
+        }
+      }
+    },
+    "schemaVersion": 1,
+    "subjectCategories": {
+      "applicants": {
+        "label": "Applicants"
+      },
+      "clients": {
+        "label": "Clients"
+      },
+      "counterparties": {
+        "label": "Counterparties"
+      },
+      "employees": {
+        "label": "Employees"
+      },
+      "other": {
+        "label": "Other persons"
+      },
+      "prospects": {
+        "label": "Prospects"
+      }
+    },
+    "validated": false
+  },
+  "domain": "privacy",
+  "schemaVersion": 1
+}

@@ -1,0 +1,18 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An alert before the cursor is not read again
+description: >-
+  Why: the intake polls every 5 seconds from its cursor. An alert older than the cursor
+  was read already; reading it again would open a duplicate work item for the analyst.
+steps:
+  - id: alert-raised
+    inject:
+      kind: alert
+      at: "2026-10-28T07:42:00Z"
+      eventId: xdr-scn-48215
+      entityIds: [device:laptop-zh-0412]
+      payload: { title: Suspicious archive opened (synthetic), severity: medium }
+    expect: { worldChanged: true }
+  - id: intake-after-the-alert
+    fetch: events
+    since: "2026-10-28T08:00:00Z"
+    expect: { count: 0, worldChanged: false }

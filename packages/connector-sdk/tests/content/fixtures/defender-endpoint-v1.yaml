@@ -1,0 +1,44 @@
+# Defender for Endpoint, version 1: every action is today's single request (ADR 0018 s. 4).
+schemaVersion: 1
+id: defender-endpoint
+product: Microsoft Defender for Endpoint
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token }
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}"
+connector:
+  basePath: /mde/api
+  health: { request: health }
+  actions: # each implements an action kind of vibesoar_connector_sdk.kinds (CG10)
+    endpoint.isolate: { request: action }
+    endpoint.release_isolation: { request: action }
+    endpoint.live_response: { request: action }
+    endpoint.block_ioc: { request: action }
+  queries:
+    device: { request: query }
+    device_timeline: { request: query }
+    alerts: { request: query }
+    machine_actions: { request: query }
+    indicators: { request: query }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health
+    response: { model: health_report }
+  action:
+    effect: write
+    method: POST
+    path: "/actions/{{ action.id | segment }}"
+    body:
+      parameters: "{{ params | json }}"
+      parametersType: "{{ action.paramsType }}" # from the kind, as today
+    dryRun: { native: /dryRun } # the broker writes the run's flag here; proven in TEST (CG7, K6)
+    idempotency: { header: Idempotency-Key } # the engine's key, attached by the broker (CG13)
+    response: { model: execution_result }
+  query:
+    effect: read # a POST: it must pass the purity check before it counts as a read (CG7)
+    method: POST
+    path: "/query/{{ query.kind | segment }}"
+    body: "{{ params | json }}"
+    response: { envelope: { list: value, next: "@odata.nextLink" }, truncated: /@knots.truncated }

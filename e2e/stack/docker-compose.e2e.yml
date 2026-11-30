@@ -1,0 +1,41 @@
+# Optional overlay for local e2e runs: point every app container at another database
+# on the same PostgreSQL server (E2E_DB), so a run can start from a fresh seed without
+# touching the developer's `vibesoar` database. CI runs a fresh stack and does not need it.
+# It recreates the developer's app containers; docker-compose.isolated.yml runs a second,
+# separate stack instead (its own project, images and ports; see README.md here).
+#
+#   E2E_DB=vibesoar_e2e make e2e-stack     (see e2e/README.md)
+
+x-app-db: &app-db postgresql://vibesoar_app:${VIBESOAR_APP_DB_PASSWORD:-local-dev-only}@postgres:5432/${E2E_DB:?set E2E_DB}
+x-worker-db: &worker-db postgresql://vibesoar_worker:${VIBESOAR_WORKER_DB_PASSWORD:-local-dev-only}@postgres:5432/${E2E_DB:?set E2E_DB}
+
+services:
+  keycloak:
+    environment:
+      VIBESOAR_KC_OTP_REQUIREMENT: REQUIRED # only on (re)import; see e2e/README.md
+  migrate:
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar:${VIBESOAR_DB_PASSWORD}@postgres:5432/${E2E_DB:?set E2E_DB}
+  db-roles:
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar:${VIBESOAR_DB_PASSWORD}@postgres:5432/${E2E_DB:?set E2E_DB}
+  api:
+    environment:
+      VIBESOAR_DATABASE_URL: *app-db
+      # The suite signs in with real one-time codes, whatever make dev-mfa-off set.
+      VIBESOAR_AUTH_LOCAL_DEV_SKIP_MFA: "false"
+  worker:
+    environment:
+      VIBESOAR_DATABASE_URL: *worker-db
+      # The live demo (LV-020) is ingested from the mock world, so the worker reads it.
+      # Its generated background is the mock world's (BACKGROUND=off for a quiet run).
+      VIBESOAR_SIGNALS_SIMULATOR: ${E2E_SIGNALS_SIMULATOR:-live}
+  activity-consumer:
+    environment:
+      VIBESOAR_DATABASE_URL: *app-db
+  identity-reconciler:
+    environment:
+      VIBESOAR_DATABASE_URL: *app-db
+  audit-writer:
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar_audit:${VIBESOAR_AUDIT_DB_PASSWORD:-local-dev-only}@postgres:5432/${E2E_DB:?set E2E_DB}

@@ -1,0 +1,275 @@
+/* Tags (LV-021). Tokens only; every colour pair is one tested in src/styles/tokens.test.ts
+   (status colour on its -subtle background, badge text on badge background). */
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.color-neutral {
+  border-color: var(--color-border);
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+}
+
+.color-accent {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+}
+
+.color-success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.color-warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.color-danger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+/* `testing`: striped edge so a test item is recognised at a glance, also without colour. */
+.testing {
+  border-color: var(--color-warning);
+  background:
+    repeating-linear-gradient(135deg, var(--color-warning) 0 2px, transparent 2px 6px) left / 0.5rem
+      100% no-repeat,
+    var(--color-warning-subtle);
+  padding-left: calc(0.5rem + var(--space-2));
+  color: var(--color-warning);
+}
+
+.inactive {
+  border-style: dashed;
+}
+
+.lock {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: calc(-1 * var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.remove:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* The header row: chips, then "Add tag". */
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tagRowLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.pickerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 16rem;
+  max-width: 22rem;
+  max-height: 20rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pickerItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pickerItem:hover {
+  background: var(--color-surface-hover);
+}
+
+.pickerDescription {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.errorText {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* "Test item: not a real incident" on the work item. */
+.banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 1rem);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-lg);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+  overflow: hidden;
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1rem;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-warning) 0 6px,
+    var(--color-warning-subtle) 6px 12px
+  );
+}
+
+.bannerTitle {
+  font-weight: var(--font-weight-bold);
+}
+
+.bannerText {
+  font-size: var(--font-size-sm);
+}
+
+/* Catalog page (RD-027): the page header, then windows; the kit draws the tables and
+   buttons. */
+/* Positioned, so visually hidden text (a table caption) stays inside the scrolling main
+   instead of lengthening the document on a phone. */
+.page {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-width: var(--layout-content-max);
+  min-width: 0;
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--space-1) solid var(--color-accent);
+  background: var(--color-raised);
+}
+
+.alert {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  color: var(--color-danger);
+}
+
+/* The fields side by side, tops aligned (the ID's hint hangs below it); the button below. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.form > .actions {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A sunken field (bevelSunken). */
+.input {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.checkboxField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Visually hidden text of the chips and the picker (screen readers only). */
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

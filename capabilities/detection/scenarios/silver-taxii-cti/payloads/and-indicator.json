@@ -1,0 +1,15 @@
+{
+  "type": "indicator",
+  "spec_version": "2.1",
+  "id": "indicator--77d129ec-0929-584e-877a-1fbac7927708",
+  "created": "2026-10-28T06:00:00.000Z",
+  "modified": "2026-10-28T06:00:00.000Z",
+  "created_by_ref": "identity--2f69fe09-5158-5275-8f19-417b650c9008",
+  "name": "Invoice ZIP",
+  "indicator_types": ["malicious-activity"],
+  "pattern": "[file:hashes.'SHA-256' = 'c3f1a2b4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80' AND file:name = 'Rechnung_2026-10.zip']",
+  "pattern_type": "stix",
+  "valid_from": "2026-10-28T06:00:00.000Z",
+  "confidence": 50,
+  "object_marking_refs": ["marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"]
+}

@@ -1,0 +1,654 @@
+/* Admin → Access configuration (CF-030), following the flows views (KN-025). Tokens only; status colours sit on their -subtle background or
+   on --color-surface, the pairings tested in src/styles/tokens.test.ts. No inline styles
+   anywhere (strict CSP): the coverage bar is a native <meter>. */
+
+.page {
+  max-width: var(--layout-content-max);
+}
+
+.page > * + * {
+  margin-top: var(--space-3);
+}
+
+.h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.h4 {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.hash {
+  word-break: break-all;
+}
+
+.notice {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.successText {
+  color: var(--color-success);
+}
+
+.warningText {
+  color: var(--color-warning);
+  font-weight: var(--font-weight-medium);
+}
+
+/* RD-025: two columns of windows on wide screens (a version's facts and checks beside
+   its life cycle), stacked below. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 72rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* A form inside a window: the window names it, the well spaces it. */
+.form {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The panel, button and table classes below stay for the matrix editor (./editor/). */
+.panel {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel > * + * {
+  margin-top: var(--space-3);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.liveRegion:empty {
+  display: none;
+}
+
+/* TEST and PROD side by side; stacked on narrow screens. */
+.sideBySide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+
+.envCard {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.envCard > * + * {
+  margin-top: var(--space-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.metrics div {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.metrics dt {
+  color: var(--color-text-muted);
+}
+
+.metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.latestRun > * + * {
+  margin-top: var(--space-1);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.groupRow {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.flowCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-medium);
+}
+
+.badge,
+.badgeNeutral,
+.badgeInfo,
+.badgeSuccess,
+.badgeWarning,
+.badgeDanger {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.75;
+  white-space: nowrap;
+}
+
+.badgeInfo {
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+}
+
+.badgeSuccess {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.badgeWarning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.badgeDanger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-surface-hover);
+}
+
+.button:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.primary:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+
+.danger:not(:disabled) {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.action > * + * {
+  margin-top: var(--space-2);
+}
+
+.blockers {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.report > * + * {
+  margin-top: var(--space-2);
+}
+
+.label {
+  display: block;
+  font-weight: var(--font-weight-medium);
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: var(--space-4);
+}
+
+.meterOk,
+.meterLow {
+  accent-color: var(--color-accent);
+}
+
+.select,
+.textarea {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.field > * + * {
+  margin-top: var(--space-1);
+}
+
+.checkboxField {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+}
+
+/* The gate checklist, as in the flows views. */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.check[data-outcome="passed"],
+.check[data-outcome="waived"] {
+  border-left-color: var(--color-success);
+}
+
+.check[data-outcome="failed"] {
+  border-left-color: var(--color-danger);
+}
+
+.check[data-outcome="running"] {
+  border-left-color: var(--color-accent);
+}
+
+.checkMark {
+  flex: none;
+  width: 1.5rem;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.check[data-outcome="passed"] .checkMark,
+.check[data-outcome="waived"] .checkMark {
+  color: var(--color-success);
+}
+
+.check[data-outcome="failed"] .checkMark {
+  color: var(--color-danger);
+}
+
+.check[data-outcome="running"] .checkMark {
+  color: var(--color-accent);
+}
+
+.checkBody {
+  min-width: 0;
+}
+
+.checkBody > * + * {
+  margin-top: var(--space-1);
+}
+
+.checkTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.checkOutcome {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Wider and narrower in the diff matrix: a word in every cell, so colour is never the
+   only signal. Wider (someone may do more) is the warning colour, narrower the accent. */
+.matrix th[scope="row"] {
+  white-space: nowrap;
+}
+
+.cell {
+  display: block;
+  min-width: 7rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.cell[data-direction="wider"] {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.cell[data-direction="narrower"] {
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+}
+
+.cell[data-direction="both"] {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.cellUnchanged {
+  color: var(--color-text-muted);
+}
+
+.cellValue {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.cellWord {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+/* Text diff: + and - are read out as words too, not colour alone. */
+.diff {
+  white-space: pre-wrap;
+}
+
+.lineContext,
+.lineAdd,
+.lineRemove,
+.lineHunk {
+  display: block;
+}
+
+.lineAdd {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.lineRemove {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.lineHunk {
+  color: var(--color-text-muted);
+}
+
+/* Shadow evaluation chart: SVG bars, colours as classes on tokens (no inline style). */
+.chart {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: var(--space-1);
+  vertical-align: -0.125rem;
+}
+
+.fillSame {
+  fill: var(--color-border-strong);
+}
+
+.fillAllowed {
+  fill: var(--color-warning);
+}
+
+.fillDenied {
+  fill: var(--color-accent);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The break-glass banner (ADR 0017 section 5): until the next promotion or rollback. */
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-left: var(--space-1) solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.banner > * + * {
+  margin-top: var(--space-1);
+}
+
+.input {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.fieldError {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.fieldset {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.fieldset legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--font-weight-medium);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.differs {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}

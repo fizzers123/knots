@@ -1,0 +1,8 @@
+# Capability folders (ADR 0021, ND14) are linted and formatted like the rest of the code,
+# notebooks included; their tests are pytest files, so plain asserts are fine there.
+extend = "../pyproject.toml"
+# The cache stays at the repository root: every folder in here is a capability (ND14).
+cache-dir = "../.ruff_cache"
+
+[lint.per-file-ignores]
+"*/tests/test_*.py" = ["S101"]

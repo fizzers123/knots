@@ -1,0 +1,23 @@
+# Detection routing table (VS-020). First matching rule wins; empty lists match anything.
+# Keys are camelCase like every contract. Groups are created if missing, never changed.
+groups:
+  - id: soc-l1
+    name: SOC L1
+    capability: detection
+    topic: detection_response
+  - id: soc-l2
+    name: SOC L2
+    capability: detection
+    topic: detection_response
+defaultGroupId: soc-l1
+defaultClassification: confidential
+rules:
+  - capabilities: [detection]
+    severities: [critical]
+    groupId: soc-l2
+  - capabilities: [detection]
+    entityKinds: [device]
+    groupId: soc-l1
+  - capabilities: [detection, identity, ueba]
+    entityKinds: [user]
+    groupId: soc-l1

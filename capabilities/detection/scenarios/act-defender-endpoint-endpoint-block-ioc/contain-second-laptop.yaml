@@ -1,0 +1,23 @@
+# The steps of endpoint.block_ioc of connectors/defender-endpoint/scenarios/contain-second-laptop.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: preview-isolation, isolate, retry-acts-once.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Contain a second laptop of the phishing wave
+description: >-
+  Why: in SEC-INC-48213 the same mail reached LAPTOP-ZH-0388. The analyst looks the device
+  up, previews the isolation (a dry run changes nothing, NFR-16), then isolates exactly
+  that laptop. A retry with the same idempotency key must not act twice.
+steps:
+  - id: look-up-device
+    query: device
+    params: { deviceId: device:laptop-zh-0388 }
+    expect: { count: 1, worldChanged: false }
+  - id: block-c2-indicator
+    action: endpoint.block_ioc
+    params:
+      indicatorType: IpAddress
+      value: 203.0.113.47
+      title: VaultLeech C2 (SEC-INC-48213)
+      expirationDays: 90
+    expect: { status: ok, changed: [ip:203.0.113.47] }

@@ -1,0 +1,16 @@
+name: An advisory's vulnerability without a known host takes the SLA of its severity
+description: A vulnerability raised from an advisory before the inventory or the scanner knows any affected host, and without a CVSS from the scanner. The flow declines it; the KNOTS default keeps the priority someone set (high), proposes the remediation SLA of that severity (14 days) and says that no affected host is known (verdict review).
+decisionInputs:
+  - subject: ticket:SEC-VUL-91010
+    contextRef: payloads/advisory-no-host-known.json
+lookupsRef: payloads/inventory.json
+expect:
+  decisions:
+    - id: advisory-no-host
+      subject: ticket:SEC-VUL-91010
+      status: fallback
+      verdict: review
+      riskClass: high
+      findingKinds: [no_affected_host, sla, cvss_missing]
+      absentFindingKinds:
+        [cvss, known_exploited, internet_exposure, environment, service_criticality]

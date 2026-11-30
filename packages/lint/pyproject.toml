@@ -1,0 +1,23 @@
+[project]
+name = "vibesoar-lint"
+version = "0.1.0"
+description = "The repository rules (VL-<n>) over KNOTS's own code, run by make lint"
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = ["vibesoar-knots-sdk"]
+
+[project.scripts]
+vs-repo-lint = "vibesoar_lint.cli:main"
+
+[project.entry-points."knots.lint.catalog"]
+repository = "vibesoar_lint.catalog:entries"
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibesoar_lint"]
+
+[tool.uv.sources]
+vibesoar-knots-sdk = { workspace = true }

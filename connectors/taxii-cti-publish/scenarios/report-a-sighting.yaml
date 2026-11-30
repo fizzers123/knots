@@ -1,0 +1,112 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: KNOTS reports one sighting to the push collection, once
+description: >-
+  Why: the bank tells the fictional national CERT it saw the C2 address of SEC-INC-48213
+  (ADR 0030 CT6). The preview renders the exact envelope and sends nothing (NFR-16); the
+  publish posts the bank's identity and one sighting by it, sighted by it, TLP:AMBER refs
+  only, as the push collection's own writer; posting the same sighting again keeps one
+  object on the server.
+steps:
+  - id: preview-the-sighting
+    action: cti.publish_objects
+    dryRun: true
+    params:
+      collectionId: f2f265ab-38aa-5470-bad4-875f14209a37
+      objects:
+        - type: identity
+          spec_version: "2.1"
+          id: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          created: "2026-10-28T06:00:00.000Z"
+          modified: "2026-10-28T06:00:00.000Z"
+          name: Example Privatbank AG
+          identity_class: organization
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+        - type: sighting
+          spec_version: "2.1"
+          id: sighting--7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e
+          created: "2026-10-27T07:42:00.000Z"
+          modified: "2026-10-27T07:42:00.000Z"
+          created_by_ref: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          sighting_of_ref: indicator--627a5ee1-7fc1-50f5-831c-256a269ef95a
+          where_sighted_refs: [identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151]
+          count: 1
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+    expect:
+      status: ok
+      count: 1
+      ids: ["share:taxii.f2f265ab-38aa-5470-bad4-875f14209a37"]
+      worldChanged: false
+  - id: publish-the-sighting
+    action: cti.publish_objects
+    params:
+      collectionId: f2f265ab-38aa-5470-bad4-875f14209a37
+      objects:
+        - type: identity
+          spec_version: "2.1"
+          id: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          created: "2026-10-28T06:00:00.000Z"
+          modified: "2026-10-28T06:00:00.000Z"
+          name: Example Privatbank AG
+          identity_class: organization
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+        - type: sighting
+          spec_version: "2.1"
+          id: sighting--7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e
+          created: "2026-10-27T07:42:00.000Z"
+          modified: "2026-10-27T07:42:00.000Z"
+          created_by_ref: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          sighting_of_ref: indicator--627a5ee1-7fc1-50f5-831c-256a269ef95a
+          where_sighted_refs: [identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151]
+          count: 1
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+    idempotencyKey: "cti-sighting:7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e"
+    expect: { status: ok, count: 1 }
+  - id: the-same-sighting-again
+    action: cti.publish_objects
+    params:
+      collectionId: f2f265ab-38aa-5470-bad4-875f14209a37
+      objects:
+        - type: identity
+          spec_version: "2.1"
+          id: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          created: "2026-10-28T06:00:00.000Z"
+          modified: "2026-10-28T06:00:00.000Z"
+          name: Example Privatbank AG
+          identity_class: organization
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+        - type: sighting
+          spec_version: "2.1"
+          id: sighting--7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e
+          created: "2026-10-27T07:42:00.000Z"
+          modified: "2026-10-27T07:42:00.000Z"
+          created_by_ref: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151
+          sighting_of_ref: indicator--627a5ee1-7fc1-50f5-831c-256a269ef95a
+          where_sighted_refs: [identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151]
+          count: 1
+          object_marking_refs:
+            [
+              marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421,
+              marking-definition--f88d31f6-486f-44da-b317-01333bde0b82,
+            ]
+    idempotencyKey: "cti-sighting:7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e"
+    expect: { status: ok, count: 1 }

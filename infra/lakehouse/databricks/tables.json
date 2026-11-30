@@ -1,0 +1,84 @@
+{
+  "comment": "The Delta tables of each catalog (ADR 0019 sections 6.1 and 6.2). Terraform reads this file (tables.tf); sql/tables.sql is the same DDL for an operator; tests/test_lakehouse_tables.py keeps the three equal and bronze.events equal to vibesoar_layers.export.EXPORT_FIELDS.",
+  "properties": {
+    "delta.deletedFileRetentionDuration": "interval 7 days",
+    "delta.logRetentionDuration": "interval 30 days",
+    "delta.enableDeletionVectors": "false"
+  },
+  "tables": [
+    {
+      "schema": "bronze",
+      "name": "events",
+      "comment": "Bronze copy shipped by KNOTS: the export schema of vibesoar_layers.export, nothing else.",
+      "clusterBy": ["source_id", "received_date"],
+      "columns": [
+        { "name": "id", "type": "STRING", "nullable": false },
+        { "name": "source_id", "type": "STRING", "nullable": false },
+        { "name": "connector_version", "type": "INT", "nullable": true },
+        { "name": "request_name", "type": "STRING", "nullable": true },
+        { "name": "event_kind", "type": "STRING", "nullable": false },
+        { "name": "occurred_at", "type": "TIMESTAMP", "nullable": false },
+        { "name": "received_at", "type": "TIMESTAMP", "nullable": false },
+        { "name": "received_date", "type": "DATE", "nullable": false },
+        { "name": "entity_ids", "type": "ARRAY<STRING>", "nullable": false },
+        { "name": "payload", "type": "STRING", "nullable": true },
+        { "name": "payload_sha256", "type": "STRING", "nullable": false },
+        { "name": "classification", "type": "STRING", "nullable": false },
+        { "name": "testing", "type": "BOOLEAN", "nullable": false },
+        { "name": "outcome", "type": "STRING", "nullable": false },
+        { "name": "reason", "type": "STRING", "nullable": true },
+        { "name": "flow_id", "type": "STRING", "nullable": true },
+        { "name": "flow_version", "type": "INT", "nullable": true },
+        { "name": "seal_hour", "type": "TIMESTAMP", "nullable": false }
+      ]
+    },
+    {
+      "schema": "silver",
+      "name": "signals",
+      "comment": "Silver history: signals at or below the cap, without ticket_id (Gold stays in KNOTS).",
+      "clusterBy": ["source_id", "received_date"],
+      "columns": [
+        { "name": "id", "type": "STRING", "nullable": false },
+        { "name": "source_id", "type": "STRING", "nullable": false },
+        { "name": "external_id", "type": "STRING", "nullable": false },
+        { "name": "kind", "type": "STRING", "nullable": false },
+        { "name": "severity", "type": "STRING", "nullable": false },
+        { "name": "title", "type": "STRING", "nullable": false },
+        { "name": "observed_at", "type": "TIMESTAMP", "nullable": false },
+        { "name": "received_at", "type": "TIMESTAMP", "nullable": false },
+        { "name": "received_date", "type": "DATE", "nullable": false },
+        { "name": "entity_refs", "type": "ARRAY<STRING>", "nullable": false },
+        { "name": "disposition", "type": "STRING", "nullable": false },
+        { "name": "classification", "type": "STRING", "nullable": false },
+        { "name": "testing", "type": "BOOLEAN", "nullable": false }
+      ]
+    },
+    {
+      "schema": "silver",
+      "name": "entities_daily",
+      "comment": "Silver history: a daily snapshot of entity ids, kinds and non-restricted attributes.",
+      "clusterBy": ["snapshot_date", "kind"],
+      "columns": [
+        { "name": "snapshot_date", "type": "DATE", "nullable": false },
+        { "name": "entity_id", "type": "STRING", "nullable": false },
+        { "name": "kind", "type": "STRING", "nullable": false },
+        { "name": "attributes", "type": "STRING", "nullable": false },
+        { "name": "sources", "type": "ARRAY<STRING>", "nullable": false }
+      ]
+    },
+    {
+      "schema": "ops",
+      "name": "shipments",
+      "comment": "One row per load of the landing volume into a table, written by knots-bronze-ingest.",
+      "clusterBy": ["target", "finished_at"],
+      "columns": [
+        { "name": "run_id", "type": "STRING", "nullable": false },
+        { "name": "target", "type": "STRING", "nullable": false },
+        { "name": "inserted_rows", "type": "BIGINT", "nullable": false },
+        { "name": "skipped_corrupt_files", "type": "BIGINT", "nullable": false },
+        { "name": "started_at", "type": "TIMESTAMP", "nullable": false },
+        { "name": "finished_at", "type": "TIMESTAMP", "nullable": false }
+      ]
+    }
+  ]
+}

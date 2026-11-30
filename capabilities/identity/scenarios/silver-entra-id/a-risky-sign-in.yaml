@@ -1,0 +1,19 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A failed sign-in with leaked credentials becomes a high-risk sign-in of the user
+description: >-
+  Why: UEBA counts failed sign-ins and new places per user, the identity section shows the
+  address and the risk during the sign-in.
+silverInputs:
+  - { request: audit_logs_sign_ins, payloadRef: payloads/risky-sign-in.json }
+expect:
+  records:
+    - id: the-sign-in
+      dataset: silver.cloud_sign_ins
+      fields:
+        signInId: entra-scn-0001
+        userId: "user:jmeier"
+        userPrincipalName: jmeier@privatbank.example
+        success: false
+        ipId: "ip:203.0.113.88"
+        riskLevel: high
+    - { id: the-event, dataset: silver.events, fields: { eventId: entra-scn-0001 } }

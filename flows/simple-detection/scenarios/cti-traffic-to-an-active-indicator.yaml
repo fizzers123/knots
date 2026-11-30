@@ -1,0 +1,17 @@
+# Decision scenario (AN-032), synthetic data only.
+name: The stealer's connection to the active CTI indicator of its C2 raises an alert
+description: >-
+  SEC-INC-48213 with demo version 2 (cti.yaml enables vs-cti-0001): the credential stealer on
+  LAPTOP-ZH-0412 connects to 203.0.113.47, which the national CERT's TLP:AMBER indicator
+  names with confidence 85 (cti.cti-mock active), so the CTI rule fires, high.
+decisionInputs:
+  - subject: signal:defender-endpoint:mde-evt-00004
+    contextRef: payloads/cti-c2-connection.json
+lookupsRef: payloads/cti-lookups-active.json
+parameters:
+  cti_rule: { enabled: true, highFromConfidence: 80 } # demo version 2's cti.yaml
+expect:
+  decisions:
+    - id: cti-c2
+      subject: signal:defender-endpoint:mde-evt-00004
+      ruleIds: [vs-cti-0001]

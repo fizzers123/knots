@@ -1,0 +1,14 @@
+# The KNOTS authoring container (make notebooks, KN-031). Compiled with hashes into
+# requirements.txt, constrained to the versions of the workspace lock (uv.lock), so the
+# container runs the same pydantic, pytest and coverage as the flow sandbox. Regenerate:
+#   uv export --all-packages --frozen --no-hashes --no-emit-workspace --format requirements.txt \
+#     > var/notebooks/constraints.txt
+#   uv pip compile infra/notebooks/requirements.in --constraint var/notebooks/constraints.txt \
+#     --generate-hashes --python-version 3.13 --exclude-newer 2026-10-15T00:00:00Z \
+#     --output-file infra/notebooks/requirements.txt
+jupyterlab==4.6.4
+# What vibesoar-knots-sdk needs (packages/knots-sdk/pyproject.toml); the SDK itself is
+# installed from its wheel without dependencies.
+coverage==7.10.7
+pydantic==2.14.1
+pytest==9.1.1

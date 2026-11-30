@@ -1,0 +1,15 @@
+{
+  "why": "A host name re-used after a reimage: two machines answer the lookup, so the notebook refuses (device_not_unique) instead of guessing. Synthetic data only.",
+  "value": [
+    {
+      "id": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+      "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+      "healthStatus": "Inactive"
+    },
+    {
+      "id": "7d3b5f9a1c2e4068b3d5f7a9c1e3052b4d6f8a07",
+      "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+      "healthStatus": "Active"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+name: A notice period alone does not make a user a case
+description: An advisor in their notice period with an ordinary month scores the HR factor (need-to-know HR, 16 points) and nothing else. The verdict is judged without need-to-know factors, so it stays low risk and reveals nothing to readers without HR need-to-know.
+decisionInputs:
+  - subject: user:u10302
+    contextRef: payloads/advisor-in-notice-period.json
+expect:
+  decisions:
+    - id: notice-period-low-risk
+      subject: user:u10302
+      verdict: low_risk
+      scoreMin: 16
+      scoreMax: 16
+      factors: [hr_signals]

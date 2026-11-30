@@ -1,0 +1,78 @@
+[
+  {
+    "text": "WORKAROUND(AN-075): the proxy drops a first request until its image 2.4",
+    "allowed": true
+  },
+  {
+    "text": "WORKAROUND(https://github.example/psf/requests/issues/1): retried until 2.33",
+    "allowed": true
+  },
+  {
+    "text": "EXTERNAL(FortiGate): a policy id is unique only inside its VDOM",
+    "allowed": true
+  },
+  {
+    "text": "EXTERNAL(Defender XDR API): alerts come newest first",
+    "allowed": true
+  },
+  {
+    "text": "drop the sessions idle for more than 15 minutes",
+    "allowed": false
+  },
+  {
+    "text": "TODO: read the limit from the config",
+    "allowed": false
+  },
+  {
+    "text": "FIXME the retry loses the first error",
+    "allowed": false
+  },
+  {
+    "text": "HACK around the proxy",
+    "allowed": false
+  },
+  {
+    "text": "For now the proxy drops the first request",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(AN-075): retried for now",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(AN-075): a temporary retry",
+    "allowed": false
+  },
+  {
+    "text": "EXTERNAL(FortiGate): TODO describe the VDOM rule",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(): the reference is missing",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(AN-075) the colon is missing",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(AN-075):",
+    "allowed": false
+  },
+  {
+    "text": "workaround(AN-075): the tag is upper case",
+    "allowed": false
+  },
+  {
+    "text": "EXTERNALLY(FortiGate): another tag",
+    "allowed": false
+  },
+  {
+    "text": "NOTE: an ad-hoc label",
+    "allowed": false
+  },
+  {
+    "text": "WORKAROUND(AN 075): a reference with a space",
+    "allowed": false
+  }
+]

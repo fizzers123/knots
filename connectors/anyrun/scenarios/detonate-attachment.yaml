@@ -1,0 +1,28 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Detonate an attachment in the sandbox
+description: >-
+  Why: the analyst of SEC-INC-48213 reads the existing analysis of the ZIP, then submits a
+  further attachment of the same wave. The dry run sends nothing to the sandbox; the
+  submission creates exactly one analysis for that file.
+steps:
+  - id: read-zip-analysis
+    query: analysis
+    params: { sha256: 3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261 }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-submission
+    action: sandbox.submit_file
+    params:
+      sha256: "0000000000000000000000000000000000000000000000000000000000000001"
+      fileName: quarterly-report.xlsx
+      environment: win11-x64
+    dryRun: true
+    expect: { status: ok, worldChanged: false }
+  - id: submit
+    action: sandbox.submit_file
+    params:
+      sha256: "0000000000000000000000000000000000000000000000000000000000000001"
+      fileName: quarterly-report.xlsx
+      environment: win11-x64
+    expect:
+      status: ok
+      changed: [file:0000000000000000000000000000000000000000000000000000000000000001]

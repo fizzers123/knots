@@ -1,0 +1,10 @@
+{
+  "sourceId": "defender-endpoint",
+  "externalId": "da638662145103912345_1827364591",
+  "machineId": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+  "at": "2026-10-28T08:47:00+00:00",
+  "category": "CredentialAccess",
+  "threatFamilyName": "VaultLeech",
+  "position": 0,
+  "seenAt": "2026-10-28T09:00:00+00:00"
+}

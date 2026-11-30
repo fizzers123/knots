@@ -1,0 +1,55 @@
+/* The bevel and the press come from the global bevelButton class (src/styles/base.css). */
+.button {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  justify-self: start; /* in a window's grid well, as wide as its label, not the row */
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.normal {
+  padding: 0.3125rem 0.75rem;
+}
+
+.small {
+  padding: 0.1875rem 0.625rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.default:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.primary,
+.primary:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+/* A toggled-on view (quick views): green and pressed in, as the mockup's "SOC L2 7". */
+.button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button:disabled {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  box-shadow: none;
+  font-weight: var(--font-weight-regular);
+}
+
+.button.primary:disabled {
+  background: var(--color-face);
+  color: var(--color-text-muted);
+}

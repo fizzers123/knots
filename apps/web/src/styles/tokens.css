@@ -1,0 +1,301 @@
+/*
+ * Design tokens. Use them through var(--…) in CSS modules; never hard-code colours.
+ * Light is the default. Dark applies with data-theme="dark" on <html>, or when the
+ * OS prefers dark and no explicit theme is chosen. Colour pairs are contrast-tested
+ * in tokens.test.ts (WCAG AA: 4.5:1 for text, 3:1 for UI parts, bevel edges and focus).
+ *
+ * The Workstation style (ADR 0020 U1, docs/history/redesign/REDESIGN_BACKLOG.md section 3): a platinum
+ * chassis, bevelled window faces, content in sunken wells, the KNOTS green for the
+ * active title bar. The names that existed before keep working and now carry the
+ * Workstation colours, so pages that only use tokens restyle without code changes.
+ * The new names sit next to them. See README.md in this folder.
+ */
+:root {
+  color-scheme: light;
+
+  /* Existing names, Workstation values. bg is the chassis, surface the content well. */
+  --color-bg: #d5d9df;
+  --color-surface: #f6f7f9;
+  --color-surface-sunken: #e6e9ed;
+  --color-surface-hover: #e9ecef;
+  --color-text: #14181d;
+  --color-text-muted: #48505a;
+  --color-border: #c9ced5;
+  --color-border-strong: #5b636e;
+  --color-accent: #0f6b57;
+  --color-accent-hover: #0b5747;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #dbf1ea;
+  --color-on-accent-subtle: #0b4a3d;
+  --color-focus: #0f6b57;
+  --color-badge-bg: #e1e4e8;
+  --color-badge-text: #2b3139;
+  --color-danger: #b42318;
+  --color-danger-subtle: #fdecea;
+  --color-warning: #8a3a0b;
+  --color-warning-subtle: #fdf1e3;
+  --color-success: #066a40;
+  --color-success-subtle: #e5f5ec;
+  --color-overlay: rgb(10 26 23 / 45%);
+
+  /*
+   * Workstation surfaces. The chassis is #d5d9df instead of the backlog's #d3d7dd:
+   * the KNOTS green (links, focus) needs 4.5:1 on the page and had 4.46:1.
+   */
+  --color-chassis: #d5d9df;
+  --color-face: #e1e4e8;
+  --color-well: #f6f7f9;
+  --color-raised: #fbfcfd;
+
+  /* Window title bars: the active window is solid KNOTS green, every other one grey. */
+  --color-titlebar-active: #0f6b57;
+  --color-on-titlebar-active: #ffffff;
+  --color-titlebar-inactive: #c5cad1;
+  --color-on-titlebar-inactive: #2b3139;
+  --color-focus-on-titlebar-active: #ffffff; /* focus ring of a control on the green bar */
+
+  /*
+   * Bevels. Raised: light top-left, darker bottom-right, with a soft inner line
+   * (light-inner, dark). Sunken is the mirror. The darker edge carries the 3:1
+   * boundary against the face in light mode.
+   */
+  --color-bevel-light: #ffffff;
+  --color-bevel-light-inner: #f2f4f6;
+  --color-bevel-dark: #9aa2ad;
+  --color-bevel-darker: #5b636e;
+
+  /* Severity (always with a dot and the word), layers (square plus the name). */
+  --color-severity-critical: #b42318;
+  --color-severity-high: #9a4100;
+  --color-severity-medium: #6b5900;
+  --color-severity-low: #2d5b77;
+  --color-layer-bronze: #86501f;
+  --color-layer-silver: #535c66;
+  --color-layer-gold: #765d00;
+  --color-classification-internal: #48505a;
+  --color-classification-confidential: #6b5900;
+  --color-classification-cid: #93226b;
+
+  /* Brand panel (apps/web/public/brand/README.md): Deep green in both themes. */
+  --color-brand-surface: #152b28;
+  --color-brand-text: #f2fffb;
+  --color-brand-mark: #5fd3b0;
+  --color-brand-node: #f2fffb;
+  --color-brand-tagline: #9fd8c7;
+
+  /*
+   * Type (section 3.2), bundled from @fontsource in base.css (NFR-01). Inter stays as
+   * the fallback for scripts Atkinson Hyperlegible Next does not cover (Greek, Cyrillic).
+   */
+  --font-display: "Chivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    "Atkinson Hyperlegible Next Variable", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-sans);
+  --font-mono:
+    "Chivo Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 0.875rem; /* 14 px body text */
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-titlebar: 0.8rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800; /* Chivo page titles */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.45;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Bevels, not rounding (section 3.2). Pills and avatars keep --radius-full. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 8%);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 12%);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 18%);
+
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* Windows (section 3.2): 22 px title bar, 18 × 16 px controls with centres 24 px apart. */
+  --bevel-width: 1px;
+  --window-padding: 3px;
+  --window-titlebar-height: 1.375rem;
+  --window-control-width: 1.125rem;
+  --window-control-height: 1rem;
+  --window-control-gap: 0.375rem;
+  --table-row-height: 2rem;
+
+  --layout-topbar-height: 3.5rem;
+  --layout-sidebar-width: 15.5rem; /* 248 px */
+  --layout-content-max: 90rem;
+  --layout-breakpoint-sidebar: 64rem; /* documentation only; media queries use 64rem */
+
+  --z-sidebar: 20;
+  --z-topbar: 30;
+  --z-popover: 40;
+  --z-overlay: 50;
+
+  --duration-press: 80ms; /* button press and group chevron, off with reduced motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Existing names, Workstation values. bg is the chassis, surface the content well. */
+  --color-bg: #1b1e23;
+  --color-surface: #272b32;
+  --color-surface-sunken: #20242a;
+  --color-surface-hover: #323840;
+  --color-text: #e8ebee;
+  --color-text-muted: #adb5bf;
+  --color-border: #4a515b;
+  --color-border-strong: #737d89;
+  --color-accent: #5fd3b0;
+  --color-accent-hover: #85e2c6;
+  --color-on-accent: #0b1f1b;
+  --color-accent-subtle: #1a4038;
+  --color-on-accent-subtle: #aeeedb;
+  --color-focus: #5fd3b0;
+  --color-badge-bg: #3a4049;
+  --color-badge-text: #d3d9e0;
+  --color-danger: #ff8f85;
+  --color-danger-subtle: #3a1d1c;
+  --color-warning: #fdb44b;
+  --color-warning-subtle: #36270f;
+  --color-success: #6fdc9f;
+  --color-success-subtle: #12301f;
+  --color-overlay: rgb(0 0 0 / 60%);
+
+  --color-chassis: #1b1e23;
+  --color-face: #3a4049;
+  --color-well: #272b32;
+  --color-raised: #2e333b;
+
+  --color-titlebar-active: #5fd3b0;
+  --color-on-titlebar-active: #0c1a16;
+  --color-titlebar-inactive: #3a4049;
+  --color-on-titlebar-inactive: #d3d9e0;
+  --color-focus-on-titlebar-active: #0c1a16;
+
+  /*
+   * No edge darker than the dark face can reach 3:1 against it, so in dark mode the
+   * light edge carries the boundary: #878f9a (3.2:1) instead of the backlog's
+   * #4a515b, which becomes the inner highlight.
+   */
+  --color-bevel-light: #878f9a;
+  --color-bevel-light-inner: #4a515b;
+  --color-bevel-dark: #15181c;
+  --color-bevel-darker: #08090b;
+
+  --color-severity-critical: #ff8f85;
+  --color-severity-high: #ffab6b;
+  --color-severity-medium: #e6d27a;
+  --color-severity-low: #93c1dc;
+  --color-layer-bronze: #d9a06b;
+  --color-layer-silver: #c0c8d1;
+  --color-layer-gold: #e8c860;
+  --color-classification-internal: #adb5bf;
+  --color-classification-confidential: #e6d27a;
+  --color-classification-cid: #f7a3d4;
+
+  --color-brand-surface: #152b28;
+  --color-brand-text: #f2fffb;
+  --color-brand-mark: #5fd3b0;
+  --color-brand-node: #f2fffb;
+  --color-brand-tagline: #9fd8c7;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 50%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 60%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Existing names, Workstation values. bg is the chassis, surface the content well. */
+    --color-bg: #1b1e23;
+    --color-surface: #272b32;
+    --color-surface-sunken: #20242a;
+    --color-surface-hover: #323840;
+    --color-text: #e8ebee;
+    --color-text-muted: #adb5bf;
+    --color-border: #4a515b;
+    --color-border-strong: #737d89;
+    --color-accent: #5fd3b0;
+    --color-accent-hover: #85e2c6;
+    --color-on-accent: #0b1f1b;
+    --color-accent-subtle: #1a4038;
+    --color-on-accent-subtle: #aeeedb;
+    --color-focus: #5fd3b0;
+    --color-badge-bg: #3a4049;
+    --color-badge-text: #d3d9e0;
+    --color-danger: #ff8f85;
+    --color-danger-subtle: #3a1d1c;
+    --color-warning: #fdb44b;
+    --color-warning-subtle: #36270f;
+    --color-success: #6fdc9f;
+    --color-success-subtle: #12301f;
+    --color-overlay: rgb(0 0 0 / 60%);
+
+    --color-chassis: #1b1e23;
+    --color-face: #3a4049;
+    --color-well: #272b32;
+    --color-raised: #2e333b;
+
+    --color-titlebar-active: #5fd3b0;
+    --color-on-titlebar-active: #0c1a16;
+    --color-titlebar-inactive: #3a4049;
+    --color-on-titlebar-inactive: #d3d9e0;
+    --color-focus-on-titlebar-active: #0c1a16;
+
+    /*
+     * No edge darker than the dark face can reach 3:1 against it, so in dark mode the
+     * light edge carries the boundary: #878f9a (3.2:1) instead of the backlog's
+     * #4a515b, which becomes the inner highlight.
+     */
+    --color-bevel-light: #878f9a;
+    --color-bevel-light-inner: #4a515b;
+    --color-bevel-dark: #15181c;
+    --color-bevel-darker: #08090b;
+
+    --color-severity-critical: #ff8f85;
+    --color-severity-high: #ffab6b;
+    --color-severity-medium: #e6d27a;
+    --color-severity-low: #93c1dc;
+    --color-layer-bronze: #d9a06b;
+    --color-layer-silver: #c0c8d1;
+    --color-layer-gold: #e8c860;
+    --color-classification-internal: #adb5bf;
+    --color-classification-confidential: #e6d27a;
+    --color-classification-cid: #f7a3d4;
+
+    --color-brand-surface: #152b28;
+    --color-brand-text: #f2fffb;
+    --color-brand-mark: #5fd3b0;
+    --color-brand-node: #f2fffb;
+    --color-brand-tagline: #9fd8c7;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 50%);
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 60%);
+  }
+}

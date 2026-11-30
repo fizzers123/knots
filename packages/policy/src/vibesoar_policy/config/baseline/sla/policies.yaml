@@ -1,0 +1,50 @@
+# KNOTS SLA policies, domain sla, schema 1 (FT-040, ADR 0017 CF-051).
+# Version 1 reproduces the sla_policies rows KNOTS ran before configuration, unchanged.
+# minutes: around the clock, unless businessHours: true (Monday to Friday, Europe/Zurich,
+# whole days, no public holidays). A clock named containment stops at contained or later,
+# resolution at resolved, implemented, closed or rejected; any other clock (analyst-review)
+# stops when the work item leaves its first state. These meanings are code.
+schemaVersion: 1
+policies:
+  incident-critical:
+    name: Incident critical
+    priority: critical
+    targets:
+      - { name: containment, minutes: 30 }
+      - { name: analyst-review, minutes: 60 }
+      - { name: resolution, minutes: 1440 }
+  incident-high:
+    name: Incident high
+    priority: high
+    targets:
+      - { name: containment, minutes: 60 }
+      - { name: analyst-review, minutes: 240 }
+      - { name: resolution, minutes: 4320, businessHours: true }
+  incident-medium:
+    name: Incident medium
+    priority: medium
+    targets:
+      - { name: containment, minutes: 240 }
+      - { name: analyst-review, minutes: 480 }
+      - { name: resolution, minutes: 7200, businessHours: true }
+  incident-low:
+    name: Incident low
+    priority: low
+    targets:
+      - { name: containment, minutes: 1440 }
+      - { name: resolution, minutes: 14400, businessHours: true }
+  request-high:
+    name: Requests and tasks high
+    priority: high
+    targets:
+      - { name: resolution, minutes: 2880, businessHours: true }
+  request-medium:
+    name: Requests and tasks medium
+    priority: medium
+    targets:
+      - { name: resolution, minutes: 7200, businessHours: true }
+  request-low:
+    name: Requests and tasks low
+    priority: low
+    targets:
+      - { name: resolution, minutes: 14400, businessHours: true }

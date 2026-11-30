@@ -1,0 +1,681 @@
+/* Work item list (RD-020): the page header, then one window with the filters, the quick
+   views and the kit's DataTable. Tokens only (see src/styles/tokens.css). The table scrolls
+   sideways inside its window from 48rem; below that each row becomes a card. */
+.page {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: var(--layout-content-max);
+}
+
+.count,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+/* The kit's DataTable draws the table (raised header cells, ruled rows, the sideways
+   scroll); the box below only carries the list's own states. */
+.tableBox {
+  min-width: 0;
+}
+
+.tableBox table[aria-busy="true"] tbody {
+  opacity: 0.6;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover > td {
+  background: var(--color-surface-hover);
+}
+
+.row > .cell {
+  vertical-align: middle;
+}
+
+.idCell {
+  white-space: nowrap;
+}
+
+.ticketLink {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The title keeps at least 18rem and wraps at word boundaries (never mid-word, the cause of
+   the one-letter-per-line titles), clamped to two lines; the full title is the tooltip. */
+.titleCell {
+  min-width: 18rem;
+  overflow-wrap: break-word;
+}
+
+/* The kit breaks cell text anywhere; a title breaks at words only. */
+.row > .titleCell {
+  overflow-wrap: break-word;
+}
+
+.titleText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.metaCell {
+  white-space: nowrap;
+}
+
+/* Dates wrap between the day and the time, so Updated and Due fit beside the title. */
+.timeCell {
+  white-space: normal;
+}
+
+.timeCell time {
+  display: inline-block;
+  min-width: 6.5rem;
+}
+
+.actionsCell {
+  width: 1%;
+  white-space: nowrap;
+  cursor: auto;
+}
+
+/* The row actions stay in view at the right edge while the table scrolls sideways. */
+.row > .actionsCell,
+.head th:last-child {
+  position: sticky;
+  right: 0;
+}
+
+/* A raised rail on the face colour: the columns slide under it while the table scrolls. */
+.row > .actionsCell {
+  border-left: var(--bevel-width) solid var(--color-bevel-dark);
+  background: var(--color-face);
+  box-shadow: inset var(--bevel-width) 0 0 var(--color-bevel-light);
+}
+
+.head th:last-child {
+  z-index: 1;
+}
+
+/* Sticky cells stack per row: the cell whose menu is open stays above the rows below it. */
+.row > .actionsCell:has([aria-expanded="true"]) {
+  z-index: 2;
+}
+
+/* The row menu: a small "⋯" button and a panel of plain items. */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0 var(--space-2);
+  line-height: 1;
+}
+
+.menuItems {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 10rem;
+}
+
+.menuItem {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--color-surface-hover);
+}
+
+.menuItem:disabled {
+  cursor: progress;
+}
+
+.menuDanger {
+  color: var(--color-danger);
+}
+
+/* Quick views: raised toggle buttons (the kit's Button with pressed) that set the URL's
+   filters and sort. */
+.quickViews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.quickLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: var(--bevel-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-badge-bg);
+  color: var(--color-badge-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.sla-breached {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.sla-at_risk {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.sla-met {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.sla-none {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+/* Reject: the kit's raised button with the danger ink (and the word, never colour alone). */
+.danger {
+  color: var(--color-danger);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-overlay);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 32rem;
+  padding: var(--space-5);
+  background: var(--color-face);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialogTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+}
+
+.dialogSubject {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: var(--font-weight-medium);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--space-2);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.fieldError {
+  margin-top: var(--space-1);
+  color: var(--color-danger);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Filter bar and view menu */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.filters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.filterMenus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Open / Closed / All: three raised segments; the chosen one is pressed in, in green. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment label {
+  min-height: 1.75rem;
+  padding: 0.125rem var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  box-shadow: inset -1px -1px 0 var(--color-bevel-dark);
+  background: var(--color-face);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.segment input:checked + label {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.segment input:focus-visible + label {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.searchForm {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.input,
+.select {
+  min-height: 1.75rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.input {
+  width: 16rem;
+  max-width: 100%;
+}
+
+.selectField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.disclosure {
+  position: relative;
+}
+
+.disclosureButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.disclosureButton[data-active="true"] {
+  border-color: var(--color-accent);
+}
+
+.disclosureButton::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.disclosureButton[aria-expanded="true"]::after {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.disclosureSummary {
+  padding: 0 var(--space-2);
+  background: var(--color-accent-subtle);
+  color: var(--color-on-accent-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.disclosurePanel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: var(--z-popover);
+  display: grid;
+  gap: var(--space-1);
+  min-width: 14rem;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--color-face);
+  box-shadow: var(--shadow-md);
+}
+
+.disclosurePanel[data-align="end"] {
+  right: 0;
+  left: auto;
+}
+
+.disclosurePanel[hidden] {
+  display: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.check label {
+  cursor: pointer;
+}
+
+.viewGrid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.viewGrid .selectField {
+  justify-content: space-between;
+}
+
+.viewFieldset {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.viewFieldset legend {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Sortable column headers */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--color-text);
+}
+
+.sortButton::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-right: 0.3em solid transparent;
+  border-left: 0.3em solid transparent;
+  opacity: 0.35;
+  border-top: 0.35em solid currentColor;
+}
+
+.sortButton[data-sort="asc"]::after {
+  opacity: 1;
+  border-top: 0;
+  border-bottom: 0.35em solid currentColor;
+}
+
+.sortButton[data-sort="desc"]::after {
+  opacity: 1;
+}
+
+.none {
+  color: var(--color-text-muted);
+}
+
+.watching {
+  margin-left: var(--space-2);
+}
+
+.row[data-closed="true"] .titleCell {
+  color: var(--color-text-muted);
+}
+
+/* Compact density (View menu): tighter rows; the kit's comfortable rows are about 32 px. */
+.tableBox table[data-density="compact"] .cell,
+.tableBox table[data-density="compact"] .head th {
+  height: auto;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row > td {
+    transition: background-color var(--duration-fast);
+  }
+}
+
+/* Narrow screens (400px phones): each row becomes a card. The kit's DataTable does the same
+   with `stack` once its box is below 40rem; this keeps the cards up to a 48rem screen, where
+   the window is a little wider than that, with the same look: ruled cards, labels above. */
+@media (max-width: 47.99rem) {
+  .row,
+  .cell {
+    display: block;
+  }
+
+  .head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: var(--bevel-width) solid var(--color-border);
+  }
+
+  .row > .cell {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .titleCell,
+  .actionsCell {
+    grid-column: 1 / -1;
+  }
+
+  .titleCell {
+    min-width: 0;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .metaCell {
+    white-space: normal;
+  }
+
+  .metaCell::before,
+  .slaCell::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .slaCell {
+    grid-column: 1 / -1;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .actionsCell:empty {
+    display: none;
+  }
+
+  .row > .actionsCell {
+    position: static;
+    background: transparent;
+  }
+
+  .toolbar,
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input {
+    width: 100%;
+  }
+
+  .searchForm {
+    display: flex;
+  }
+}
+
+/* "Show test items" (LV-021): a native checkbox with the switch role. */
+.switchField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  font-size: var(--font-size-sm);
+}
+
+.switchField input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+}
+
+.tagsCell {
+  min-width: 8rem;
+}
+
+/* A test item (tag `testing`), shown only with "Show test items": a striped edge. */
+.row[data-test-item="true"] > td:first-child {
+  background: repeating-linear-gradient(135deg, var(--color-warning) 0 2px, transparent 2px 6px)
+    left / 0.375rem 100% no-repeat;
+}

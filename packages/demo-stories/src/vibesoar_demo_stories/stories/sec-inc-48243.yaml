@@ -1,0 +1,294 @@
+# SEC-INC-48243: DDoS on the e-banking portal: login unavailable for 47 minutes
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48243
+summary:
+  Volumetric DDoS on the e-banking portal (UDP reflection, then HTTPS floods on /login); scrubbing
+  restores the login after 47 minutes.
+ticket:
+  id: SEC-INC-48243
+  type: incident
+  title: "DDoS on the e-banking portal: login unavailable for 47 minutes"
+  priority: critical
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  source: fortianalyzer
+  services:
+    - AA-1160
+  watchers:
+    - kzimmermann
+    - msteiner
+    - cbaumann
+  descriptionMd:
+    "Volumetric attack (UDP reflection, then HTTPS floods on `/login`) against `EBK-ZH-WEB01`
+    and `EBK-ZH-WEB02`, peaking at 38 Gbit/s. The e-banking login was unavailable from 06:20 to 07:07
+    for clients of the bank and of the EU subsidiary.
+
+
+    - **Mitigation:** upstream scrubbing activated, emergency change FW-CHG-48245
+
+    - **Reporting:** DORA major ICT-related incident, FINMA and BACS reports"
+creation:
+  by: signal
+  actor: vibesoar
+  signal: flood-udp
+  routedTeam: soc-l2
+  routedPriority: critical
+  title: UDP reflection flood towards EBK-ZH-WEB01 from 203.0.113.71 (anomaly)
+stage: recovery
+addresses:
+  - name: EBK-Web-Net
+    subnet: 198.51.100.40/31
+    comment: E-Banking web servers Zurich
+policies:
+  - id: 90
+    name: Internet-to-EBanking-HTTPS
+    srcZone: Internet
+    dstZone: DMZ-EBanking
+    sources:
+      - all
+    destinations:
+      - EBK-Web-Net
+    services:
+      - HTTPS
+    action: accept
+    comments: Public e-banking portal
+    provenance:
+      requestTicketId: FW-REQ-12207
+      businessOwnerId: cbaumann
+      reason: Clients reach the e-banking portal.
+    zone: zone:dmz-ebanking
+    hits: 88214011
+hosts:
+  - name: EBK-ZH-WEB01
+    defender:
+      osPlatform: Linux
+      group: ZH-DMZ
+      exposure: High
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/30
+      vlan: 340
+      mac: 00:00:5E:00:53:68
+      zone: zone:dmz-ebanking
+    tenable:
+      operatingSystem: Red Hat Enterprise Linux 9.4
+      acr: 10
+      aes: 880
+      lastScan: "2026-10-28T03:00:00Z"
+      findings:
+        - pluginId: 241877
+          pluginName: Reverse proxy < 2.6.4 HTTP request smuggling (CVE-2026-27481)
+          entityId: vulnerability:cve-2026-27481
+          cves:
+            - CVE-2026-27481
+          severity: critical
+          cvss: 9.1
+          vpr: 9.4
+          exploitAvailable: true
+          kev: true
+          installedVersion: 2.6.1
+          fixedVersion: 2.6.4
+          firstFound: "2026-10-28T03:00:00Z"
+  - name: EBK-ZH-WEB02
+    defender:
+      osPlatform: Linux
+      group: ZH-DMZ
+      exposure: High
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/31
+      vlan: 340
+      mac: 00:00:5E:00:53:69
+      zone: zone:dmz-ebanking
+    tenable:
+      operatingSystem: Red Hat Enterprise Linux 9.4
+      acr: 10
+      aes: 880
+      lastScan: "2026-10-28T03:00:00Z"
+      findings:
+        - pluginId: 241877
+          pluginName: Reverse proxy < 2.6.4 HTTP request smuggling (CVE-2026-27481)
+          entityId: vulnerability:cve-2026-27481
+          cves:
+            - CVE-2026-27481
+          severity: critical
+          cvss: 9.1
+          vpr: 9.4
+          exploitAvailable: true
+          kev: true
+          installedVersion: 2.6.1
+          fixedVersion: 2.6.4
+          firstFound: "2026-10-28T03:00:00Z"
+sections:
+  - endpoint
+  - network
+  - vulnerabilities
+notes:
+  - "FortiAnalyzer names no device: enrichment finds the web servers through the host names in the attack
+    (the inventory sync must have run)."
+  - Critical, so routing puts it in SOC L2 directly; R. Keller renames it.
+timeline:
+  - key: flood-traffic
+    at: 0m
+    kind: traffic
+    policy: 90
+    src: 203.0.113.71
+    dst: EBK-ZH-WEB01
+    port: 443
+    app: HTTPS
+    sentBytes: 9812004
+    repeat: 6
+    every: 2m
+  - key: flood-udp
+    at: 0m
+    kind: faz_log
+    logtype: anomaly
+    severity: critical
+    attack: UDP reflection flood towards EBK-ZH-WEB01
+    src: 203.0.113.71
+    dst: EBK-ZH-WEB01
+    dstport: 0
+    action: dropped
+    delay: 1m
+    expect:
+      kind: alert
+      severity: critical
+      title: UDP reflection flood towards EBK-ZH-WEB01 from 203.0.113.71 (anomaly)
+      entityRefs:
+        - ip:203.0.113.71
+        - ip:198.51.100.40
+      disposition: creates
+      category: network-anomaly
+  - key: flood-https
+    at: 6m
+    kind: faz_log
+    logtype: anomaly
+    severity: critical
+    attack: HTTPS flood on /login of EBK-ZH-WEB02
+    src: 203.0.113.72
+    dst: EBK-ZH-WEB02
+    dstport: 443
+    action: dropped
+    delay: 1m
+    expect:
+      kind: alert
+      severity: critical
+      title: HTTPS flood on /login of EBK-ZH-WEB02 from 203.0.113.72 (anomaly)
+      entityRefs:
+        - ip:203.0.113.72
+        - ip:198.51.100.41
+      disposition: joins
+      category: network-anomaly
+  - key: web-load
+    at: 3m
+    kind: endpoint
+    device: EBK-ZH-WEB01
+    actionType: ResourceExhaustion
+    details:
+      connections: 482113
+      service: reverse proxy
+      httpStatus503: true
+steps:
+  - action: assign
+    actor: avogel
+    assignee: rkeller
+    team: soc-l2
+    after: 2m
+  - action: update
+    actor: avogel
+    title: "DDoS on the e-banking portal: login unavailable for 47 minutes"
+    after: 2m
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 3m
+  - action: comment
+    actor: rkeller
+    textMd:
+      Scrubbing with the upstream provider requested. Emergency change FW-CHG-48245 to allow only
+      the scrubbing ranges to EBK-ZH-WEB01/02. @msteiner approve please.
+    after: 12m
+    entityRef: device:ebk-zh-web01
+  - action: transition
+    actor: rkeller
+    state: contained
+    after: 42m
+  - action: comment
+    actor: rkeller
+    textMd:
+      Traffic through scrubbing since 07:07, login works again. Classified as a major ICT-related
+      incident for DORA (the EU subsidiary's clients use the same portal).
+    after: 44m
+  - action: reporting_decision
+    actor: rkeller
+    regime: dora
+    applies: true
+    criteria:
+      - critical-services
+      - duration
+      - geographical-spread
+    rationale: "Major ICT-related incident: the e-banking portal (critical function) was unavailable
+      for 47 minutes for clients of the bank and of the EU subsidiary."
+    after: 1h2m
+  - action: reporting_decision
+    actor: rkeller
+    regime: finma
+    applies: true
+    criteria:
+      - successful-attack
+      - critical-assets
+    rationale: Partly successful attack on a critical function (e-banking availability).
+    after: 1h7m
+  - action: reporting_decision
+    actor: rkeller
+    regime: ch-isg
+    applies: true
+    criteria:
+      - functioning-endangered
+    rationale: The attack endangered the functioning of a critical service (e-banking).
+    after: 1h12m
+  - action: reporting_submission
+    actor: rkeller
+    regime: dora
+    rule: initial
+    reference: LU-ICT-2026-0311
+    after: 3h47m
+  - action: reporting_submission
+    actor: rkeller
+    regime: finma
+    rule: initial
+    reference: FINMA-2026-10-0412
+    after: 7h2m
+  - action: reporting_submission
+    actor: rkeller
+    regime: ch-isg
+    rule: initial
+    reference: BACS-2026-10-7781
+    after: 7h42m
+  - action: transition
+    actor: rkeller
+    state: eradication
+    after: 8h32m
+  - action: comment
+    actor: rkeller
+    textMd: Attack ended at 14:40. WAF rate limits on `/login` tightened; ransom demand mail to the
+      info address handed to the police (no payment).
+    after: 8h37m
+  - action: transition
+    actor: rkeller
+    state: recovery
+    after: 1d2h32m
+  - action: comment
+    actor: rkeller
+    textMd:
+      "Monitoring for 72 h, scrubbing stays on standby. Next: DORA intermediate report (72 h after
+      the initial notification), BACS completion within 14 days."
+    after: 1d2h37m
+  - action: reporting_submission
+    actor: rkeller
+    regime: finma
+    rule: full
+    reference: FINMA-2026-10-0412-F
+    after: 2d1h17m

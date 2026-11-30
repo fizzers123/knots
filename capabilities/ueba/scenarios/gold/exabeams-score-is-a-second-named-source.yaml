@@ -1,0 +1,13 @@
+# Gold scenario (FT-021), synthetic data only.
+name: Exabeam's score for Jana is a second, named source next to KNOTS Simple UEBA's
+description: >-
+  Why: the risk page shows each score with its source; Exabeam's 61 for SEC-INC-48213
+  stays Exabeam's, with its rules, and is never blended with the built-in score.
+goldInputs:
+  - { dataset: silver.ueba_risk_alerts, source: exabeam, payloadRef: payloads/exabeam-jmeier.json }
+expect:
+  goldRecords:
+    - id: the-external-score
+      dataset: gold.ueba.external_risk
+      fields: { sourceId: exabeam, userId: "user:jmeier", riskScore: 61 }
+    - { id: no-built-in-activity, dataset: gold.ueba.user_activity, count: 0 }

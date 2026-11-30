@@ -1,0 +1,18 @@
+name: A privileged user signing in from new countries is reviewed
+description: Repeated failed sign-ins from two new countries on a privileged account reach the review threshold; a quiet colleague in the same batch stays low.
+decisionInputs:
+  - subject: user:sample-admin
+    contextRef: payloads/privileged-abroad.json
+  - subject: user:sample-colleague
+    contextRef: payloads/quiet-user.json
+expect:
+  decisions:
+    - id: privileged-abroad
+      subject: user:sample-admin
+      verdict: review
+      scoreMin: 60
+      factors: [failed_sign_ins, new_countries, privileged]
+    - id: colleague-stays-low
+      subject: user:sample-colleague
+      verdict: low_risk
+      scoreMax: 29

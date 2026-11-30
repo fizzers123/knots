@@ -1,0 +1,15 @@
+{
+  "why": "One page of the Defender for Office 365 activity feed (the source role): the click on the phishing link of SEC-INC-48213. The replay test maps it to an event; synthetic data only.",
+  "content": [
+    {
+      "@knots.event": {
+        "id": "mdo-fx-0001",
+        "kind": "alert",
+        "occurredAt": "2026-10-28T07:48:00Z",
+        "entityIds": ["user:jmeier", "domain:invoices-portal.example"]
+      },
+      "Name": "Malicious URL click (synthetic)",
+      "Severity": "High"
+    }
+  ]
+}

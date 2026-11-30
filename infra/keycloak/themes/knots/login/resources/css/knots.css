@@ -1,0 +1,540 @@
+/*
+ * KNOTS login theme in the Workstation style (RD-013, ADR 0020 U1 and U6): a platinum
+ * chassis, one bevelled window with the solid KNOTS green title bar, the knot and
+ * "KNOTS", the form in a sunken well. It sits on keycloak.v2 (PatternFly 5) and restyles
+ * PatternFly's classes, so every login page of Keycloak gets the look.
+ *
+ * The token values are copied from apps/web/src/styles/tokens.css (the theme cannot
+ * import the web app); keep both in step. Light is the default, dark follows
+ * prefers-color-scheme. Bevels, not rounding: every radius is 0.
+ *
+ * No external resource (NFR-01): fonts from css/fonts.css (bundled in ../fonts/), no
+ * images but Keycloak's own, no imported stylesheet. No inline style anywhere (strict CSP).
+ */
+html.knots {
+  color-scheme: light;
+
+  --k-chassis: #d5d9df;
+  --k-face: #e1e4e8;
+  --k-well: #f6f7f9;
+  --k-raised: #fbfcfd;
+  --k-sunken: #e6e9ed;
+  --k-text: #14181d;
+  --k-muted: #48505a;
+  --k-rule: #c9ced5;
+  --k-accent: #0f6b57;
+  --k-accent-hover: #0b5747;
+  --k-on-accent: #ffffff;
+  --k-focus: #0f6b57;
+  --k-titlebar: #0f6b57;
+  --k-on-titlebar: #ffffff;
+  --k-bevel-light: #ffffff;
+  --k-bevel-light-inner: #f2f4f6;
+  --k-bevel-dark: #9aa2ad;
+  --k-bevel-darker: #5b636e;
+  --k-danger: #b42318;
+  --k-danger-subtle: #fdecea;
+  --k-warning: #8a3a0b;
+  --k-warning-subtle: #fdf1e3;
+  --k-success: #066a40;
+  --k-success-subtle: #e5f5ec;
+  --k-info: #2d5b77;
+  --k-info-subtle: #e8f0f5;
+
+  --k-font-display: "Chivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --k-font-body: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif;
+  --k-font-mono: "Chivo Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* PatternFly reads these: the KNOTS fonts, colours and square corners everywhere. */
+  --pf-v5-global--FontFamily--text: var(--k-font-body);
+  --pf-v5-global--FontFamily--heading: var(--k-font-display);
+  --pf-v5-global--FontFamily--monospace: var(--k-font-mono);
+  --pf-v5-global--FontSize--md: 0.875rem;
+  --pf-v5-global--FontSize--sm: 0.8125rem;
+  --pf-v5-global--LineHeight--md: 1.45;
+  --pf-v5-global--BorderRadius--sm: 0;
+  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--BackgroundColor--100: var(--k-well);
+  --pf-v5-global--BackgroundColor--200: var(--k-face);
+  --pf-v5-global--Color--100: var(--k-text);
+  --pf-v5-global--Color--200: var(--k-muted);
+  --pf-v5-global--BorderColor--100: var(--k-bevel-dark);
+  --pf-v5-global--primary-color--100: var(--k-accent);
+  --pf-v5-global--primary-color--200: var(--k-accent-hover);
+  --pf-v5-global--primary-color--dark-100: var(--k-accent);
+  --pf-v5-global--primary-color--light-100: var(--k-accent);
+  --pf-v5-global--link--Color: var(--k-accent);
+  --pf-v5-global--link--Color--hover: var(--k-accent-hover);
+  --pf-v5-global--link--Color--dark: var(--k-accent);
+  --pf-v5-global--link--Color--dark--hover: var(--k-accent-hover);
+  --pf-v5-global--link--Color--light: var(--k-accent);
+  --pf-v5-global--link--Color--light--hover: var(--k-accent-hover);
+  --pf-v5-global--active-color--100: var(--k-accent);
+  --pf-v5-global--danger-color--100: var(--k-danger);
+  --pf-v5-global--danger-color--200: var(--k-danger);
+}
+
+/* Dark: the same values as tokens.css under prefers-color-scheme: dark. */
+@media (prefers-color-scheme: dark) {
+  html.knots {
+    color-scheme: dark;
+
+    --k-chassis: #1b1e23;
+    --k-face: #3a4049;
+    --k-well: #272b32;
+    --k-raised: #2e333b;
+    --k-sunken: #20242a;
+    --k-text: #e8ebee;
+    --k-muted: #adb5bf;
+    --k-rule: #4a515b;
+    --k-accent: #5fd3b0;
+    --k-accent-hover: #85e2c6;
+    --k-on-accent: #0b1f1b;
+    --k-focus: #5fd3b0;
+    --k-titlebar: #5fd3b0;
+    --k-on-titlebar: #0c1a16;
+    --k-bevel-light: #878f9a;
+    --k-bevel-light-inner: #4a515b;
+    --k-bevel-dark: #15181c;
+    --k-bevel-darker: #08090b;
+    --k-danger: #ff8f85;
+    --k-danger-subtle: #3a1d1c;
+    --k-warning: #fdb44b;
+    --k-warning-subtle: #36270f;
+    --k-success: #6fdc9f;
+    --k-success-subtle: #12301f;
+    --k-info: #93c1dc;
+    --k-info-subtle: #1c2a33;
+  }
+}
+
+/* ---------- Page and window ---------- */
+
+html.knots,
+html.knots body {
+  min-height: 100%;
+  background: var(--k-chassis);
+}
+
+html.knots body {
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.knots-desk {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+}
+
+/* The window: a raised face, bevelled (light top-left, darker bottom-right). */
+.knots-window {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 27rem;
+  padding: 3px;
+  background: var(--k-face);
+  border: 1px solid;
+  border-color: var(--k-bevel-light) var(--k-bevel-darker) var(--k-bevel-darker)
+    var(--k-bevel-light);
+  box-shadow:
+    inset 1px 1px 0 var(--k-bevel-light-inner),
+    inset -1px -1px 0 var(--k-bevel-dark),
+    0 10px 28px rgb(16 24 40 / 16%);
+}
+
+/* The title bar: always the active window, so always solid KNOTS green. */
+.knots-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  padding: 0 0.375rem;
+  background: var(--k-titlebar);
+  color: var(--k-on-titlebar);
+}
+
+.knots-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 800 0.95rem/1 var(--k-font-display);
+  letter-spacing: 0.12em;
+}
+
+.knots-mark {
+  width: 2.25rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* The well: sunken, the content on the lightest surface. */
+.knots-well {
+  margin-top: 3px;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--k-well);
+  border: 1px solid;
+  border-color: var(--k-bevel-dark) var(--k-bevel-light) var(--k-bevel-light) var(--k-bevel-dark);
+}
+
+html.knots .knots-well-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html.knots .knots-title {
+  margin: 0;
+  color: var(--k-text);
+  font: 800 1.375rem/1.2 var(--k-font-display);
+  letter-spacing: -0.01em;
+}
+
+html.knots .knots-well-body {
+  padding: 0;
+  background: none;
+}
+
+html.knots .pf-v5-c-login__main-footer {
+  padding: 0;
+  background: none;
+}
+
+.knots-locale {
+  margin-inline-start: auto;
+}
+
+.knots-tagline {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* ---------- Focus (WCAG 2.4.7): visible on every control, never removed ---------- */
+
+html.knots :focus-visible {
+  outline: 3px solid var(--k-focus);
+  outline-offset: 2px;
+}
+
+html.knots .pf-v5-c-form-control > :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--k-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Form ---------- */
+
+html.knots .pf-v5-c-form {
+  gap: 0.875rem;
+}
+
+html.knots .pf-v5-c-form__label,
+html.knots .pf-v5-c-form__label-text {
+  color: var(--k-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* Text fields: sunken bevel on the raised (lightest) surface. */
+html.knots .pf-v5-c-form-control {
+  border-radius: 0;
+  background: var(--k-raised);
+  color: var(--k-text);
+  border: 1px solid;
+  border-color: var(--k-bevel-darker) var(--k-bevel-light) var(--k-bevel-light)
+    var(--k-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--k-bevel-dark);
+}
+
+html.knots .pf-v5-c-form-control::before,
+html.knots .pf-v5-c-form-control::after {
+  border: 0;
+}
+
+html.knots .pf-v5-c-form-control > :is(input, select, textarea) {
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: 0.9375rem;
+  padding: 0.4375rem 0.5rem;
+}
+
+html.knots .pf-v5-c-form-control.pf-m-readonly {
+  background: var(--k-sunken);
+}
+
+html.knots .pf-v5-c-form-control.pf-m-error {
+  border-color: var(--k-danger);
+  box-shadow: inset 0 0 0 1px var(--k-danger);
+}
+
+html.knots input[autocomplete="one-time-code"] {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+
+html.knots .pf-v5-c-helper-text__item.pf-m-error,
+html.knots .kc-feedback-text.pf-m-error,
+html.knots .pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--k-danger);
+  font-weight: 700;
+}
+
+html.knots .pf-v5-c-input-group {
+  gap: 3px;
+}
+
+/* ---------- Buttons: raised, pressed on click, primary in green ---------- */
+
+html.knots .pf-v5-c-button {
+  border-radius: 0;
+  font-family: var(--k-font-body);
+  font-weight: 700;
+}
+
+html.knots .pf-v5-c-button::after {
+  display: none;
+}
+
+html.knots .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-control),
+html.knots .knots-restart {
+  border: 1px solid;
+  border-color: var(--k-bevel-light) var(--k-bevel-darker) var(--k-bevel-darker)
+    var(--k-bevel-light);
+  box-shadow:
+    inset 1px 1px 0 var(--k-bevel-light-inner),
+    inset -1px -1px 0 var(--k-bevel-dark);
+}
+
+html.knots .pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary, .pf-m-control),
+html.knots .knots-restart {
+  background: var(--k-face);
+  color: var(--k-text);
+}
+
+html.knots .pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary, .pf-m-control):hover,
+html.knots .knots-restart:hover {
+  background: var(--k-raised);
+  color: var(--k-text);
+}
+
+html.knots .pf-v5-c-button.pf-m-primary {
+  background: var(--k-accent);
+  color: var(--k-on-accent);
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+}
+
+html.knots .pf-v5-c-button.pf-m-primary:hover,
+html.knots .pf-v5-c-button.pf-m-primary:focus {
+  background: var(--k-accent-hover);
+  color: var(--k-on-accent);
+}
+
+html.knots .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-control):active,
+html.knots .knots-restart:active {
+  border-color: var(--k-bevel-darker) var(--k-bevel-light) var(--k-bevel-light)
+    var(--k-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--k-bevel-dark);
+}
+
+html.knots .pf-v5-c-button:disabled,
+html.knots .pf-v5-c-button.pf-m-disabled {
+  background: var(--k-face);
+  color: var(--k-muted);
+  border-style: dashed;
+  border-color: var(--k-bevel-dark);
+  box-shadow: none;
+}
+
+html.knots .pf-v5-c-button.pf-m-link {
+  color: var(--k-accent);
+  text-decoration: underline;
+}
+
+/* The restart link of the step-up page: a square control next to the user name. */
+html.knots .knots-restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 2.25rem;
+  text-decoration: none;
+}
+
+/*
+ * Its tooltip opens below the control, inside the window: keycloak.v2 places it to the
+ * right, where it widens the page on a phone even while hidden.
+ */
+html.knots .kc-login-tooltip .kc-tooltip-text {
+  display: none;
+  top: calc(100% + 4px);
+  left: auto;
+  right: 0;
+  z-index: 1;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--k-text);
+  color: var(--k-well);
+  font-size: 0.75rem;
+  opacity: 1;
+}
+
+html.knots .kc-login-tooltip .kc-tooltip-text::after {
+  display: none;
+}
+
+html.knots .kc-login-tooltip:is(:hover, :focus-visible) .kc-tooltip-text {
+  display: block;
+  visibility: visible;
+}
+
+/* ---------- Messages: a coloured edge plus words, never colour alone ---------- */
+
+html.knots .pf-v5-c-alert {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--k-rule);
+  border-inline-start: 4px solid var(--k-info);
+  background: var(--k-info-subtle);
+  color: var(--k-text);
+  margin-block: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+html.knots .pf-v5-c-alert__title {
+  color: var(--k-text);
+  font-weight: 700;
+}
+
+html.knots .pf-v5-c-alert__icon {
+  color: var(--k-info);
+}
+
+html.knots .pf-v5-c-alert.pf-m-danger {
+  border-inline-start-color: var(--k-danger);
+  background: var(--k-danger-subtle);
+}
+
+html.knots .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: var(--k-danger);
+}
+
+html.knots .pf-v5-c-alert.pf-m-warning {
+  border-inline-start-color: var(--k-warning);
+  background: var(--k-warning-subtle);
+}
+
+html.knots .pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__icon {
+  color: var(--k-warning);
+}
+
+html.knots .pf-v5-c-alert.pf-m-success {
+  border-inline-start-color: var(--k-success);
+  background: var(--k-success-subtle);
+}
+
+html.knots .pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+  color: var(--k-success);
+}
+
+/* ---------- Language menu and OTP devices ---------- */
+
+.knots-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.25rem 1.5rem 0.25rem 0.5rem;
+  border-radius: 0;
+  background-color: var(--k-raised);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--k-text) 50%),
+    linear-gradient(135deg, var(--k-text) 50%, transparent 50%);
+  background-position:
+    right 0.6rem center,
+    right 0.3rem center;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  color: var(--k-text);
+  font: 400 0.8125rem/1.3 var(--k-font-body);
+  border: 1px solid;
+  border-color: var(--k-bevel-darker) var(--k-bevel-light) var(--k-bevel-light)
+    var(--k-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--k-bevel-dark);
+}
+
+html.knots .pf-v5-c-tile {
+  width: 100%;
+  margin-bottom: 0.375rem;
+  border-radius: 0;
+  background: var(--k-face);
+  color: var(--k-text);
+  font: inherit;
+  text-align: start;
+  border: 1px solid;
+  border-color: var(--k-bevel-light) var(--k-bevel-darker) var(--k-bevel-darker)
+    var(--k-bevel-light);
+}
+
+html.knots .pf-v5-c-tile::before,
+html.knots .pf-v5-c-tile::after {
+  display: none;
+}
+
+html.knots .pf-v5-c-tile.pf-m-selected {
+  background: var(--k-raised);
+  border-color: var(--k-bevel-darker) var(--k-bevel-light) var(--k-bevel-light)
+    var(--k-bevel-darker);
+  box-shadow: inset 3px 0 0 var(--k-accent);
+}
+
+html.knots a {
+  color: var(--k-accent);
+}
+
+html.knots a:hover {
+  color: var(--k-accent-hover);
+}
+
+/* ---------- Phone: the window fills the width, the 16 px gutter stays ---------- */
+
+@media (max-width: 30rem) {
+  .knots-desk {
+    justify-content: flex-start;
+    padding: 1rem;
+  }
+
+  .knots-well {
+    padding: 1rem 0.875rem 1.25rem;
+  }
+
+  .knots-plate {
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.knots *,
+  html.knots *::before,
+  html.knots *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

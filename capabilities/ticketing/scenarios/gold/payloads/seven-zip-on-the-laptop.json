@@ -1,0 +1,18 @@
+{
+  "sourceId": "tenable",
+  "deviceId": "device:laptop-zh-0412",
+  "vulnerabilityId": "vulnerability:cve-2025-0411",
+  "applicationId": "application:7-zip",
+  "pluginId": 214185,
+  "name": "7-Zip < 24.09 Mark-of-the-Web Bypass",
+  "cves": ["CVE-2025-0411"],
+  "severity": "high",
+  "cvssV3": 7.0,
+  "vpr": 6.7,
+  "exploitAvailable": true,
+  "installedVersion": "23.01",
+  "fixedVersion": "24.09",
+  "state": "ACTIVE",
+  "firstFound": "2026-09-01T00:00:00Z",
+  "lastFound": "2026-10-27T06:00:00Z"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@vibesoar/contracts-ts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "description": "TypeScript client, zod schemas and MSW mocks for the KNOTS API. src/generated/ and src/fixtures.json are generated; never edit them by hand.",
+  "scripts": {
+    "generate": "uv run vs-contracts openapi && uv run vs-contracts fixtures && orval && prettier --config ../../.prettierrc.json --write src/generated src/fixtures.json ../contracts/openapi.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "msw": "3.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "orval": "8.43.0",
+    "prettier": "3.9.10",
+    "vitest": "5.0.5"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

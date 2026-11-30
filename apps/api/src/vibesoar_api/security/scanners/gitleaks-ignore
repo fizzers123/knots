@@ -1,0 +1,8 @@
+# gitleaks fingerprints of triaged false positives in the git history (VS-040).
+# Format: <commit>:<file>:<rule>:<line>. Add an entry only with a reason.
+# Fake high-entropy strings in the allowlist tests of the first VS-040 commit (since built at runtime).
+175b236b0431789e42b8fdee41f8f113ee95f647:apps/api/tests/security/test_ci_scanning.py:generic-api-key:162
+175b236b0431789e42b8fdee41f8f113ee95f647:apps/api/tests/security/test_ci_scanning.py:generic-api-key:163
+175b236b0431789e42b8fdee41f8f113ee95f647:apps/api/tests/security/test_ci_scanning.py:generic-api-key:165
+# VS-041 demo seed: a ticket title naming the AD group GG-FS-ZH01-Finance-RW.
+9ff99b11b042fd34ad1a04cfac5258823c429466:packages/db/src/vibesoar_db/seed/demo/tickets.py:generic-api-key:646

@@ -1,0 +1,19 @@
+name: Payment release for a payments initiator is an SoD conflict
+description: A Finance employee who holds Payments Hub "enter payments" asks for "release payments"; she could enter and release the same payment. The flow rejects it with the conflict, risk high. Her colleague who only awaits "enter payments" needs a review.
+decisionInputs:
+  - subject: ticket:ACC-REQ-910001
+    contextRef: payloads/release-for-payments-initiator.json
+  - subject: ticket:ACC-REQ-910002
+    contextRef: payloads/release-requested-alongside-entry.json
+expect:
+  decisions:
+    - id: held-entry-rejects-release
+      subject: ticket:ACC-REQ-910001
+      verdict: reject
+      riskClass: high
+      findingKinds: [sod_conflict, privileged_entitlement]
+    - id: requested-entry-needs-review
+      subject: ticket:ACC-REQ-910002
+      verdict: review
+      riskClass: high
+      findingKinds: [sod_conflict]

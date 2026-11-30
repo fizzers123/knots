@@ -1,0 +1,38 @@
+suite: deletions
+why: >-
+  When a closed case's subject link and evidence copies are deleted (ADR 0029 IR6): 30 days
+  after no_finding, 2 years after referred_hr, at Legal's release after referred_legal.
+cases:
+  - id: no-finding-deleted-after-thirty-days
+    why: SECO's "shortest period fixed in advance".
+    pinned: true
+    deletion:
+      {
+        outcome: no_finding,
+        closedAt: "2026-11-16T10:00:00+01:00",
+        dueAt: "2026-12-16T10:00:00+01:00",
+      }
+  - id: referred-hr-deleted-after-two-years
+    pinned: true
+    deletion:
+      {
+        outcome: referred_hr,
+        closedAt: "2026-11-16T10:00:00+01:00",
+        dueAt: "2028-11-16T10:00:00+01:00",
+      }
+  - id: referred-legal-kept-until-the-release
+    pinned: true
+    deletion: { outcome: referred_legal, closedAt: "2026-11-16T10:00:00+01:00", dueAt: null }
+  - id: referred-legal-due-at-the-release
+    deletion:
+      outcome: referred_legal
+      closedAt: "2026-11-16T10:00:00+01:00"
+      holdReleasedAt: "2027-03-01T08:00:00+01:00"
+      dueAt: "2027-03-01T08:00:00+01:00"
+  - id: no-finding-runs-from-a-later-release
+    why: IR7, "After the release, the normal retention runs from that day".
+    deletion:
+      outcome: no_finding
+      closedAt: "2026-11-16T10:00:00+01:00"
+      holdReleasedAt: "2027-01-10T10:00:00+01:00"
+      dueAt: "2027-02-09T10:00:00+01:00"

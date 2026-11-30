@@ -1,0 +1,113 @@
+# Platform admins run the platform without business data; auditors read and never act (G6, G7).
+suite: admin-and-auditor
+why: NFR-04; the independence of internal audit; admins cannot approve their own changes
+people: # synthetic subjects, never real users
+  admin: { roles: [platform_admin], teams: [platform], clearance: internal }
+  auditor: { roles: [auditor], clearance: confidential }
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+resources:
+  incident:
+    { kind: ticket, type: incident, state: in_progress, classification: internal, team: soc-l1 }
+  service-request:
+    {
+      kind: ticket,
+      type: service_request,
+      state: waiting_for_approval,
+      classification: internal,
+      team: service-desk,
+    }
+  platform: { kind: platform }
+  flow: { kind: flow }
+  audit-log: { kind: audit_log }
+  signal: { kind: signal, classification: internal }
+  linked-signal: { kind: signal, classification: internal, team: soc-l1, linkedTicket: true }
+cases:
+  - id: admin-reads-no-incident
+    who: admin
+    do: ticket.read
+    on: incident
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: platform admins hold no business data (G6)
+  - id: admin-reads-no-signal
+    who: admin
+    do: signal.read
+    on: signal
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: signals are business data (G6)
+  - id: admin-files-no-ticket
+    who: admin
+    do: ticket.create
+    on: incident
+    expect: deny
+    reason: no_rule
+    why: no ticket action for a platform admin (G6)
+  - id: admin-decides-no-request
+    who: admin
+    do: ticket.decide
+    on: service-request
+    expect: deny
+    reason: no_rule
+    why: no business approval for a platform admin (G6)
+  - id: admin-reads-the-platform
+    who: admin
+    do: platform.read
+    on: platform
+    expect: allow
+    why: running the platform is the admin's job
+  - id: admin-syncs-flows
+    who: admin
+    do: flow.sync
+    on: flow
+    expect: allow
+    why: admins author content through git and sync it
+  - id: auditor-reads-the-audit-log
+    who: auditor
+    do: audit.read
+    on: audit-log
+    expect: allow
+    pinned: true
+    why: internal audit reads the trail (NFR-06)
+  - id: auditor-exports-the-audit-log
+    who: auditor
+    do: audit.export
+    on: audit-log
+    expect: allow
+    why: evidence for internal audit and FINMA
+  - id: auditor-reads-every-queue
+    who: auditor
+    do: ticket.read
+    on: incident
+    expect: allow
+    why: audit reads across all queues
+  - id: auditor-never-comments
+    who: auditor
+    do: ticket.comment
+    on: incident
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: auditors are read only (G7)
+  - id: auditor-never-decides
+    who: auditor
+    do: ticket.decide
+    on: service-request
+    expect: deny
+    reason: no_rule
+    why: auditors are read only (G7)
+  - id: auditor-reads-a-linked-signal
+    who: auditor
+    do: signal.read
+    on: linked-signal
+    expect: allow
+    why: auditors read signals behind the work items they read
+  - id: analyst-never-reads-the-audit-log
+    who: l1
+    do: audit.read
+    on: audit-log
+    expect: deny
+    reason: no_rule
+    why: the audit trail is for auditors

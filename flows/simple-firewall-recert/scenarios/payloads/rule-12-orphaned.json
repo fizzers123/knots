@@ -1,0 +1,32 @@
+{
+  "ruleId": "firewall_rule:fw-zh-01-12",
+  "policy": {
+    "policyId": 12,
+    "name": "Office-Clients-to-Proxy",
+    "sourceZoneId": "zone:office-clients",
+    "destinationZoneId": "zone:dmz-proxy",
+    "sourceAddresses": [
+      {
+        "name": "Office-Clients-Net",
+        "network": "192.0.2.0/24"
+      }
+    ],
+    "destinationAddresses": [
+      {
+        "name": "Proxy-ZH",
+        "network": "198.51.100.10/32"
+      }
+    ],
+    "services": ["PROXY"],
+    "ports": [8080],
+    "action": "accept",
+    "enabled": true
+  },
+  "orphaned": true,
+  "businessOwnerId": null,
+  "ownerActive": null,
+  "hits90d": 402118,
+  "lastHitAt": "2026-10-27T07:36:05+00:00",
+  "nextReviewAt": "2027-03-14T09:12:00+00:00",
+  "assessedAt": "2026-10-31T09:00:00+00:00"
+}

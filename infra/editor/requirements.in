@@ -1,0 +1,17 @@
+# The editor image's Python (NB-073, ADR 0022 E4): what the sandboxed kernel and its
+# launcher need, at the versions of the workspace lock (uv.lock), so the editor's kernel
+# runs the same ipykernel, pyzmq, pydantic, pytest and coverage as the worker's sandbox.
+# The KNOTS SDK and the contracts are wheels built from this workspace, installed without
+# dependencies. Regenerate (infra/editor/README.md, "Inputs"):
+#   uv export --all-packages --frozen --no-hashes --no-emit-workspace --format requirements.txt \
+#     > var/editor/constraints.txt
+#   uv pip compile infra/editor/requirements.in --constraint var/editor/constraints.txt \
+#     --generate-hashes --python-version 3.13 --exclude-newer 2026-10-24T00:00:00Z \
+#     --output-file infra/editor/requirements.txt
+ipykernel==7.4.0
+pyzmq==27.2.0
+# vibesoar-knots-sdk (packages/knots-sdk/pyproject.toml)
+coverage==7.10.7
+pydantic==2.14.1
+pytest==9.1.1
+pyyaml==6.0.3

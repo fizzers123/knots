@@ -1,0 +1,14 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A finding listed before any device is rejected
+description: >-
+  Why: a finding belongs to the device listed before it; without one it is no finding of
+  any device, and it stays in the inventory.
+silverInputs:
+  - { request: assets, payloadRef: payloads/7zip-finding.json }
+  - { request: assets, payloadRef: payloads/laptop.json }
+expect:
+  records:
+    - { id: no-finding, dataset: silver.vulnerability_findings, count: 0 }
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }
+  rejected:
+    - { id: no-device, reason: no_device }

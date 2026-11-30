@@ -1,0 +1,84 @@
+# The front door of the homelab stack (LV-050, H2). Values from the environment of the
+# caddy service (infra/homelab/docker-compose.homelab.yml, .env.homelab):
+#   KNOTS_HOSTNAME       the web app, /api and /readyz      (default knots.home.arpa)
+#   KNOTS_AUTH_HOSTNAME  Keycloak                           (default auth.knots.home.arpa)
+#   KNOTS_TLS            "internal" (Caddy's own CA, offline) or "<cert file> <key file>"
+#                        under /etc/caddy/certs (infra/homelab/certs on the host)
+#   KNOTS_HTTPS_SUFFIX   ":<port>" when the host publishes https on a port other than 443
+#   KNOTS_UPSTREAM_MODE  "off" (default) or "on": a reverse proxy in front (GP-008), whose
+#                        addresses are KNOTS_CADDY_TRUSTED_PROXIES (caddy/upstream-on)
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+	local_certs
+	skip_install_trust
+	servers {
+		protocols h1 h2
+		import upstream/upstream-{$KNOTS_UPSTREAM_MODE}
+	}
+	log {
+		output stderr
+		format json
+		level WARN
+	}
+}
+
+# What the API and Keycloak learn about the client. "off": nothing to add, Caddy sets the
+# X-Forwarded-* headers from the connection itself. "on": exactly one address, the client
+# that Caddy resolved through the trusted proxy ({client_ip}), instead of the proxy's
+# appended chain (Keycloak takes the first address of X-Forwarded-For), and the scheme and
+# host of this request, never values the proxy passed along.
+(forwarded-off) {
+}
+(forwarded-on) {
+	header_up X-Forwarded-For {client_ip}
+	header_up X-Forwarded-Proto {scheme}
+	header_up X-Forwarded-Host {host}
+}
+
+(hardening) {
+	header {
+		-Server
+		-Via
+		Strict-Transport-Security "max-age=31536000"
+	}
+}
+
+https://{$KNOTS_HOSTNAME} {
+	tls {$KNOTS_TLS}
+	import hardening
+	# The API directly (one hop, X-Forwarded-Proto https); the API trusts only this
+	# proxy's address for forwarding headers. Everything else is the static web app.
+	@api path /api/* /readyz
+	handle @api {
+		reverse_proxy api:8000 {
+			import forwarded-{$KNOTS_UPSTREAM_MODE}
+		}
+	}
+	handle {
+		reverse_proxy web:8080 {
+			import forwarded-{$KNOTS_UPSTREAM_MODE}
+		}
+	}
+}
+
+https://{$KNOTS_AUTH_HOSTNAME} {
+	tls {$KNOTS_TLS}
+	import hardening
+	# The demo realm only: no admin console, no master realm, no management endpoints
+	# on the home network. kcadm reaches them on the compose network.
+	@internal path /admin /admin/* /realms/master /realms/master/* /metrics /metrics/* /health /health/*
+	handle @internal {
+		respond 404
+	}
+	handle {
+		reverse_proxy keycloak:8080 {
+			import forwarded-{$KNOTS_UPSTREAM_MODE}
+		}
+	}
+}
+
+http://{$KNOTS_HOSTNAME}, http://{$KNOTS_AUTH_HOSTNAME} {
+	redir https://{host}{$KNOTS_HTTPS_SUFFIX}{uri} permanent
+}

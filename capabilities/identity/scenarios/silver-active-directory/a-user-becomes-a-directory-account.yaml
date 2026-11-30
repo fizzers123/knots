@@ -1,0 +1,20 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A directory user becomes an account with department, office and title
+description: >-
+  Why: UEBA's peer groups read the department and office of every directory user; the
+  access section shows the title, the account state and the password age.
+silverInputs:
+  - { request: entries, payloadRef: payloads/jmeier.json }
+expect:
+  records:
+    - id: the-account
+      dataset: silver.directory_accounts
+      fields:
+        userId: "user:jmeier"
+        login: jmeier
+        accountKind: directory
+        department: Finance ZH
+        office: Zurich
+        title: Accountant
+        enabled: true
+    - { id: the-inventory-item, dataset: silver.inventory, fields: { entityId: "user:jmeier" } }

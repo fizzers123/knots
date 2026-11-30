@@ -1,0 +1,346 @@
+# SEC-INC-48240: Beacon to cdn-telemetry.example from PAY-ZH-T-APP01 (Payments Hub TEST)
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48240
+summary:
+  A loader in a contractor's test tool beacons every 60 s from PAY-ZH-T-APP01 to cdn-telemetry.example
+  (203.0.113.150); SMB to the legacy PAY-ZH-T-LEG01 (Windows Server 2012 R2) is blocked.
+ticket:
+  id: SEC-INC-48240
+  type: incident
+  title: Beacon to cdn-telemetry.example from PAY-ZH-T-APP01 (Payments Hub TEST)
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: pfrei
+  source: defender-xdr
+  services:
+    - AA-1301
+  descriptionMd:
+    "Defender XDR: periodic HTTPS beacon every 60 s from `PAY-ZH-T-APP01` to `cdn-telemetry.example`
+    (`203.0.113.150`). The loader came with a test tool installed by a contractor on 10-21. Lateral
+    movement to `PAY-ZH-T-LEG01` (Windows Server 2012 R2) was attempted and blocked."
+creation:
+  by: signal
+  actor: vibesoar
+  signal: xdr-beacon
+  routedTeam: soc-l1
+  routedPriority: high
+  title: Beacon to cdn-telemetry.example (203.0.113.150) on PAY-ZH-T-APP01
+stage: eradication
+addresses:
+  - name: PAY-ZH-T-APP01
+    subnet: 198.51.100.203/32
+    comment: Payments Hub TEST application server
+policies:
+  - id: 61
+    name: Srv-Payments-Test-to-Internet
+    srcZone: Srv-Payments-Test
+    dstZone: Internet
+    sources:
+      - PAY-ZH-T-APP01
+    destinations:
+      - all
+    services:
+      - HTTPS
+    action: accept
+    comments: Vendor updates during the 2025 migration
+    provenance:
+      reason: Opened for vendor updates during the 2025 migration; no request on record.
+    zone: zone:srv-payments-test
+    hits: 2214
+hosts:
+  - name: PAY-ZH-T-APP01
+    defender:
+      osPlatform: WindowsServer2022
+      group: ZH-Servers-Test
+      exposure: High
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/21
+      vlan: 330
+      mac: 00:00:5E:00:53:65
+      zone: zone:srv-payments-test
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 7
+      aes: 702
+      lastScan: "2026-10-26T01:30:00Z"
+      findings:
+        - pluginId: 166555
+          pluginName: "Unwanted software: contractor test tool with bundled loader"
+          entityId: vulnerability:tenable-166555
+          severity: high
+          cvss: 7.5
+          firstFound: "2026-10-22T02:00:00Z"
+  - name: PAY-ZH-T-LEG01
+    defender:
+      osPlatform: WindowsServer2012R2
+      group: ZH-Servers-Test
+      exposure: Medium
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/22
+      vlan: 330
+      mac: 00:00:5E:00:53:66
+      zone: zone:srv-payments-test
+    tenable:
+      operatingSystem: Microsoft Windows Server 2012 R2 Standard
+      acr: 6
+      aes: 815
+      lastScan: "2026-10-26T01:30:00Z"
+      findings:
+        - pluginId: 108797
+          pluginName: Unsupported Windows OS (Windows Server 2012 R2, end of support 2023-10-10)
+          entityId: vulnerability:tenable-108797
+          severity: critical
+          cvss: 10.0
+          exploitAvailable: false
+          firstFound: "2023-10-11T02:00:00Z"
+        - pluginId: 97833
+          pluginName: "MS17-010: Security Update for Microsoft Windows SMB Server (SMBv1)"
+          entityId: vulnerability:cve-2017-0144
+          cves:
+            - CVE-2017-0144
+          severity: critical
+          cvss: 8.1
+          vpr: 9.7
+          exploitAvailable: true
+          kev: true
+          firstFound: "2024-03-04T02:10:00Z"
+        - pluginId: 57608
+          pluginName: SMB Signing not required
+          entityId: vulnerability:tenable-57608
+          severity: medium
+          cvss: 5.3
+          firstFound: "2023-10-11T02:00:00Z"
+sections:
+  - endpoint
+  - network
+  - vulnerabilities
+notes:
+  - The XDR alert names both servers, so enrichment shows the legacy host's Windows Server 2012 R2 findings
+    next to the beacon.
+  - The generated title differs from the seed's; A. Vogel renames it at triage.
+timeline:
+  - key: tool-install
+    at: -7d
+    kind: endpoint
+    device: PAY-ZH-T-APP01
+    actionType: SoftwareInstalled
+    details:
+      fileName: perftool-setup.msi
+      sha256: a91c4e7f2b6d8035c1e4a9f70b2d6c8e1a3f5b79e4a92c7f1b5d3086a2e4c9f7
+      installedBy: contractor (vendor account)
+  - key: loader
+    at: -10h
+    kind: endpoint
+    device: PAY-ZH-T-APP01
+    actionType: ProcessCreated
+    details:
+      fileName: perfsvc.exe
+      processCommandLine: perfsvc.exe --telemetry
+      initiatingProcessFileName: services.exe
+  - key: beacon-traffic
+    at: 0m
+    kind: traffic
+    policy: 61
+    src: PAY-ZH-T-APP01
+    dst: 203.0.113.150
+    port: 443
+    app: HTTPS
+    sentBytes: 812
+    repeat: 10
+    every: 1m
+  - key: beacon-conn
+    at: 1m
+    kind: endpoint
+    device: PAY-ZH-T-APP01
+    actionType: ConnectionSuccess
+    details:
+      remoteUrl: https://cdn-telemetry.example/v1/ping
+      remoteIP: 203.0.113.150
+      remotePort: 443
+      initiatingProcessFileName: perfsvc.exe
+    entities:
+      - ip:203.0.113.150
+      - domain:cdn-telemetry.example
+  - key: lateral
+    at: 6m
+    kind: endpoint
+    device: PAY-ZH-T-APP01
+    actionType: ConnectionFailed
+    details:
+      remoteIP: 198.51.100.204
+      remotePort: 445
+      remoteDeviceName: PAY-ZH-T-LEG01
+      blockedBy: Windows Firewall on PAY-ZH-T-LEG01
+      initiatingProcessFileName: perfsvc.exe
+    entities:
+      - device:pay-zh-t-leg01
+  - key: leg-blocked
+    at: 6m
+    kind: endpoint
+    device: PAY-ZH-T-LEG01
+    actionType: FirewallInboundConnectionBlocked
+    details:
+      remoteIP: 198.51.100.203
+      localPort: 445
+      rule: Block SMB from TEST application servers
+    entities:
+      - device:pay-zh-t-app01
+  - key: mde-alert
+    at: 8m
+    kind: endpoint_alert
+    device: PAY-ZH-T-APP01
+    alertId: da-mde-48240-beacon
+    title: Periodic beacon to a newly observed domain
+    severity: High
+    category: CommandAndControl
+    techniques:
+      - T1071.001
+      - T1195.002
+    evidence:
+      - entityType: Ip
+        ipAddress: 203.0.113.150
+      - entityType: Url
+        url: https://cdn-telemetry.example/v1/ping
+    entities:
+      - ip:203.0.113.150
+  - key: xdr-beacon
+    at: 8m
+    kind: xdr_alert
+    title: Beacon to cdn-telemetry.example (203.0.113.150)
+    severity: high
+    category: CommandAndControl
+    techniques:
+      - T1071.001
+      - T1195.002
+    devices:
+      - PAY-ZH-T-APP01
+      - PAY-ZH-T-LEG01
+    ips:
+      - 203.0.113.150
+    delay: 4m
+    expect:
+      kind: alert
+      severity: high
+      title: Beacon to cdn-telemetry.example (203.0.113.150) on PAY-ZH-T-APP01
+      entityRefs:
+        - device:pay-zh-t-app01
+        - device:pay-zh-t-leg01
+        - ip:203.0.113.150
+      disposition: creates
+      category: commandandcontrol
+  - key: faz-cnc
+    at: 9m
+    kind: faz_log
+    logtype: ips
+    severity: medium
+    attack: Botnet.CnC.Traffic
+    src: PAY-ZH-T-APP01
+    dst: 203.0.113.150
+    dstport: 443
+    action: detected
+    policyid: 61
+    delay: 2m
+    expect:
+      kind: alert
+      severity: medium
+      title: Botnet.CnC.Traffic from 198.51.100.203 (ips)
+      entityRefs:
+        - ip:198.51.100.203
+        - ip:203.0.113.150
+      disposition: new
+      category: network-ips
+steps:
+  - action: assign
+    actor: avogel
+    assignee: pfrei
+    team: soc-l2
+    after: 3m
+  - action: update
+    actor: avogel
+    title: Beacon to cdn-telemetry.example from PAY-ZH-T-APP01 (Payments Hub TEST)
+    after: 3m
+  - action: transition
+    actor: pfrei
+    state: in_progress
+    after: 5m
+  - action: run_action
+    actor: pfrei
+    actionId: endpoint.isolate
+    params:
+      deviceIds:
+        - device:pay-zh-t-app01
+      isolationType: Full
+      comment: Beacon to 203.0.113.150 (SEC-INC-48240)
+    after: 28m
+  - action: run_action
+    actor: pfrei
+    actionId: firewall.block_ip
+    params:
+      ipAddresses:
+        - 203.0.113.150
+      comment: C2 of SEC-INC-48240
+    after: 28m
+  - action: comment
+    actor: pfrei
+    textMd:
+      Device isolated through Defender. C2 `203.0.113.150` blocked on the firewalls. The beacon
+      started 10-27 23:12; the test tool package is the loader.
+    after: 28m
+    entityRef: ip:203.0.113.150
+  - action: transition
+    actor: pfrei
+    state: contained
+    after: 33m
+  - action: comment
+    actor: pfrei
+    textMd:
+      Attempt to reach SMB on `PAY-ZH-T-LEG01` (exception SEC-EXC-46512) was blocked by the host
+      firewall. Hunting the other TEST hosts in SEC-HUN-48242.
+    after: 1h8m
+    entityRef: device:pay-zh-t-leg01
+  - action: reporting_decision
+    actor: pfrei
+    regime: finma
+    applies: true
+    criteria:
+      - successful-attack
+    rationale:
+      Malware executed and communicated with a C2 server on a Payments Hub server. TEST environment
+      with synthetic data only, reported as a successful attack.
+    after: 6h18m
+  - action: reporting_decision
+    actor: pfrei
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale:
+      "TEST environment only: no critical function endangered, no data manipulated or leaked
+      (synthetic test data)."
+    after: 6h20m
+  - action: reporting_decision
+    actor: pfrei
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 6h21m
+  - action: reporting_submission
+    actor: pfrei
+    regime: finma
+    rule: initial
+    reference: FINMA-2026-10-0419
+    after: 22h38m
+  - action: transition
+    actor: pfrei
+    state: eradication
+    after: 1d3h8m
+  - action: comment
+    actor: pfrei
+    textMd: Rebuilding PAY-ZH-T-APP01 from the golden image; the contractor's test tool is banned in
+      the software catalog.
+    after: 1d3h18m
+    entityRef: device:pay-zh-t-app01

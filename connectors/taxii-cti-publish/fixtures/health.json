@@ -1,0 +1,6 @@
+{
+  "why": "The API root resource of a TAXII 2.1 server (GET {api root}/, TAXII 2.1 section 4.2): the health request of taxii-cti-publish, a 200 is healthy. Synthetic data only.",
+  "title": "KNOTS mock TAXII API root (fictional)",
+  "versions": ["application/taxii+json;version=2.1"],
+  "max_content_length": 1048576
+}

@@ -1,0 +1,38 @@
+# Version 2: the real Graph shape (the demo's first read change, K16).
+schemaVersion: 1
+id: defender-xdr
+product: Microsoft Defender XDR
+capabilities: [detection]
+auth:
+  scheme: bearer
+  slot: api-token
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}"
+source:
+  basePath: /graph/defender-xdr/v1.0/security
+  health: { request: health }
+  events:
+    request: alerts
+    record:
+      id: /id
+      kind: { const: alert }
+      occurredAt: /createdDateTime
+      entityIds: { const: [] } # the defender-xdr flow derives the entities from the evidence
+      payload: { from: "" }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health
+    response: { model: health_report }
+  alerts:
+    effect: read
+    method: GET
+    path: /alerts_v2
+    query:
+      $filter: "createdDateTime ge {{ cursor.since | odata_datetime }}"
+      $orderby: createdDateTime asc
+      $top: "{{ page.size }}"
+    response: { envelope: { list: value, next: "@odata.nextLink" } }
+    paging: { strategy: next_link, keep: [$filter, $orderby, $top, $skiptoken] }
+limits: { pageSize: 500, maxPages: 200 }

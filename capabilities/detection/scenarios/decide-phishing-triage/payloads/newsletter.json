@@ -1,0 +1,9 @@
+{
+  "mail": "mail:newsletter.2026-10@newsletter.example",
+  "reportedBy": "user:avogel",
+  "sender": "domain:newsletter.example",
+  "authResults": { "spf": "pass", "dkim": "pass", "dmarc": "pass" },
+  "urls": [{ "domain": "domain:newsletter.example", "labels": [] }],
+  "attachments": [],
+  "campaign": { "otherReports": 0, "otherReporters": 0 }
+}

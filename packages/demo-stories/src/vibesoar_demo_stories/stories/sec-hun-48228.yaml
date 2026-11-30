@@ -1,0 +1,54 @@
+# SEC-HUN-48228: Sandbox analysis of Rechnung_2026-10.zip
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48228
+summary: "Sandbox analysis of the phishing ZIP of SEC-INC-48213 (ANY.RUN: malicious)."
+ticket:
+  id: SEC-HUN-48228
+  type: threat_hunt
+  title: Sandbox analysis of Rechnung_2026-10.zip
+  priority: medium
+  classification: confidential
+  team: malware-analysis
+  assignee: rkeller
+  parentId: SEC-INC-48213
+  requester: rkeller
+creation:
+  by: operator
+  actor: rkeller
+stage: resolved
+requires:
+  - sec-inc-48213
+sections:
+  - sandbox
+steps:
+  - action: create
+    actor: rkeller
+    type: threat_hunt
+    title: Sandbox analysis of Rechnung_2026-10.zip
+    priority: medium
+    classification: confidential
+    team: malware-analysis
+    parentId: SEC-INC-48213
+    requester: rkeller
+    descriptionMd: "- **Entities:** `file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261`"
+    entityRef: file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261
+  - action: assign
+    actor: rkeller
+    assignee: rkeller
+    after: 30s
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 1m
+  - action: comment
+    actor: rkeller
+    textMd:
+      "ANY.RUN verdict: **malicious**, VaultLeech Stealer. Drops `Rechnung_2026-10.pdf.exe`, reads
+      browser credential stores and beacons to `update-check.example` (`203.0.113.47`)."
+    after: 42m
+    entityRef: file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261
+  - action: transition
+    actor: rkeller
+    state: resolved
+    after: 45m

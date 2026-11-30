@@ -1,0 +1,22 @@
+# Gold scenario (NB-043), synthetic data only.
+name: A completed ANY.RUN analysis of the phishing archive is the file's Gold verdict
+description: >-
+  Why: gold.sandbox.sample_verdicts is what the analysis query answers today: the verdict,
+  score, threat name and report of the file SEC-INC-48213's mail carried.
+goldInputs:
+  - {
+      dataset: silver.sandbox_analyses,
+      source: anyrun,
+      payloadRef: payloads/credential-stealer-archive.json,
+    }
+expect:
+  goldRecords:
+    - id: the-verdict
+      dataset: gold.sandbox.sample_verdicts
+      fields:
+        {
+          verdict: malicious,
+          score: 100,
+          threatName: Credential stealer,
+          reportRef: anyrun-report-nb043,
+        }

@@ -1,0 +1,21 @@
+{
+  "pluginId": 214185,
+  "pluginName": "7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)",
+  "cve": ["CVE-2025-0411"],
+  "entityId": "vulnerability:cve-2025-0411",
+  "applicationId": "application:7-zip",
+  "installedVersion": "24.07",
+  "fixedVersion": "24.09",
+  "severity": "high",
+  "cvssV3BaseScore": 7.0,
+  "vpr": 8.4,
+  "exploitAvailable": true,
+  "state": "ACTIVE",
+  "firstFound": "2026-02-11T03:20:00Z",
+  "lastFound": "2026-10-20T02:14:00Z",
+  "@knots.entity": {
+    "entityId": "vulnerability:cve-2025-0411",
+    "kind": "vulnerability",
+    "displayName": "7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)"
+  }
+}

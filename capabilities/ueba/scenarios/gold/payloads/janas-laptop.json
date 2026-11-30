@@ -1,0 +1,8 @@
+{
+  "sourceId": "defender-endpoint",
+  "machineId": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+  "deviceId": "device:laptop-zh-0412",
+  "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+  "loggedOnUsers": ["JMeier"],
+  "seenAt": "2026-10-28T09:00:00+00:00"
+}

@@ -1,0 +1,25 @@
+name: A detection rated none is a false positive, a guest stays qualified
+description: >-
+  A risk level of none is a false positive (entra-risk-none) and opens nothing. A guest
+  from another domain keeps its domain (user:guest@partner.example) and a medium risk
+  opens no incident on its own.
+inputs:
+  - product: entra-id-protection
+    kind: alert
+    payloadRef: payloads/risk-none.json
+    offsetSeconds: 30
+  - product: entra-id-protection
+    kind: alert
+    payloadRef: payloads/external-user.json
+    offsetSeconds: 90
+expect:
+  signals:
+    - id: no-risk
+      kind: alert
+      severity: informational
+      entityRefs: [user:avogel]
+    - id: guest
+      kind: alert
+      severity: medium
+      entityRefs: [user:guest@partner.example, ip:203.0.113.99]
+  workItem: { id: no-incident, none: true }

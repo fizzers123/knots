@@ -1,0 +1,15 @@
+name: A report without authentication results is unknown
+description: >-
+  A report arrives without SPF, DKIM and DMARC results (for example a mail forwarded as
+  an attachment that lost its headers). The flow fails closed: the verdict is unknown
+  and the analyst triages it; nothing can start on its own.
+decisionInputs:
+  - subject: signal:rpt-cloud-share-tmeyer
+    contextRef: payloads/no-auth-results.json
+expect:
+  decisions:
+    - id: no-auth
+      subject: signal:rpt-cloud-share-tmeyer
+      verdict: unknown
+      findingKinds: [auth_results_missing]
+      absentFindingKinds: [auth_passed, auth_failed]

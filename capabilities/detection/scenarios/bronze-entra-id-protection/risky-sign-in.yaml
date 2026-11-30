@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A risky sign-in reaches the SOC
+description: >-
+  Why: after the credential theft of SEC-INC-48213 the attacker signed in from
+  203.0.113.88. Entra ID Protection's risk detection must reach the intake with the user
+  and the address, and a read must never change a risk state.
+steps:
+  - id: risk-detected
+    inject:
+      kind: alert
+      at: "2026-10-28T08:31:00Z"
+      eventId: idp-scn-0001
+      entityIds: [user:jmeier, ip:203.0.113.88]
+      payload:
+        riskEventType: unfamiliarFeatures
+        riskLevel: high
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    since: "2026-10-28T08:00:00Z"
+    expect: { count: 1, ids: [idp-scn-0001], kinds: [alert], worldChanged: false }

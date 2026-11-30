@@ -1,0 +1,69 @@
+{
+  "claudeCode.environmentVariables": [
+    {
+      "name": "HTTPS_PROXY",
+      "value": "http://egress:3128"
+    },
+    {
+      "name": "NO_PROXY",
+      "value": "localhost,127.0.0.1,::1"
+    },
+    {
+      "name": "CLAUDE_CODE_PROXY_RESOLVES_HOSTS",
+      "value": "1"
+    },
+    {
+      "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_TELEMETRY",
+      "value": "1"
+    },
+    {
+      "name": "DO_NOT_TRACK",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_ERROR_REPORTING",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_AUTOUPDATER",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_UPDATES",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_FEEDBACK_COMMAND",
+      "value": "1"
+    },
+    {
+      "name": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY",
+      "value": "1"
+    },
+    {
+      "name": "DISABLE_GROWTHBOOK",
+      "value": "1"
+    },
+    {
+      "name": "ENABLE_CLAUDEAI_MCP_SERVERS",
+      "value": "false"
+    },
+    {
+      "name": "CLAUDE_CODE_DISABLE_ARTIFACT",
+      "value": "1"
+    },
+    {
+      "name": "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL",
+      "value": "1"
+    }
+  ],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.ipynb_checkpoints": true,
+    ".assistant": true
+  }
+}

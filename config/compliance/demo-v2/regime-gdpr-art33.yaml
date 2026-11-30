@@ -1,0 +1,42 @@
+# GDPR Art. 33: notification of a personal data breach to the supervisory authority, for
+# the EU subsidiary (demo data, NOT validated by the DPO or Legal). Decision support, not
+# legal advice. The readings below are ADR 0028's ("What the law says"); the
+# subsidiary's DPO checks them, and which authority is competent, before production use.
+schemaVersion: 1
+validated: false
+source: "Regulation (EU) 2016/679 (GDPR) Art. 33; EDPB Guidelines 9/2022 on personal data breach notification, version 2.0 of 28 March 2023"
+channel: "the competent supervisory authority's notification form (in the demo the CNPD, Luxembourg); a person submits and records the authority's reference here"
+ticketTypes: [data_breach]
+calendar:
+  timezone: Europe/Luxembourg
+notes:
+  notification: "GDPR Art. 33(1): notify 'without undue delay and, where feasible, not later than 72 hours after having become aware of it', 'unless the personal data breach is unlikely to result in a risk'. The 72 hours are the law's number, a legal deadline, and never extend over a weekend. A notification later than 72 hours 'shall be accompanied by reasons for the delay' (delayReason). Awareness: 'a reasonable degree of certainty that a security incident has occurred that has led to personal data being compromised' (EDPB Guidelines 9/2022, paras. 31 and 34)."
+  follow_up: "GDPR Art. 33(4): information may be provided in phases without undue further delay. Bank target: 14 days after the previous submission."
+statutoryCeilings:
+  notification: { anchor: discovered, amount: 72, unit: hours }
+criteriaSignals:
+  controller-eu:
+    allOf: [controller_eu]
+  risk:
+    allOf: [risk_present]
+suggestApplies:
+  allOf: [controller-eu, risk]
+regime:
+  id: gdpr-art33
+  name: "GDPR Art. 33 notification of a personal data breach"
+  authority: "the subsidiary's lead supervisory authority (CNPD in the demo)"
+  criteria:
+    - id: controller-eu
+      description: "The controller of the breached personal data is the EU subsidiary (GDPR)."
+    - id: risk
+      description: "The breach is not unlikely to result in a risk to the rights and freedoms of natural persons (GDPR Art. 33(1))."
+  deadlines:
+    - id: notification
+      name: "Notification to the supervisory authority"
+      offsets:
+        - { anchor: discovered, amount: 72, unit: hours }
+    - id: follow_up
+      name: "Further information to the supervisory authority"
+      kind: target
+      offsets:
+        - { anchor: previous_submission, amount: 14, unit: days, submissionRef: notification }

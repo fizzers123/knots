@@ -1,0 +1,29 @@
+# KNOTS teams, clearance and need-to-know, domain rbac, schema 1.
+# Rules, not people: who is in a team and who has which clearance stays in the IdP.
+schemaVersion: 1
+teams: # KNOTS team <- IdP groups (today the same names); capability gates unlinked signal reads
+  soc-l1: { name: SOC L1, capability: detection, idpGroups: [soc-l1] }
+  soc-l2: { name: SOC L2, capability: detection, idpGroups: [soc-l2] }
+  soc-leads: { name: SOC Leads, capability: orchestration, idpGroups: [soc-leads] }
+  network-security:
+    { name: Network Security, capability: firewall_policy, idpGroups: [network-security] }
+  iam: { name: Identity & Access Management, capability: identity, idpGroups: [iam] }
+  insider-risk: { name: Insider Risk, capability: ueba, idpGroups: [insider-risk] }
+  malware-analysis: { name: Malware Analysis, capability: sandbox, idpGroups: [malware-analysis] }
+  vulnerability-management:
+    { name: Vulnerability Management, capability: ticketing, idpGroups: [vulnerability-management] }
+  service-desk: { name: IT Service Desk, capability: ticketing, idpGroups: [service-desk] }
+  dpo-ch: { name: DPO Switzerland, capability: ticketing, idpGroups: [dpo-ch] } # ADR 0028 PD7
+  dpo-eu: { name: DPO EU subsidiary, capability: ticketing, idpGroups: [dpo-eu] }
+  hr-er: { name: HR Employee Relations, capability: ticketing, idpGroups: [hr-er] } # ADR 0029 IR5
+  legal: { name: Legal, capability: ticketing, idpGroups: [legal] }
+  # knots-canary is a system team in code: it can never be listed or mapped (G8)
+clearance:
+  claim: clearance # IdP user attribute; anything else, or missing, is internal (code)
+needToKnow:
+  hr:
+    roles: [analyst_l1, analyst_l2, incident_responder, soc_lead, approver] # ceiling in code
+    grantedToTeams: [insider-risk] # C14: Insider Risk reads HR context, owner-approved
+  insider: # ADR 0029 IR3: the owning team reads its cases pseudonymised; separate from hr
+    roles: [analyst_l2, incident_responder, soc_lead] # ceiling in code: the SOC roles
+    grantedToTeams: [insider-risk]

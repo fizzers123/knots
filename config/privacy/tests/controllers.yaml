@@ -1,0 +1,51 @@
+suite: controllers
+why: >-
+  Who signs off a breach of each controller, which law applies to it, and the signals an
+  assessment gives the regimes of the compliance domain (ADR 0028 PD1, PD2, PD5, PD7).
+cases:
+  - id: parent-bank-is-swiss-with-dpo-ch
+    pinned: true
+    controller: example-privatbank-ag
+    dpoTeam: dpo-ch
+    jurisdiction: CH
+  - id: subsidiary-is-in-luxembourg-with-dpo-eu
+    pinned: true
+    controller: eu-subsidiary
+    dpoTeam: dpo-eu
+    jurisdiction: LU
+  - id: swiss-high-risk-breach-with-notices
+    why: FADP Art. 24 applies when high risk (PD5, fadp-art24 "controller_ch and risk_high").
+    pinned: true
+    controller: example-privatbank-ag
+    categories: [contact, account_financial, credentials]
+    riskRating: high
+    subjectInformation: "yes"
+    signals:
+      [personal_data_affected, risk_present, risk_high, controller_ch, subject_information_needed]
+    classification: confidential
+  - id: eu-breach-with-risk-but-no-notice
+    why: GDPR Art. 33 when a risk is present, Art. 34 only when high (PD5).
+    pinned: true
+    controller: eu-subsidiary
+    categories: [contact]
+    riskRating: risk
+    subjectInformation: "no"
+    signals: [personal_data_affected, risk_present, controller_eu]
+  - id: unlikely-misdirected-statement-is-documented-only
+    why: PD9 story 3, a statement mailed to the wrong client; in the register, no report.
+    controller: example-privatbank-ag
+    categories: [account_financial]
+    riskRating: unlikely
+    subjectInformation: "no"
+    signals: [personal_data_affected, controller_ch]
+  - id: sensitive-categories-give-the-sensitive-signal
+    controller: eu-subsidiary
+    categories: [health]
+    signals: [personal_data_affected, sensitive_data_affected, controller_eu]
+  - id: client-identifying-data-makes-the-breach-cid
+    why: PD1, a breach is cid when the assessment names client-identifying data (NFR-07).
+    pinned: true
+    controller: example-privatbank-ag
+    categories: [client_identifying]
+    signals: [personal_data_affected, controller_ch]
+    classification: cid

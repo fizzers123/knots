@@ -1,0 +1,15 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A user whose account name is no KNOTS login is rejected, a share stays inventory
+description: >-
+  Why: UEBA's directory reader refuses such a user, so no account is made of it; the share
+  and its ACL are what the access section reads from the inventory.
+silverInputs:
+  - { request: entries, payloadRef: payloads/no-login.json }
+  - { request: entries, payloadRef: payloads/finance-share.json }
+expect:
+  records:
+    - { id: no-account, dataset: silver.directory_accounts, count: 0 }
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }
+    - { id: the-share, dataset: silver.inventory, fields: { entityId: "share:fs-zh01-finance" } }
+  rejected:
+    - { id: the-user, reason: schema }

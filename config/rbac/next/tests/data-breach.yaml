@@ -1,0 +1,361 @@
+# Personal-data breaches (AN-010, ADR 0028 PD7): the DPO teams work their own breaches, and
+# their approvers decide nothing else (the group-bound guard, a floor in code).
+suite: data-breach
+why: a DPO works and signs off the breaches of their controller, never action runs, JIT access or requests
+people: # synthetic subjects, never real users
+  dpo-ch: { roles: [approver], teams: [dpo-ch], clearance: confidential }
+  dpo-ch-in-soc: { roles: [approver], teams: [dpo-ch, soc-l2], clearance: confidential }
+  dpo-eu: { roles: [approver], teams: [dpo-eu], clearance: confidential }
+  approver: { roles: [approver], clearance: confidential }
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+  l1-opener: { roles: [analyst_l1], teams: [soc-l2], clearance: confidential }
+  l2: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  auditor: { roles: [auditor], clearance: confidential }
+  admin: { roles: [platform_admin] }
+  dpo-eu-cid: { roles: [approver], teams: [dpo-eu], clearance: cid } # AN-046
+  dpo-ch-cid: { roles: [approver], teams: [dpo-ch], clearance: cid }
+  approver-cid: { roles: [approver], teams: [finance], clearance: cid }
+  auditor-cid: { roles: [auditor], clearance: cid }
+resources:
+  breach-ch:
+    {
+      kind: ticket,
+      type: data_breach,
+      state: assessing,
+      classification: confidential,
+      team: dpo-ch,
+      requester: l1-opener,
+      creator: l1-opener,
+    }
+  breach-eu: { like: breach-ch, team: dpo-eu }
+  parent-incident:
+    {
+      kind: ticket,
+      type: incident,
+      state: contained,
+      classification: confidential,
+      team: soc-l2,
+      breachChildren: [{ team: dpo-ch }],
+    }
+  other-incident: { like: parent-incident, breachChildren: [] }
+  breach-eu-cid: { like: breach-eu, classification: cid } # AN-046: client-identifying
+  parent-incident-cid:
+    { like: parent-incident, classification: cid, breachChildren: [{ team: dpo-eu }] }
+  run-medium:
+    {
+      kind: action_run,
+      state: waiting_for_approval,
+      team: soc-l2,
+      requester: l2,
+      riskClass: medium,
+    }
+  run-high: { like: run-medium, riskClass: high }
+  run-critical: { like: run-medium, riskClass: critical }
+  run-over-the-blast-radius:
+    { like: run-medium, riskClass: low, destructive: true, targetCount: 8, blastRadiusLimit: 5 }
+  jit-session: { kind: access_session, state: waiting_for_approval, team: soc-l2, requester: l2 }
+  joiner: { kind: ticket, type: joiner, state: waiting_for_approval, team: iam, requester: l1 }
+  service-request: { like: joiner, type: service_request, team: service-desk }
+  security-exception: { like: joiner, type: security_exception, state: assessing }
+  access-request-second-step:
+    {
+      like: joiner,
+      type: access_request,
+      dataOwner: approver,
+      approvals: [{ step: 1, by: approver }],
+    }
+  reclassification: { like: joiner, type: incident, team: soc-l2, dataOwner: dpo-ch }
+cases:
+  - {
+      id: dpo-reads-a-breach-of-their-team,
+      who: dpo-ch,
+      do: ticket.read,
+      on: breach-ch,
+      expect: allow,
+      pinned: true,
+    }
+  - {
+      id: dpo-comments-on-a-breach-of-their-team,
+      who: dpo-ch,
+      do: ticket.comment,
+      on: breach-ch,
+      expect: allow,
+    }
+  - {
+      id: dpo-moves-a-breach-of-their-team,
+      who: dpo-ch,
+      do: ticket.transition,
+      on: breach-ch,
+      expect: allow,
+    }
+  - {
+      id: dpo-assesses-a-breach-of-their-team,
+      who: dpo-ch,
+      do: breach.assess,
+      on: breach-ch,
+      expect: allow,
+    }
+  - {
+      id: dpo-reads-the-register-of-their-team,
+      who: dpo-ch,
+      do: breach.register_read,
+      on: breach-ch,
+      expect: allow,
+    }
+  - id: dpo-never-reads-the-other-controllers-breach
+    who: dpo-ch
+    do: ticket.read
+    on: breach-eu
+    expect: deny
+    reason: out_of_scope
+    pinned: true
+  - { id: dpo-eu-works-their-own, who: dpo-eu, do: breach.assess, on: breach-eu, expect: allow }
+  - id: dpo-never-opens-a-breach-as-a-plain-ticket
+    who: dpo-ch
+    do: ticket.create
+    on: breach-ch
+    expect: deny
+    reason: no_rule
+    why: a breach is opened through the breach routes, which route it to the controller's DPO team
+  - id: l1-never-works-a-breach
+    who: l1
+    do: ticket.comment
+    on: breach-ch
+    expect: deny
+    reason: no_rule
+    pinned: true
+  - {
+      id: l1-never-reads-a-breach-of-another-team,
+      who: l1,
+      do: ticket.read,
+      on: breach-ch,
+      expect: deny,
+      reason: out_of_scope,
+    }
+  - id: the-opener-reads-the-breach-they-opened
+    who: l1-opener
+    do: ticket.read
+    on: breach-ch
+    expect: allow
+    why: the existing involvement rule; nothing more
+  - {
+      id: the-opener-never-assesses,
+      who: l1-opener,
+      do: breach.assess,
+      on: breach-ch,
+      expect: deny,
+      reason: no_rule,
+    }
+  - { id: auditor-reads-every-breach, who: auditor, do: ticket.read, on: breach-eu, expect: allow }
+  - {
+      id: auditor-reads-the-register,
+      who: auditor,
+      do: breach.register_read,
+      on: breach-eu,
+      expect: allow,
+    }
+  - {
+      id: auditor-never-assesses,
+      who: auditor,
+      do: breach.assess,
+      on: breach-ch,
+      expect: deny,
+      reason: no_rule,
+    }
+  - {
+      id: admin-reads-no-breach,
+      who: admin,
+      do: ticket.read,
+      on: breach-ch,
+      expect: deny,
+      reason: no_rule,
+      pinned: true,
+    }
+  - {
+      id: dpo-reads-the-parent-incident,
+      who: dpo-ch,
+      do: ticket.read,
+      on: parent-incident,
+      expect: allow,
+    }
+  - id: dpo-never-comments-on-the-parent-incident
+    who: dpo-ch
+    do: ticket.comment
+    on: parent-incident
+    expect: deny
+    reason: out_of_scope
+  - {
+      id: dpo-reads-no-other-incident,
+      who: dpo-ch,
+      do: ticket.read,
+      on: other-incident,
+      expect: deny,
+      reason: out_of_scope,
+    }
+  - {
+      id: dpo-bound-medium-run,
+      who: dpo-ch,
+      do: action_run.decide,
+      on: run-medium,
+      expect: deny,
+      reason: approver_group_bound,
+      pinned: true,
+    }
+  - {
+      id: dpo-bound-high-run,
+      who: dpo-ch,
+      do: action_run.decide,
+      on: run-high,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-critical-run,
+      who: dpo-ch,
+      do: action_run.decide,
+      on: run-critical,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-blast-radius,
+      who: dpo-ch,
+      do: action_run.decide,
+      on: run-over-the-blast-radius,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-jit,
+      who: dpo-ch,
+      do: access_session.decide,
+      on: jit-session,
+      expect: deny,
+      reason: approver_group_bound,
+      pinned: true,
+    }
+  - {
+      id: dpo-bound-joiner,
+      who: dpo-ch,
+      do: ticket.decide,
+      on: joiner,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-service-request,
+      who: dpo-ch,
+      do: ticket.decide,
+      on: service-request,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-security-exception,
+      who: dpo-ch,
+      do: ticket.decide,
+      on: security-exception,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-access-request-second-step,
+      who: dpo-ch,
+      do: ticket.decide,
+      on: access-request-second-step,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - {
+      id: dpo-bound-reclassification,
+      who: dpo-ch,
+      do: ticket.reclassify_decide,
+      on: reclassification,
+      expect: deny,
+      reason: approver_group_bound,
+    }
+  - id: dpo-bound-also-in-soc
+    who: dpo-ch-in-soc
+    do: action_run.decide
+    on: run-medium
+    expect: deny
+    reason: approver_group_bound
+    why: the bound group wins whatever other team the person is in
+  - id: an-approver-outside-the-dpo-teams-keeps-todays-rights
+    who: approver
+    do: action_run.decide
+    on: run-medium
+    expect: allow
+    pinned: true
+  # --- AN-046: cid clearance and the CID reveal for the controller's DPO team ---------------
+  - id: dpo-eu-with-cid-reveals-their-teams-breach
+    who: dpo-eu-cid
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: allow
+    pinned: true
+    why: revealByTicketType on data_breach, the team works it, cid clearance (the user's decision)
+  - id: dpo-eu-with-cid-assesses-their-teams-cid-breach
+    who: dpo-eu-cid
+    do: breach.assess
+    on: breach-eu-cid
+    expect: allow
+  - id: dpo-eu-without-cid-reads-it-masked
+    who: dpo-eu
+    do: ticket.read
+    on: breach-eu-cid
+    expect: allow_masked
+  - id: dpo-eu-without-cid-never-reveals
+    who: dpo-eu
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: deny
+    reason: classification
+    pinned: true
+  - id: dpo-ch-with-cid-never-reveals-the-other-controllers-breach
+    who: dpo-ch-cid
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: deny
+    reason: out_of_scope
+    pinned: true
+  - id: a-general-approver-with-cid-never-reveals-a-breach
+    who: approver-cid
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: deny
+    reason: no_rule
+    pinned: true
+  - id: the-auditor-reads-the-cid-breach-masked
+    who: auditor-cid
+    do: ticket.read
+    on: breach-eu-cid
+    expect: allow
+    why: auditors read every breach; the serializers mask it without cid.reveal
+  - id: the-auditor-never-reveals-a-breach
+    who: auditor-cid
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: deny
+    reason: no_rule
+    pinned: true
+  - id: the-admin-never-reveals-a-breach
+    who: admin
+    do: cid.reveal
+    on: breach-eu-cid
+    expect: deny
+    reason: no_rule
+  - id: dpo-eu-with-cid-reads-the-parent-incident-masked
+    who: dpo-eu-cid
+    do: ticket.read
+    on: parent-incident-cid
+    expect: allow_masked
+    pinned: true
+    why: a bound approver's cid counts only on their team's breaches (ADR 0028 PD7)
+  - id: dpo-eu-with-cid-never-reveals-the-parent-incident
+    who: dpo-eu-cid
+    do: cid.reveal
+    on: parent-incident-cid
+    expect: deny
+    reason: approver_group_bound
+    pinned: true

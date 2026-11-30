@@ -1,0 +1,16 @@
+{
+  "server": "FS-ZH01",
+  "acl": [
+    {
+      "group": "GG-FS-ZH01-Finance-RW",
+      "rights": "Modify"
+    }
+  ],
+  "dataOwnerId": "rhuber",
+  "requestTicketId": "ACC-REQ-19044",
+  "@knots.entity": {
+    "entityId": "share:fs-zh01-finance",
+    "kind": "share",
+    "displayName": "\\\\FS-ZH01\\Finance$"
+  }
+}

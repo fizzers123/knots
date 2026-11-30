@@ -1,0 +1,12 @@
+{
+  "sourceId": "fortigate",
+  "entityId": "zone:office-clients",
+  "kind": "zone",
+  "displayName": "Office-Clients",
+  "attributes": {
+    "network": "192.0.2.0/24",
+    "firewall": "fw-zh-01"
+  },
+  "observedAt": "2026-10-28T09:00:00+00:00",
+  "position": 4
+}

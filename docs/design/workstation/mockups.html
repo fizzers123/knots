@@ -1,0 +1,1401 @@
+<title>KNOTS Workstation Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a quiet document (intro, sticky controls, one app frame, the sidebar per role)
+   around a mock KNOTS app in direction C, "Workstation": platinum chassis, every card a
+   bevelled window with an icon, a bold title and _ □ × controls, the KNOTS green for the
+   active window. Document chrome follows the viewer's theme; the app has its own Light/Dark. */
+:root {
+  --doc-bg: #eef0f2; --doc-panel: #ffffff; --doc-ink: #15181c; --doc-muted: #4e5660;
+  --doc-rule: #d2d7dd; --doc-pick: #0f6b57; --doc-on-pick: #ffffff; --doc-note: #8a4500;
+  --doc-f-head: "Chivo", "Helvetica Neue", Arial, sans-serif;
+  --doc-f-body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --doc-f-mono: "Chivo Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doc-bg: #121417; --doc-panel: #1b1e22; --doc-ink: #eceef0; --doc-muted: #a9b0b8;
+    --doc-rule: #30353b; --doc-pick: #5fd3b0; --doc-on-pick: #0b1f1b; --doc-note: #f0b46a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --doc-bg: #121417; --doc-panel: #1b1e22; --doc-ink: #eceef0; --doc-muted: #a9b0b8;
+  --doc-rule: #30353b; --doc-pick: #5fd3b0; --doc-on-pick: #0b1f1b; --doc-note: #f0b46a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+table { color: inherit; font: inherit; }
+body {
+  background: var(--doc-bg); color: var(--doc-ink); font: 15px/1.55 var(--doc-f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-bg); }
+.wrap { max-width: 1400px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--doc-f-head); text-wrap: balance; margin: 0; }
+.intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; padding-block: 36px 22px; align-items: end; }
+.intro h1 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.05; }
+.intro p { margin: 12px 0 0; max-width: 64ch; color: var(--doc-muted); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--doc-rule); border: 1px solid var(--doc-rule); }
+.facts div { background: var(--doc-panel); padding: 12px; }
+.facts b { display: block; font: 800 1.8rem/1 var(--doc-f-head); font-variant-numeric: tabular-nums; }
+.facts span { font-size: 0.8rem; color: var(--doc-muted); }
+.switcher { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--doc-bg); border-block: 1px solid var(--doc-rule); padding-block: 10px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--doc-ink); }
+.seg button { font: 600 0.85rem/1 var(--doc-f-body); background: transparent; color: var(--doc-ink); border: 0; padding: 9px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--doc-ink); }
+.seg button[aria-pressed="true"] { background: var(--doc-pick); color: var(--doc-on-pick); }
+.seg button:focus-visible { outline: 3px solid var(--doc-note); outline-offset: 2px; }
+.lbl { font: 700 0.72rem/1 var(--doc-f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-muted); }
+.grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spec { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-block: 22px; }
+.spec h2 { font-size: 1.5rem; font-weight: 800; }
+.spec h3 { font: 700 0.75rem/1.3 var(--doc-f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-muted); margin-bottom: 6px; }
+.spec p, .spec li { margin: 0; font-size: 0.92rem; }
+.spec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.sw { border: 1px solid var(--doc-rule); font: 0.7rem/1.3 var(--doc-f-mono); background: var(--doc-panel); }
+.sw i { display: block; height: 26px; }
+.sw span { display: block; padding: 4px 6px; }
+.caption { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-block: 16px 8px; }
+.caption div { border-top: 2px solid var(--doc-ink); padding-top: 8px; font-size: 0.9rem; }
+.caption b { font-family: var(--doc-f-head); display: block; margin-bottom: 2px; }
+section.navmodel { padding-block: 40px 0; }
+section.navmodel > h2 { font-size: 1.9rem; font-weight: 800; }
+section.navmodel > p { max-width: 74ch; color: var(--doc-muted); }
+.menus { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 14px; margin-top: 18px; align-items: start; }
+.menu-card { min-width: 0; }
+.menu-card h3 { font-size: 1rem; color: var(--doc-ink); }
+.menu-card .who { color: var(--doc-muted); font-size: 0.78rem; margin: 2px 0 8px; }
+.menu-card .cnt { font: 0.74rem/1.4 var(--doc-f-mono); color: var(--doc-muted); margin-top: 8px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.notes div { background: var(--doc-panel); border: 1px solid var(--doc-rule); padding: 14px; font-size: 0.9rem; }
+.notes b { font-family: var(--doc-f-head); }
+.notes code { font-family: var(--doc-f-mono); font-size: 0.85em; }
+table.map { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 18px; background: var(--doc-panel); }
+table.map th, table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--doc-rule); vertical-align: top; }
+table.map th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-muted); }
+.map-wrap { overflow-x: auto; }
+
+/* ---------- Workstation tokens (light is the base; dark redefines) ---------- */
+.ws {
+  --bg: #d3d7dd; --face: #e1e4e8; --surface: #f6f7f9; --sunken: #e6e9ed; --raised: #fbfcfd;
+  --text: #14181d; --muted: #48505a; --line: #7d8590; --rule: #c9ced5;
+  --accent: #0f6b57; --on-accent: #ffffff; --focus: #0f6b57;
+  --hi: #ffffff; --hi2: #f2f4f6; --lo: #9aa2ad; --lo2: #5b636e;
+  --tb-on: #0f6b57; --tb-on-ink: #ffffff; --tb-off: #c5cad1; --tb-off-ink: #2b3139;
+  --crit: #b42318; --high: #9a4100; --med: #6b5900; --low: #2d5b77; --ok: #066a40;
+  --bronze: #86501f; --silver: #535c66; --gold: #765d00; --conf: #6b5900; --cid: #93226b; --internal: #48505a;
+  --f-display: "Chivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Chivo Mono", ui-monospace, Menlo, monospace;
+  color: var(--text); font: 14px/1.5 var(--f-body);
+}
+.ws[data-mode="dark"] {
+  --bg: #1b1e23; --face: #3a4049; --surface: #272b32; --sunken: #20242a; --raised: #2e333b;
+  --text: #e8ebee; --muted: #adb5bf; --line: #737d89; --rule: #3a4049;
+  --accent: #5fd3b0; --on-accent: #0b1f1b; --focus: #5fd3b0;
+  --hi: #4a515b; --hi2: #3c424b; --lo: #15181c; --lo2: #08090b;
+  --tb-on: #5fd3b0; --tb-on-ink: #0b1f1b; --tb-off: #3a4049; --tb-off-ink: #d3d9e0;
+  --crit: #ff8f85; --high: #ffab6b; --med: #e6d27a; --low: #93c1dc; --ok: #6fdc9f;
+  --bronze: #d9a06b; --silver: #c0c8d1; --gold: #e8c860; --conf: #e6d27a; --cid: #f7a3d4; --internal: #adb5bf;
+  color-scheme: dark;
+}
+.ws :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ws button { font: inherit; color: inherit; }
+.bevel { border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset 1px 1px 0 var(--hi2), inset -1px -1px 0 var(--lo); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+
+/* App frame */
+.frame { container-type: inline-size; margin-top: 8px; }
+.app { background: var(--bg); display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 780px; position: relative; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+
+/* Top bar: the app's own title bar, echoing the windows without fake controls */
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--face); border-bottom: 1px solid var(--lo2); box-shadow: inset 0 1px 0 var(--hi); min-width: 0; }
+.plate { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 8px; background: var(--tb-on); color: var(--tb-on-ink); font: 800 0.95rem/1 var(--f-display); letter-spacing: 0.12em; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+.plate svg { width: 30px; height: 15px; }
+.env { font: 700 0.64rem/1 var(--f-mono); letter-spacing: 0.08em; padding: 4px 6px; background: var(--raised); color: var(--crit); border: 1px solid var(--crit); }
+.k-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--raised); color: var(--muted); cursor: text; border: 1px solid; border-color: var(--lo2) var(--hi) var(--hi) var(--lo2); box-shadow: inset 1px 1px 0 var(--lo); }
+.k-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+.kbd { font: 600 0.68rem/1 var(--f-mono); padding: 3px 5px; color: var(--text); background: var(--face); white-space: nowrap; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-weight: 700; cursor: pointer; white-space: nowrap; background: var(--face); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset 1px 1px 0 var(--hi2), inset -1px -1px 0 var(--lo); }
+.btn:active { border-color: var(--lo2) var(--hi) var(--hi) var(--lo2); box-shadow: inset 1px 1px 0 var(--lo); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn:disabled { cursor: not-allowed; color: var(--muted); font-weight: 400; border-style: dashed; border-color: var(--line); box-shadow: none; }
+.btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.role { font-size: 0.8rem; padding: 5px 10px; white-space: nowrap; background: var(--raised); border: 1px solid var(--lo); }
+.avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 0.7rem/1 var(--f-mono); flex: none; }
+.menu-btn { display: none; }
+
+/* Topic sidebar */
+.side { background: var(--sunken); border-right: 1px solid var(--lo2); box-shadow: inset -1px 0 0 var(--hi); padding: 10px 8px 16px; display: grid; align-content: start; gap: 2px; min-width: 0; }
+.tg { display: grid; gap: 1px; }
+.tg + .tg { margin-top: 8px; }
+.tg-h { display: flex; align-items: center; gap: 6px; width: 100%; background: transparent; border: 0; padding: 5px 6px; cursor: pointer; text-align: left; font: 700 0.68rem/1.2 var(--f-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.tg-h .chev { width: 9px; height: 9px; flex: none; transition: transform 80ms; fill: currentColor; }
+.tg-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.tg-h .tot { margin-left: auto; font: 600 0.7rem/1 var(--f-mono); letter-spacing: 0; }
+.tg-h[aria-expanded="true"] .tot { display: none; }
+.tg-h .ro { font: 600 0.6rem/1 var(--f-mono); letter-spacing: 0; text-transform: none; border: 1px solid var(--line); padding: 1px 3px; white-space: nowrap; }
+.tg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.tg li.sub { font: 700 0.66rem/1 var(--f-body); color: var(--muted); padding: 7px 8px 3px 20px; display: flex; align-items: center; gap: 6px; }
+.tg li.sub::before { content: ""; width: 8px; height: 8px; background: var(--lc); }
+.tg li.sub[data-layer="bronze"] { --lc: var(--bronze); } .tg li.sub[data-layer="silver"] { --lc: var(--silver); } .tg li.sub[data-layer="gold"] { --lc: var(--gold); } .tg li.sub[data-layer="none"]::before { display: none; }
+.tg a { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 20px; color: var(--text); text-decoration: none; border: 1px solid transparent; }
+.tg a:hover { background: var(--raised); }
+.tg a .n { font: 600 0.74rem/1.6 var(--f-mono); color: var(--muted); }
+.tg a .n.new { font: 600 0.6rem/1.9 var(--f-body); color: var(--accent); }
+.tg a[aria-current="page"] { background: var(--raised); font-weight: 700; color: var(--accent); border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset 3px 0 0 var(--accent); }
+.tg a[aria-current="page"] .n { color: var(--accent); }
+
+/* Main area and page header */
+main.view { min-width: 0; padding: 14px 18px 28px; display: grid; gap: 14px; align-content: start; position: relative; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.crumbs a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.crumbs .sep::before { content: "›"; }
+.ph { display: grid; gap: 4px; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ph h1 { font: 800 1.7rem/1.1 var(--f-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.ph .sub { color: var(--muted); font-size: 0.88rem; }
+.browse { display: flex; gap: 6px; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.restore { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.restore button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--accent); font-weight: 700; }
+
+/* Windows */
+.win { background: var(--face); padding: 3px; min-width: 0; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset 1px 1px 0 var(--hi2), inset -1px -1px 0 var(--lo); }
+.tb { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 2px 0 5px; background: var(--tb-off); color: var(--tb-off-ink); }
+.tb .ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tb h2 { font: 700 0.8rem/1 var(--f-display); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tb .note { margin-left: auto; font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tb .ctl { display: flex; gap: 6px; margin-left: 8px; flex: none; }
+.tb h2 + .ctl { margin-left: auto; }
+.tb .ctl button { width: 18px; height: 16px; padding: 0; display: grid; place-items: center; cursor: pointer; background: var(--face); color: var(--text); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset -1px -1px 0 var(--lo); }
+.tb .ctl button:active, .tb .ctl button[aria-pressed="true"] { border-color: var(--lo2) var(--hi) var(--hi) var(--lo2); box-shadow: inset 1px 1px 0 var(--lo); }
+.tb .ctl svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* Active window: the solid KNOTS green bar (user, 2026-11-05) */
+.win.active .tb { background: var(--tb-on); color: var(--tb-on-ink); }
+.wb { margin-top: 3px; background: var(--surface); padding: 10px 12px; display: grid; gap: 10px; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); min-width: 0; }
+.win.min .wb { display: none; }
+.win.max { position: absolute; inset: 10px; z-index: 4; overflow: auto; box-shadow: inset 1px 1px 0 var(--hi2), inset -1px -1px 0 var(--lo), 0 18px 40px rgb(0 0 0 / 35%); }
+.panel { background: var(--raised); padding: 12px 14px; display: grid; gap: 10px; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset 1px 1px 0 var(--hi2), inset -1px -1px 0 var(--lo); }
+
+/* Chips */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; line-height: 1; padding: 3px 7px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; color: var(--text); background: color-mix(in srgb, currentColor 12%, var(--surface)); }
+.sev::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sev[data-sev="critical"] { color: var(--crit); } .sev[data-sev="high"] { color: var(--high); } .sev[data-sev="medium"] { color: var(--med); } .sev[data-sev="low"] { color: var(--low); }
+.cls[data-cls="confidential"] { color: var(--conf); } .cls[data-cls="cid"] { color: var(--cid); } .cls[data-cls="internal"] { color: var(--internal); }
+.urgent { color: var(--crit); } .ok { color: var(--ok); }
+.layer::before { content: ""; width: 9px; height: 9px; background: var(--lc); }
+.layer[data-layer="bronze"] { --lc: var(--bronze); } .layer[data-layer="silver"] { --lc: var(--silver); } .layer[data-layer="gold"] { --lc: var(--gold); }
+
+/* Home */
+.needs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { padding: 8px 10px; display: grid; gap: 2px; text-decoration: none; color: var(--text); background: var(--raised); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset -1px -1px 0 var(--lo); }
+.tile b { font: 800 1.8rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tile.hot b { color: var(--crit); }
+.tile span { font-size: 0.82rem; color: var(--muted); }
+.tile em { font-style: normal; font-size: 0.78rem; text-decoration: underline; color: var(--accent); font-weight: 700; }
+.qv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qv button { padding: 3px 10px; cursor: pointer; font-size: 0.8rem; background: var(--face); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+.qv button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--lo2) var(--hi) var(--hi) var(--lo2); }
+.tbl-wrap { overflow-x: auto; }
+table.q { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.q th { text-align: left; font-size: 0.68rem; font-weight: 700; color: var(--muted); padding: 5px 8px; white-space: nowrap; background: var(--face); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+table.q td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.q tr.sel td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+table.q tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.lnk, table.q a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.sla { font: 600 0.8rem/1.2 var(--f-mono); white-space: nowrap; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; align-items: start; }
+.col { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.reg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-size: 0.84rem; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.reg:last-child { border-bottom: 0; }
+.reg small { grid-column: 1 / -1; color: var(--muted); }
+
+/* Incident */
+.idline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.idline .id { font: 600 0.95rem/1 var(--f-mono); }
+.facts-row { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+.facts-row div { display: grid; gap: 3px; }
+.facts-row dt { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+.facts-row dd { margin: 0; font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: -10px -12px; }
+.strip > div { padding: 9px 12px; display: grid; gap: 4px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
+.strip > div:nth-child(3n) { border-right: 0; }
+.strip > div:nth-last-child(-n+3) { border-bottom: 0; }
+.strip .v { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.strip .d { font-size: 0.8rem; color: var(--muted); }
+.tabs { display: flex; gap: 3px; overflow-x: auto; margin: -10px -12px 0; padding: 6px 8px 0; background: var(--face); border-bottom: 1px solid var(--lo2); }
+.tabs button { cursor: pointer; white-space: nowrap; display: flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 700; padding: 5px 10px; background: var(--sunken); border: 1px solid; border-bottom: 0; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); position: relative; padding-top: 7px; margin-top: -2px; }
+.tabs .c { font: 600 0.68rem/1 var(--f-mono); padding: 2px 4px; border: 1px solid var(--line); }
+.tabs .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--high); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+.timeline li { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dotted var(--line); font-size: 0.85rem; }
+.timeline time { font: 0.78rem/1.6 var(--f-mono); color: var(--muted); }
+.note-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; font-size: 0.85rem; }
+.note-row .avatar { width: 26px; height: 26px; font-size: 0.62rem; }
+.note-row.sys { color: var(--muted); }
+.note-row.sys .avatar { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.note-row .meta { font-size: 0.74rem; color: var(--muted); }
+.note-row .body { background: var(--sunken); padding: 7px 10px; margin-top: 4px; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.wb code { font-family: var(--f-mono); font-size: 0.85em; }
+.act { display: grid; gap: 4px; padding: 8px 10px; background: var(--raised); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+.act .why { font-size: 0.8rem; color: var(--muted); }
+.act .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Pipeline */
+.ptabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.funnel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -10px -12px; }
+.funnel div { padding: 10px 14px; display: grid; gap: 3px; border-right: 1px solid var(--rule); }
+.funnel div:last-child { border-right: 0; }
+.funnel b { font: 800 1.6rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.funnel span { font-size: 0.78rem; color: var(--muted); }
+.pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.flow { display: grid; gap: 5px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.flow:first-child { padding-top: 0; }
+.flow:last-child { border-bottom: 0; padding-bottom: 0; }
+.flow h3 { font: 700 0.9rem/1.25 var(--f-body); margin: 0; }
+.flow .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.flow .nums { font: 0.76rem/1.4 var(--f-mono); color: var(--muted); }
+.flow.warn h3::before { content: "▲ "; color: var(--crit); font-size: 0.7em; vertical-align: 0.15em; }
+
+/* Command palette */
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 40%); display: grid; justify-items: center; align-items: start; padding: 64px 16px 16px; z-index: 8; }
+.palette { width: min(640px, 100%); }
+.palette .wb { padding: 0; gap: 0; }
+.p-in { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--rule); font-size: 1.05rem; }
+.p-in .q { flex: 1; font-family: var(--f-mono); }
+.caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: -0.2em; background: var(--accent); margin-left: 1px; }
+.p-scope { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 12px; border-bottom: 1px solid var(--rule); font-size: 0.76rem; color: var(--muted); }
+.p-list { list-style: none; margin: 0; padding: 4px 0; max-height: 420px; overflow: auto; }
+.p-list .h { padding: 8px 12px 3px; }
+.p-list li.o { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 12px; font-size: 0.88rem; }
+.p-list li.o svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; color: var(--muted); }
+.p-list li.o small { display: block; color: var(--muted); font-size: 0.76rem; }
+.p-list li.o[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.p-list li.o[aria-selected="true"] small, .p-list li.o[aria-selected="true"] svg { color: var(--on-accent); }
+.p-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 7px 12px; border-top: 1px solid var(--rule); font-size: 0.74rem; color: var(--muted); background: var(--sunken); }
+
+/* ---------- Capabilities, the capability page, notebooks (ADR 0021) ---------- */
+.sm { font-size: 0.76rem; color: var(--muted); }
+.sm b { color: var(--text); }
+.hl { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+.hl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.hl.ok { color: var(--ok); }
+.hl.warn { color: var(--high); }
+.hl.warn::before { content: "▲"; width: auto; height: auto; background: none; border-radius: 0; font-size: 0.7rem; }
+.hl.off { color: var(--muted); }
+.hl.off::before { background: transparent; border: 1.5px solid currentColor; }
+.why { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
+.ds { display: inline-block; font: 600 0.74rem/1.3 var(--f-mono); padding: 1px 5px; margin: 0 4px 3px 0; background: var(--raised); border: 1px solid var(--line); white-space: nowrap; }
+.ver { display: inline-block; font: 600 0.66rem/1.2 var(--f-mono); padding: 1px 4px; border: 1px solid var(--line); white-space: nowrap; color: var(--text); }
+.ver.test { border-style: dashed; color: var(--low); border-color: var(--low); }
+.ver.draft { border-style: dotted; color: var(--muted); }
+.lnk.nbk { font-family: var(--f-mono); font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
+table.dt { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+table.dt th { text-align: left; font-size: 0.68rem; font-weight: 700; color: var(--muted); padding: 5px 8px; white-space: nowrap; background: var(--face); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+table.dt td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.dt.tight td { padding: 4px 6px; }
+table.dt.tight th { padding: 3px 6px; }
+table.dt th.num { text-align: right; }
+table.dt td.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.dt td.mono, table.dt td .mono { font-size: 0.78rem; }
+table.dt tr:last-child td { border-bottom: 0; }
+.capname { font: 800 1rem/1.2 var(--f-display); }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 0.84rem; align-items: baseline; }
+.kv dt { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; }
+.tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.adminonly { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 0.76rem; font-weight: 700; padding: 3px 8px; color: var(--text); background: var(--sunken); border: 1px dashed var(--line); }
+.adminonly svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* Data contract */
+.contract { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.dsbox { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 8px 10px; background: var(--raised); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset -1px -1px 0 var(--lo); }
+.dsbox h3 { margin: 0; font: 700 0.95rem/1.2 var(--f-mono); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dsbox h3::before { content: ""; width: 9px; height: 9px; background: var(--gold); flex: none; }
+.fresh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 0.78rem; }
+.fresh .mono { font-size: 0.78rem; }
+.dsbox table.dt { font-size: 0.78rem; }
+.dsbox .chip { font-size: 0.66rem; padding: 2px 6px; }
+
+/* Pipeline columns: Bronze, Silver, Gold, with arrows between aligned rows */
+.pl { display: grid; grid-template-columns: minmax(0, 1.5fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); row-gap: 8px; align-items: stretch; }
+.pl-h { grid-row: 1; display: grid; gap: 2px; align-content: end; padding-bottom: 5px; border-bottom: 3px solid var(--lc); }
+.pl-h h3 { font: 800 1.05rem/1.1 var(--f-display); margin: 0; display: flex; align-items: center; gap: 7px; }
+.pl-h h3::before { content: ""; width: 11px; height: 11px; background: var(--lc); flex: none; }
+.pl-h.b { grid-column: 1; --lc: var(--bronze); } .pl-h.s { grid-column: 3; --lc: var(--silver); } .pl-h.g { grid-column: 5; --lc: var(--gold); }
+.pl .bz { grid-column: 1; grid-row: var(--r); }
+.pl .a1 { grid-column: 2; grid-row: var(--r); }
+.pl .sv { grid-column: 3; grid-row: var(--r); align-self: center; }
+.pl .a2 { grid-column: 4; grid-row: var(--r); }
+.pl .gd { grid-column: 5; grid-row: 2 / span var(--span); display: grid; }
+.arr { display: grid; align-items: center; color: var(--line); }
+.arr svg { width: 100%; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.card { background: var(--raised); padding: 7px 10px; display: grid; gap: 5px; min-width: 0; align-content: start; border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); box-shadow: inset -1px -1px 0 var(--lo); }
+.card.warn { box-shadow: inset 3px 0 0 var(--high), inset -1px -1px 0 var(--lo); }
+.card.ghost { background: transparent; border: 1px dashed var(--line); box-shadow: none; }
+.card .top { display: flex; justify-content: space-between; gap: 4px 8px; align-items: baseline; flex-wrap: wrap; }
+.card h4 { margin: 0; font: 700 0.9rem/1.25 var(--f-body); }
+.card .nums { font: 0.74rem/1.4 var(--f-mono); color: var(--muted); }
+.nbl { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; font-size: 0.74rem; color: var(--muted); }
+.strip7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.strip7 span { position: relative; font: 600 0.66rem/1 var(--f-mono); text-align: center; padding: 9px 0 3px; color: var(--text); border: 1px solid var(--rule); background: linear-gradient(to top, color-mix(in srgb, var(--bronze) 32%, var(--surface)) var(--h), var(--surface) var(--h)); }
+.strip7 span.today { border-style: dashed; border-color: var(--line); }
+.strip7 span.drop { border-color: var(--high); }
+.strip7 span.drop::after { content: "▲"; position: absolute; top: 1px; right: 2px; font-size: 0.5rem; color: var(--high); }
+.gold-card { gap: 8px; border-left: 4px solid var(--gold); }
+.emit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; font-size: 0.82rem; margin: 0; }
+.emit dt { font-family: var(--f-mono); font-weight: 600; }
+.emit dd { margin: 0; font-family: var(--f-mono); text-align: right; }
+.chain { display: grid; gap: 3px; font-size: 0.78rem; }
+.chain span { padding: 3px 7px; background: var(--sunken); border: 1px solid var(--rule); }
+.chain i { font-style: normal; color: var(--muted); text-align: center; line-height: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.74rem; color: var(--muted); }
+
+/* Decide */
+.dec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.vcard { display: grid; gap: 6px; align-content: start; padding: 8px 10px; background: var(--raised); border: 1px solid; border-color: var(--hi) var(--lo2) var(--lo2) var(--hi); }
+.vcard.test { background: var(--surface); border: 1px dashed var(--low); }
+.vcard .top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Notebook page */
+.nbp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+.seal { display: flex; gap: 10px; align-items: center; padding: 8px 12px; font-weight: 700; background: color-mix(in srgb, var(--bronze) 12%, var(--surface)); border: 1px solid var(--bronze); }
+.seal svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--bronze); stroke-width: 1.8; }
+.seal span { font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+.cells { display: grid; gap: 8px; }
+.cell { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 8px; align-items: start; }
+.cell .pr { font: 0.72rem/2 var(--f-mono); color: var(--muted); text-align: right; white-space: nowrap; }
+.cell pre { margin: 0; padding: 7px 10px; background: var(--sunken); font: 0.78rem/1.55 var(--f-mono); overflow-x: auto; color: var(--text); border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.cell .md { padding: 2px 2px 4px; font-size: 0.85rem; }
+.cell .md b { font-family: var(--f-display); font-size: 1rem; display: block; }
+.cell .tagrow { display: flex; gap: 6px; margin-bottom: 3px; }
+.tok-c { color: var(--muted); font-style: italic; } .tok-s { color: var(--low); } .tok-k { color: var(--accent); font-weight: 600; }
+.vlist { display: grid; gap: 8px; }
+.vlist .kv { font-size: 0.8rem; gap: 3px 10px; }
+
+/* Pipeline page: Bronze per source and day */
+table.g7 { border-collapse: collapse; font-size: 0.8rem; width: auto; min-width: min(100%, 760px); }
+table.g7 td { min-width: 64px; }
+table.g7 th, table.g7 td { padding: 4px 8px; border: 1px solid var(--rule); }
+table.g7 thead th { background: var(--face); font-size: 0.68rem; font-weight: 700; color: var(--muted); text-align: right; white-space: nowrap; vertical-align: bottom; }
+table.g7 thead th:first-child { text-align: left; }
+table.g7 th[scope="row"] { text-align: left; font-weight: 400; white-space: nowrap; background: var(--surface); position: sticky; left: 0; }
+table.g7 td { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.g7 td.drop { color: var(--high); font-weight: 700; }
+table.g7 td.drop::before { content: "▲ "; font-size: 0.75em; }
+table.g7 td.today, table.g7 th.today { border-left-style: dashed; border-right-style: dashed; }
+table.g7 tr.cap th { text-align: left; background: var(--sunken); font-size: 0.72rem; padding-top: 6px; position: static; }
+table.g7 tr.tot th, table.g7 tr.tot td, table.g7 td.tot, table.g7 th.tot { font-weight: 700; background: var(--sunken); }
+table.g7 tr.tot th { position: sticky; left: 0; }
+
+/* Narrow frames: the sidebar becomes a drawer behind the menu button */
+@container (max-width: 1120px) {
+  .inc-grid, .home-grid, .nbp-grid { grid-template-columns: minmax(0, 1fr); }
+  .tri { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .app.drawer .side { display: grid; position: absolute; top: 46px; left: 0; bottom: 0; width: min(290px, 85%); z-index: 7; overflow: auto; box-shadow: 8px 0 24px rgb(0 0 0 / 30%); }
+  .menu-btn { display: inline-flex; padding: 5px 8px; }
+  .topbar .role, .topbar .newbtn span, .topbar .kbd, .env { display: none; }
+  .plate { padding: 4px 6px; letter-spacing: 0.06em; }
+  main.view { padding: 12px 10px 20px; }
+  .needs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip, .pipeline, .funnel { grid-template-columns: minmax(0, 1fr); }
+  .strip > div { border-right: 0 !important; border-bottom: 1px solid var(--rule) !important; }
+  .funnel div { border-right: 0; border-bottom: 1px solid var(--rule); }
+  table.q thead { display: none; }
+  table.q, table.q tbody, table.q tr, table.q td { display: block; }
+  table.q tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  table.q td { padding: 0; border: 0; }
+  table.q td.t { grid-column: 1 / -1; order: -1; font-weight: 700; }
+  table.q td.hide-s { display: none; }
+  .ph h1 { font-size: 1.35rem; overflow-wrap: anywhere; }
+  .tb .note { display: none; }
+  /* Pipeline: the three columns stack, Bronze first, then Silver, then Gold */
+  .pl { grid-template-columns: minmax(0, 1fr); }
+  .pl > * { grid-column: 1 !important; grid-row: auto !important; }
+  .pl .arr { display: none; }
+  .pl-h.b { order: 0; } .pl .bz { order: 1; } .pl-h.s { order: 2; margin-top: 10px; } .pl .sv { order: 3; } .pl-h.g { order: 4; margin-top: 10px; } .pl .gd { order: 5; }
+  .dec { grid-template-columns: minmax(0, 1fr); }
+  .cell { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cell .pr { text-align: left; line-height: 1.3; }
+  .cell .pr:empty { display: none; }
+  table.dt.stack thead { display: none; }
+  table.dt.stack, table.dt.stack tbody, table.dt.stack tr, table.dt.stack td { display: block; }
+  table.dt.stack tr { padding: 8px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
+  table.dt.stack td { border: 0; padding: 0; }
+  table.dt.stack td[data-l]::before { content: attr(data-l); display: block; font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+}
+/* Screen 8: the notebook editor (ADR 0022). The editor's own chrome follows the KNOTS tokens. */
+a.btn { text-decoration: none; color: var(--text); }
+.chip.ai { color: var(--low); }
+.ide { display: grid; grid-template-columns: 40px 220px minmax(0, 1fr) 300px; min-height: 560px; border: 1px solid var(--lo2); background: var(--surface); font-size: 0.82rem; }
+.ide-act { background: var(--face); border-right: 1px solid var(--rule); display: grid; align-content: start; padding: 4px 0; }
+.ide-act span { display: grid; place-items: center; width: 40px; height: 36px; }
+.ide-act svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.ide-act .on { box-shadow: inset 2px 0 0 var(--accent); }
+.ide-act .on svg { stroke: var(--text); }
+.ide-tree { background: var(--sunken); border-right: 1px solid var(--rule); padding: 6px 0; min-width: 0; }
+.ide-tree h3 { font: 700 0.66rem/1 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 4px 10px 8px; }
+.ide-tree ul { list-style: none; margin: 0; padding: 0; }
+.ide-tree li { display: flex; gap: 6px; align-items: center; padding: 2px 10px 2px calc(10px + var(--d, 0) * 14px); font: 0.74rem/1.6 var(--f-mono); white-space: nowrap; }
+.ide-tree li > span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ide-tree li.sel { background: color-mix(in srgb, var(--accent) 16%, var(--sunken)); }
+.ide-tree .m, .ide-tree .u { margin-left: auto; font-weight: 700; }
+.ide-tree .m { color: var(--high); }
+.ide-tree .u { color: var(--ok); }
+.ide-main { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.ide-tabs { display: flex; background: var(--face); border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.ide-tabs span { padding: 6px 12px; font: 0.74rem/1.4 var(--f-mono); color: var(--muted); border-right: 1px solid var(--rule); white-space: nowrap; }
+.ide-tabs .on { background: var(--surface); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
+.ide-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 5px 12px; border-bottom: 1px solid var(--rule); font-size: 0.74rem; color: var(--muted); }
+.ide-bar .kern { margin-left: auto; font-family: var(--f-mono); color: var(--text); border: 1px solid var(--rule); padding: 2px 6px; }
+.ide-cells { padding: 10px 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cell .out { margin-top: 4px; padding: 4px 10px; font: 0.72rem/1.5 var(--f-mono); color: var(--muted); border-left: 2px solid var(--ok); }
+.cell.focus pre { outline: 2px solid var(--accent); outline-offset: -1px; }
+pre.diff code { display: grid; }
+.dl { display: block; white-space: pre; }
+.dl i { font-style: normal; display: inline-block; width: 1.4em; color: var(--muted); }
+.dl.add { background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.dl.add i { color: var(--ok); }
+.dl.del { background: color-mix(in srgb, var(--crit) 13%, transparent); }
+.dl.del i { color: var(--crit); }
+.ide-ai { border-left: 1px solid var(--rule); background: var(--raised); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+.ai-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+.ai-h svg { width: 15px; height: 15px; fill: none; stroke: var(--text); stroke-width: 1.6; }
+.ai-log { padding: 10px; display: grid; gap: 10px; align-content: start; }
+.ai-msg { display: grid; gap: 4px; }
+.ai-msg .who { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.ai-msg.me .body { background: var(--sunken); padding: 6px 8px; border: 1px solid var(--rule); }
+.ai-tool { font: 0.7rem/1.45 var(--f-mono); color: var(--muted); padding: 2px 8px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.ai-in { border-top: 1px solid var(--rule); padding: 8px 10px; display: grid; gap: 6px; }
+.ai-in .box { border: 1px solid var(--line); background: var(--surface); padding: 6px 8px; color: var(--muted); min-height: 42px; }
+.ai-guard { display: flex; gap: 6px; flex-wrap: wrap; }
+.ide-status { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 3px 10px; background: var(--accent); color: var(--on-accent); font: 0.7rem/1.6 var(--f-mono); }
+@media (max-width: 1240px) { .ide { grid-template-columns: 40px 190px minmax(0, 1fr); } .ide-ai { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule); } }
+@media (max-width: 820px) { .ide { grid-template-columns: minmax(0, 1fr); } .ide-act, .ide-tree { display: none; } }
+@media (max-width: 820px) {
+  .switcher { position: static; }
+  .intro, .spec { grid-template-columns: minmax(0, 1fr); }
+  .facts b { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-h .chev { transition: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-min" viewBox="0 0 10 10"><path d="M1.5 8.5h7"/></symbol>
+  <symbol id="g-max" viewBox="0 0 10 10"><path d="M1.5 1.5h7v7h-7z M1.5 2.6h7"/></symbol>
+  <symbol id="g-res" viewBox="0 0 10 10"><path d="M3.5 1.5h5v5 M1.5 3.5h5v5h-5z"/></symbol>
+  <symbol id="g-close" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2 2 8"/></symbol>
+  <symbol id="chev" viewBox="0 0 10 10"><path d="M1 3h8L5 8z"/></symbol>
+  <symbol id="k-list" viewBox="0 0 16 16"><path d="M5 4h9M5 8h9M5 12h9M2 4h.5M2 8h.5M2 12h.5"/></symbol>
+  <symbol id="k-alert" viewBox="0 0 16 16"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12h.01"/></symbol>
+  <symbol id="k-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="k-hist" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9 M2 2.5v2.5h2.5 M8 5v3l2 1"/></symbol>
+  <symbol id="k-hand" viewBox="0 0 16 16"><path d="M2 9h4l2 2h6 M2 5h7l2 2"/></symbol>
+  <symbol id="k-grid" viewBox="0 0 16 16"><path d="M2 2h5v5H2z M9 2h5v5H9z M2 9h5v5H2z M9 9h5v5H9z"/></symbol>
+  <symbol id="k-tabs" viewBox="0 0 16 16"><path d="M1.5 5h13v9h-13z M1.5 5V2.5h4V5 M6 5V2.5h4"/></symbol>
+  <symbol id="k-chat" viewBox="0 0 16 16"><path d="M2 3h12v8H7l-3 3v-3H2z"/></symbol>
+  <symbol id="k-bolt" viewBox="0 0 16 16"><path d="M9 1.5 3 9h4.5L6.5 14.5 13 7H8.5z"/></symbol>
+  <symbol id="k-flag" viewBox="0 0 16 16"><path d="M3 14V2 M3 2.5h9l-2 3 2 3H3"/></symbol>
+  <symbol id="k-key" viewBox="0 0 16 16"><circle cx="5" cy="8" r="3"/><path d="M8 8h6.5 M12 8v2.5 M14 8v2"/></symbol>
+  <symbol id="k-layers" viewBox="0 0 16 16"><path d="m8 2 6.5 3.5L8 9 1.5 5.5z M1.5 9 8 12.5 14.5 9"/></symbol>
+  <symbol id="k-doc" viewBox="0 0 16 16"><path d="M3 1.5h7l3 3v10H3z M10 1.5v3h3 M5.5 8h5 M5.5 10.5h5 M5.5 5.5h2"/></symbol>
+  <symbol id="k-code" viewBox="0 0 16 16"><path d="M5.5 4 2 8l3.5 4 M10.5 4 14 8l-3.5 4 M9 2.5 7 13.5"/></symbol>
+  <symbol id="k-chip" viewBox="0 0 16 16"><path d="M4 4h8v8H4z M6.5 6.5h3v3h-3z M6 1.5V4 M10 1.5V4 M6 12v2.5 M10 12v2.5 M1.5 6H4 M1.5 10H4 M12 6h2.5 M12 10h2.5"/></symbol>
+  <symbol id="k-git" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.8"/><circle cx="4" cy="12.5" r="1.8"/><circle cx="12" cy="6" r="1.8"/><path d="M4 5.3v5.4 M12 7.8c0 2.5-4 2-7 3.4"/></symbol>
+  <symbol id="k-plug" viewBox="0 0 16 16"><path d="M6 1.5v3.5 M10 1.5v3.5 M3.5 5h9v2.5a4.5 4.5 0 0 1-9 0z M8 12v2.5"/></symbol>
+  <symbol id="k-decide" viewBox="0 0 16 16"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z M8 5v4 M8 11h.01"/></symbol>
+  <symbol id="k-seal" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2 M3 7h10v7.5H3z M8 10v2"/></symbol>
+  <symbol id="k-arrow" viewBox="0 0 30 12"><path d="M2 6h24 M21 2l5 4-5 4"/></symbol>
+  <symbol id="k-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m14 14-3.5-3.5"/></symbol>
+  <symbol id="i-item" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-entity" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7.5l7.5 1M7 8.5l2 7M16.5 10 11.5 16"/></symbol>
+  <symbol id="i-rule" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M7 10h3M7 14h10M14 10h3"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-knot" viewBox="0 0 40 20"><path d="M10 3c-4 0-7 3-7 7s3 7 7 7c6 0 14-14 20-14 4 0 7 3 7 7s-3 7-7 7c-6 0-14-14-20-14Z" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <h1>KNOTS in Workstation style, with the sidebar grouped by topic</h1>
+      <p>Every card is a window: an icon, a bold title and three small controls. <span class="mono">_</span> folds it to its title bar, <span class="mono">□</span> opens it over the page, and <span class="mono">×</span> hides it, on the home page only. The sidebar goes back to the original design: My work, Compliance, then one group per topic with the team queues and their counts, then Portal and Platform for the people who have them. Seven screens below, light and dark. Screens 5 to 7 are ADR 0021: a capability is a data product, built by Bronze, Silver and Gold notebooks, and Platform › Capabilities is where all of it lives. All data is the fictional Example Privatbank AG demo world. Fonts load from Google Fonts here only; the product ships the same OFL files offline.</p>
+    </div>
+    <div class="facts" role="list">
+      <div role="listitem"><b>9</b><span>teams in the seed, shown under 4 topics (Endpoint and Email have no team yet)</span></div>
+      <div role="listitem"><b>0</b><span>breadcrumbs today; every page gets one</span></div>
+      <div role="listitem"><b>0</b><span>permissions added: the sidebar stays a pure function of the policy</span></div>
+    </div>
+  </header>
+
+  <div class="switcher" role="toolbar" aria-label="Mockup controls">
+    <div class="grp"><span class="lbl" id="l-mode">Mode</span>
+      <div class="seg" role="group" aria-labelledby="l-mode">
+        <button type="button" id="mode-light" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" id="mode-dark" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <div class="grp"><span class="lbl" id="l-screen">Screen</span>
+      <div class="seg" role="group" aria-labelledby="l-screen">
+        <button type="button" id="scr-home" data-screen="home" aria-pressed="true">1 Home and queue</button>
+        <button type="button" id="scr-incident" data-screen="incident" aria-pressed="false">2 Incident</button>
+        <button type="button" id="scr-pipeline" data-screen="pipeline" aria-pressed="false">3 Pipeline</button>
+        <button type="button" id="scr-palette" data-screen="palette" aria-pressed="false">4 Ctrl K</button>
+        <button type="button" id="scr-capabilities" data-screen="capabilities" aria-pressed="false">5 Capabilities</button>
+        <button type="button" id="scr-detection" data-screen="detection" aria-pressed="false">6 Detection</button>
+        <button type="button" id="scr-notebook" data-screen="notebook" aria-pressed="false">7 Notebook</button>
+        <button type="button" id="scr-editor" data-screen="editor" aria-pressed="false">8 Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="spec">
+    <div>
+      <h2>C · Workstation</h2>
+      <p style="margin-top:6px">A 1995 desktop with today's spacing. A platinum chassis, and every section is a window with a bevelled frame. The active window's title bar is KNOTS green; the others are quiet grey. Raised buttons press in. The texture is in the chrome, so the content stays plain and dense.</p>
+      <h3 style="margin-top:14px">Type, bundled in the product</h3>
+      <p>Chivo for titles, Atkinson Hyperlegible Next for text (designed for low vision), Chivo Mono for IDs, addresses and clocks. All SIL OFL, shipped as woff2 through <span class="mono">@fontsource</span>.</p>
+    </div>
+    <div>
+      <h3>Palette in this mode, contrast against the surface or bar</h3>
+      <div class="swatches" id="spec-sw"></div>
+    </div>
+    <div>
+      <h3>Window rules</h3>
+      <ul>
+        <li>Title bar 22 px: kind icon, bold title, optional note, then the controls</li>
+        <li>Controls 18 × 16 px with 24 px between their centres (WCAG 2.2 target spacing). Each has a name, such as "Collapse Reporting clocks"; the glyphs are hidden from screen readers</li>
+        <li><span class="mono">×</span> only where hiding is harmless (home cards). Never on a work item or an admin page</li>
+        <li>Escape restores a window opened over the page; collapsed and hidden windows are remembered per person</li>
+        <li>Status is never the bevel: a coloured dot plus the word for severity, a named pill for classification, a coloured square plus "Bronze", "Silver" or "Gold"</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="frame">
+    <div class="app ws" id="app" data-mode="light">
+      <header class="topbar">
+        <button type="button" class="btn menu-btn" id="menu-btn" aria-label="Open the menu" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <span class="plate"><svg aria-hidden="true"><use href="#i-knot"/></svg>KNOTS</span>
+        <span class="env">DEMO</span>
+        <button type="button" class="k-search" id="open-palette" aria-label="Search or jump to, Ctrl K">
+          <svg width="15" height="15" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><use href="#k-search"/></svg>
+          <span>Search work items, devices, rules, pages…</span><span class="kbd">Ctrl K</span>
+        </button>
+        <button type="button" class="btn newbtn"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>New ▾</span></button>
+        <span class="role" id="role-chip">Working as <b>SOC L2</b> · 7 h 12 min</span>
+        <span class="avatar" id="avatar" title="R. Keller">RK</span>
+      </header>
+
+      <nav class="side" id="side" aria-label="Main navigation"></nav>
+
+      <main class="view" id="view">
+        <!-- Screen 1: Home with the queue -->
+        <div class="screen" id="s-home" style="display:grid;gap:12px">
+          <div class="ph">
+            <div class="crumbs"><span>Home</span></div>
+            <div class="ph-top"><h1>Good morning, R. Keller</h1><span class="restore" id="restore" hidden><span id="restore-n"></span><button type="button" id="restore-btn">Show hidden windows</button></span></div>
+            <div class="sub">Tuesday 4 November 2026 · SOC L2 · shift 07:00 to 15:00</div>
+          </div>
+          <section class="win" data-title="Needs you now" data-icon="k-alert">
+            <div class="needs">
+              <a class="tile hot" href="#d"><span class="label">Your decision</span><b>1</b><span>Isolate PAY-ZH-T-APP01, requested by P. Frei</span><em>Open Approvals</em></a>
+              <a class="tile hot" href="#d"><span class="label">SLA breached · SOC L2</span><b>1</b><span>SEC-INC-48243, containment 1 h 10 min over</span><em>Show breached</em></a>
+              <a class="tile" href="#d"><span class="label">SLA at risk · SOC L2</span><b>2</b><span>Next clock ends in 42 min</span><em>Show at risk</em></a>
+              <a class="tile" href="#d"><span class="label">Handover from A. Vogel</span><b>2</b><span>open items, acknowledged 07:04</span><em>Read handover</em></a>
+            </div>
+          </section>
+          <div class="home-grid">
+            <section class="win" data-title="My queue" data-icon="k-list" data-note="sorted by SLA deadline" data-active>
+              <div class="qv" role="group" aria-label="Quick views">
+                <button type="button" aria-pressed="false">Assigned to me 4</button>
+                <button type="button" aria-pressed="true">SOC L2 7</button>
+                <button type="button" aria-pressed="false">Malware Analysis 1</button>
+                <span class="label" style="margin-left:6px">Views</span>
+                <button type="button" aria-pressed="false">High+ by SLA</button>
+                <button type="button" aria-pressed="false">SLA breached</button>
+              </div>
+              <div class="tbl-wrap">
+                <table class="q">
+                  <thead><tr><th>ID</th><th>Title</th><th>State</th><th>Severity</th><th>Assignee</th><th>SLA</th><th>Class</th></tr></thead>
+                  <tbody>
+                    <tr><td><a href="#t" class="mono">SEC-INC-48243</a></td><td class="t">DDoS against the e-banking login</td><td><span class="chip">Eradication</span></td><td><span class="chip sev" data-sev="critical">Critical</span></td><td class="hide-s">R. Keller</td><td><span class="sla urgent">−1 h 10</span></td><td class="hide-s"><span class="chip cls" data-cls="confidential">Confidential</span></td></tr>
+                    <tr class="sel"><td><a href="#t" class="mono">SEC-INC-48240</a></td><td class="t">Beacon to cdn-telemetry.example from PAY-ZH-T-APP01</td><td><span class="chip">In progress</span></td><td><span class="chip sev" data-sev="high">High</span></td><td class="hide-s">Unassigned</td><td><span class="sla">0 h 42</span></td><td class="hide-s"><span class="chip cls" data-cls="confidential">Confidential</span></td></tr>
+                    <tr><td><a href="#t" class="mono">SEC-INC-48213</a></td><td class="t">Malware contained on LAPTOP-ZH-0412</td><td><span class="chip">Contained</span></td><td><span class="chip sev" data-sev="high">High</span></td><td class="hide-s">R. Keller</td><td><span class="sla ok">met</span></td><td class="hide-s"><span class="chip cls" data-cls="confidential">Confidential</span></td></tr>
+                    <tr><td><a href="#t" class="mono">SEC-INC-48226</a></td><td class="t">Supplier VPN account used from a new country</td><td><span class="chip">In progress</span></td><td><span class="chip sev" data-sev="medium">Medium</span></td><td class="hide-s">Unassigned</td><td><span class="sla">5 h 05</span></td><td class="hide-s"><span class="chip cls" data-cls="cid">Client data</span></td></tr>
+                    <tr><td><a href="#t" class="mono">SEC-HUN-48222</a></td><td class="t">Hunt: 7-Zip CVE-2025-0411 exploitation fleet-wide</td><td><span class="chip">Open</span></td><td><span class="chip sev" data-sev="medium">Medium</span></td><td class="hide-s">R. Keller</td><td><span class="sla">2 d</span></td><td class="hide-s"><span class="chip cls" data-cls="internal">Internal</span></td></tr>
+                    <tr><td><a href="#t" class="mono">SEC-PRB-48241</a></td><td class="t">Proxy lets uncategorised domains through</td><td><span class="chip">Open</span></td><td><span class="chip sev" data-sev="low">Low</span></td><td class="hide-s">P. Frei</td><td><span class="sla">9 d</span></td><td class="hide-s"><span class="chip cls" data-cls="internal">Internal</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="label">j / k move · Enter opens · the list remembers where you were</div>
+            </section>
+            <div class="col">
+              <section class="win" data-title="Reporting clocks" data-icon="k-clock" data-close>
+                <div class="reg"><span>FINMA · full report</span><span class="sla urgent">overdue</span><small>SEC-INC-48213 · initial report submitted</small></div>
+                <div class="reg"><span>Swiss ISG (BACS)</span><span class="sla">met</span><small>SEC-INC-48213</small></div>
+                <div class="reg"><span>DORA</span><span class="sla">n/a</span><small>EU subsidiary not affected</small></div>
+              </section>
+              <section class="win" data-title="Latest handover" data-icon="k-hand" data-close>
+                <span style="font-size:.85rem">SOC L1, 26 Oct 23:00 to 27 Oct 07:00, written by A. Vogel. 2 open items. Acknowledged by R. Keller.</span>
+                <a class="lnk" href="#d">All shift handovers</a>
+              </section>
+              <section class="win" data-title="Recently opened" data-icon="k-hist" data-close>
+                <a class="lnk mono" href="#t">FW-REQ-31402</a><a class="lnk" href="#t">Rule #88 · Office-Clients → Srv-Finance</a><a class="lnk" href="#t">Jana Meier</a>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen 2: Incident -->
+        <div class="screen" id="s-incident" style="display:grid;gap:12px" hidden>
+          <div class="ph-top">
+            <div class="crumbs"><span>Detection and response</span><span class="sep"></span><a href="#q">SOC L2</a><span class="sep"></span><span class="mono">SEC-INC-48213</span></div>
+            <div class="browse"><span>3 of 7 in SOC L2</span><button type="button" class="btn">‹ Previous</button><button type="button" class="btn">Next ›</button></div>
+          </div>
+          <section class="panel" aria-label="Work item header">
+            <div class="idline"><span class="id">SEC-INC-48213</span><span class="chip">Incident</span><span class="chip cls" data-cls="confidential">Confidential</span><span class="chip urgent">FINMA full report overdue</span></div>
+            <div class="ph"><h1>Malware contained on LAPTOP-ZH-0412</h1></div>
+            <div class="idline"><span class="label">Tags</span><span class="chip">Phishing campaign 2026-10</span><button type="button" class="btn" style="padding:2px 8px;font-size:.76rem">Add tag</button></div>
+            <dl class="facts-row">
+              <div><dt>State</dt><dd><span class="chip">Contained</span></dd></div>
+              <div><dt>Severity</dt><dd><span class="chip sev" data-sev="high">High</span></dd></div>
+              <div><dt>SLA</dt><dd class="ok">All 3 clocks met</dd></div>
+              <div><dt>Team</dt><dd>SOC L2</dd></div>
+              <div><dt>Assignee</dt><dd>R. Keller (you)</dd></div>
+              <div><dt>Source</dt><dd>Microsoft Defender for Endpoint</dd></div>
+              <div><dt>Affected user</dt><dd><a class="lnk" href="#e">Jana Meier</a></dd></div>
+            </dl>
+            <div class="actions"><button type="button" class="btn primary">Move to Eradication</button><button type="button" class="btn">Resolve…</button><span class="label" style="margin-left:6px">Severity</span><button type="button" class="btn">High ▾</button></div>
+          </section>
+          <div class="inc-grid">
+            <div class="col">
+              <section class="win" data-title="Summary" data-icon="k-grid">
+                <div class="strip">
+                  <div><span class="label">Device</span><span class="v"><a class="lnk" href="#e">LAPTOP-ZH-0412</a><span class="chip ok">Isolated</span><span class="chip">PROD</span></span><span class="d">Client Workplace · tier 2 · owner Nadia Ammann</span></div>
+                  <div><span class="label">User</span><span class="v"><a class="lnk" href="#e">Jana Meier</a><span class="chip sev" data-sev="high">Risk high</span></span><span class="d">Finance, Zurich</span></div>
+                  <div><span class="label">C2</span><span class="v"><a class="lnk mono" href="#e">203.0.113.47</a><span class="chip urgent">1 rule without request</span></span><span class="d">via proxy; SMB to FS-ZH01 by rule #88</span></div>
+                  <div><span class="label">Mail</span><span class="v">2 mails in the campaign<span class="chip sev" data-sev="high">2 still in mailboxes</span></span></div>
+                  <div><span class="label">Sandbox</span><span class="v"><span class="chip sev" data-sev="critical">Malicious</span>VaultLeech Stealer</span></div>
+                  <div><span class="label">Exploitable</span><span class="v"><span class="chip sev" data-sev="high">Yes</span>7-Zip 24.07, CVE-2025-0411</span></div>
+                </div>
+              </section>
+              <section class="win" data-title="Context" data-icon="k-tabs" data-note="1 to 8 switch tabs" data-active>
+                <div class="tabs" role="tablist" aria-label="Context">
+                  <button type="button" role="tab" aria-selected="true">Overview</button>
+                  <button type="button" role="tab" aria-selected="false">Endpoint <span class="c">1</span></button>
+                  <button type="button" role="tab" aria-selected="false">Network <span class="c">2</span><span class="dot" title="Partly unavailable"></span></button>
+                  <button type="button" role="tab" aria-selected="false">Email <span class="c">1</span></button>
+                  <button type="button" role="tab" aria-selected="false">Sandbox <span class="c">1</span></button>
+                  <button type="button" role="tab" aria-selected="false">Identity and risk <span class="c">1</span></button>
+                  <button type="button" role="tab" aria-selected="false">Vulnerabilities <span class="c">1</span></button>
+                  <button type="button" role="tab" aria-selected="false">Access <span class="c">3</span></button>
+                </div>
+                <p style="margin:0">Credential stealer reached C2 <code>203.0.113.47</code> through the proxy. Phishing mail with <code>Rechnung_2026-10.zip</code>, opened with a vulnerable 7-Zip.</p>
+                <ol class="timeline">
+                  <li><time>07:12</time><span>Mail delivered to <a class="lnk" href="#e">jmeier@bank.example</a> from <span class="mono">billing@invoices-portal.example</span></span></li>
+                  <li><time>07:31</time><span>ZIP opened with 7-Zip 24.07 on LAPTOP-ZH-0412</span></li>
+                  <li><time>07:33</time><span>Browser credential store read; beacon to <span class="mono">203.0.113.47</span> through the proxy</span></li>
+                  <li><time>07:41</time><span>SMB session to FS-ZH01, allowed by <a class="lnk" href="#e">rule #88</a> (created by <a class="lnk mono" href="#t">FW-REQ-31402</a>, opens in a side peek)</span></li>
+                  <li><time>07:42</time><span>Defender isolated the device</span></li>
+                </ol>
+              </section>
+              <section class="win" data-title="Activity" data-icon="k-chat" data-note="c to comment">
+                <div class="note-row sys"><span class="avatar">·</span><div><b>A. Vogel</b> assigned to SOC L2 and renamed the case <span class="meta">07:58</span></div></div>
+                <div class="note-row"><span class="avatar">RK</span><div><b>R. Keller</b> <span class="meta">08:40 · internal</span><div class="body">Containment done. Next: narrow #88 to Finance, see FW-REQ-31402. Patch 7-Zip fleet-wide.</div></div></div>
+                <div class="note-row sys"><span class="avatar">·</span><div><b>R. Keller</b> ran Purge mail via Defender for Office 365, approved by M. Steiner <span class="meta">08:52</span></div></div>
+              </section>
+            </div>
+            <div class="col">
+              <section class="win" data-title="Next steps" data-icon="k-bolt">
+                <div class="act"><b>Block indicator 203.0.113.47</b><span class="why">The C2 address is still reachable from other clients.</span><span class="meta"><span class="chip sev" data-sev="medium">Medium</span><span class="chip">1 approval</span></span></div>
+                <div class="act"><b>Narrow rule #88 to Finance</b><span class="why">Proposes FW-CHG-48231 linked to FW-REQ-31402.</span><span class="meta"><span class="chip sev" data-sev="high">High</span><span class="chip">Four-eyes</span></span></div>
+                <button type="button" class="btn" style="justify-self:start">All actions…</button>
+              </section>
+              <section class="win" data-title="Reporting duty" data-icon="k-flag" data-note="decision support">
+                <div class="reg"><span>FINMA</span><span class="sla urgent">full report overdue</span><small>Initial report submitted, FINMA-DEMO-0001</small></div>
+                <div class="reg"><span>Swiss ISG (BACS)</span><span class="sla">met</span></div>
+                <div class="reg"><span>DORA</span><span class="sla">does not apply</span></div>
+              </section>
+              <section class="win" data-title="Privileged access" data-icon="k-key">
+                <span style="font-size:.84rem">Live response on LAPTOP-ZH-0412. This case is the justification; step-up MFA still applies.</span>
+                <button type="button" class="btn primary" style="justify-self:start">Connect</button>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen 3: Platform > Pipeline (today's Layers page): the platform view -->
+        <div class="screen" id="s-pipeline" style="display:grid;gap:12px" hidden>
+          <div class="ph">
+            <div class="crumbs"><span>Platform</span><span class="sep"></span><span>Pipeline</span></div>
+            <div class="ph-top"><h1>Pipeline</h1></div>
+            <div class="sub">The platform view of Bronze, Silver and Gold: the backend, the seals, retention and evidence. Counts, ids and hashes only, no business data. Every source opens its capability page, where its notebooks live.</div>
+          </div>
+          <div class="tri">
+            <section class="win" data-title="Backend in use" data-icon="k-layers">
+              <dl class="kv">
+                <dt>Backend</dt><dd>Built in (PostgreSQL 16)</dd>
+                <dt>Keeps</dt><dd>Bronze, Silver and Gold</dd>
+                <dt>Classification cap</dt><dd><span class="chip cls" data-cls="cid">CID</span></dd>
+                <dt>Bronze recording</dt><dd><span class="hl ok">On</span></dd>
+                <dt>External backend</dt><dd>none active</dd>
+              </dl>
+            </section>
+            <section class="win" data-title="Seals and integrity" data-icon="k-seal" data-note="last 7 days">
+              <dl class="kv">
+                <dt>Hours sealed</dt><dd class="mono">168 of 168</dd>
+                <dt>Verified</dt><dd class="mono">168 · <span class="hl ok">0 failed</span></dd>
+                <dt>Last seal</dt><dd class="mono">14:00 UTC</dd>
+                <dt>Hash mismatch stops</dt><dd class="mono">0 reads</dd>
+                <dt>Evidence copies</dt><dd class="mono">3</dd>
+              </dl>
+            </section>
+            <section class="win" data-title="Retention" data-icon="k-clock">
+              <dl class="kv">
+                <dt>Unlinked items</dt><dd>32 days</dd>
+                <dt>Linked items</dt><dd>as long as the work item</dd>
+                <dt>Canary items</dt><dd>7 days</dd>
+                <dt>Byte budget</dt><dd>2 GiB per source and UTC day</dd>
+                <dt>Gaps</dt><dd><span class="hl ok">none in 7 days</span></dd>
+              </dl>
+            </section>
+          </div>
+          <section class="win" data-title="Bronze per source and day" data-icon="k-grid" data-note="items per UTC day · the last 7 days" data-active>
+            <div class="tbl-wrap"><table class="g7" id="g7"></table></div>
+            <div class="legend"><span><b style="color:var(--high)">▲</b> the byte budget dropped payloads that day: every item is kept with its hash, its payload is not</span><span>Dashed column: today, so far (14:32 UTC)</span><span>The staff portal is not recorded in Bronze: the report is the work item</span></div>
+          </section>
+          <section class="win" data-title="Bronze and Silver per source, last 24 hours" data-note="Gold is per capability: open its page" data-icon="k-layers">
+            <div class="tbl-wrap"><table class="dt stack" id="sg24"></table></div>
+          </section>
+        </div>
+
+        <!-- Screen 5: Platform > Capabilities -->
+        <div class="screen" id="s-capabilities" style="display:grid;gap:12px" hidden>
+          <div class="ph">
+            <div class="crumbs"><span>Platform</span><span class="sep"></span><span>Capabilities</span></div>
+            <div class="ph-top"><h1>Capabilities</h1><button type="button" class="btn">Sync from repository</button></div>
+            <div class="sub">A capability is a data product: the Gold datasets KNOTS needs, and the Bronze, Silver and Gold notebooks that make them from the products. 7 capabilities · 17 products · 83 notebooks · as of 14:32 UTC.</div>
+          </div>
+          <section class="win" data-title="Capabilities" data-icon="k-list" data-note="health and freshness as of 14:32 UTC" data-active>
+            <div class="tbl-wrap"><table class="dt stack" id="cap-table"></table></div>
+            <div class="sm">Freshness is the oldest Gold dataset against its target. A product is fetched once, in its home capability: UEBA reads Entra ID from Identity's <span class="mono">silver-entra-id.ipynb</span>. The tier-0 products (CyberArk, Entra PIM) and the staff portal stay KNOTS code and are not listed.</div>
+          </section>
+        </div>
+
+        <!-- Screen 6: the Detection capability page -->
+        <div class="screen" id="s-detection" style="display:grid;gap:12px" hidden>
+          <div class="ph">
+            <div class="crumbs"><span>Platform</span><span class="sep"></span><a href="#go" data-go="capabilities">Capabilities</a><span class="sep"></span><span>Detection</span></div>
+            <div class="ph-top"><h1>Detection</h1><div class="actions"><button type="button" class="btn">Open in repository</button><button type="button" class="btn">Sync from repository</button></div></div>
+            <div class="idline"><span class="chip">Teams SOC L1, SOC L2</span><span class="hl warn">Degraded</span><span class="sm">alerts 1 min 40 s late: FortiAnalyzer lag</span><span class="chip">9 products</span><span class="chip">30 notebooks · 3 newer in TEST</span><span class="mono sm">capabilities/detection/ · 4f2a9c1</span></div>
+            <div class="sub">Steps: detect by the products and KNOTS Simple Detection · investigate built in · act through Defender for Endpoint and Defender for Office 365 · track in KNOTS.</div>
+          </div>
+          <section class="win" data-title="Data contract" data-icon="k-doc" data-note="vibesoar_contracts.capability_data · a new field is a release">
+            <div class="contract" id="contract"></div>
+            <div class="sm">Every Gold notebook must emit these records; the sync refuses one that emits something it did not declare. <b>?</b> optional. Entities are resolved once by KNOTS code into the entity graph; datasets only reference their ids.</div>
+          </section>
+          <section class="win" data-title="Pipeline" data-icon="k-layers" data-note="lineage from each notebook's metadata.knots · last 24 hours" data-active>
+            <div class="pl" id="pl"></div>
+          </section>
+          <section class="win" data-title="Decide" data-icon="k-decide" data-note="decision points of this capability">
+            <div class="dec" id="decide"></div>
+          </section>
+          <section class="win" data-title="Act" data-icon="k-bolt" data-note="approvals bind to the action kind and its params, never to the notebook">
+            <div class="tbl-wrap"><table class="dt stack" id="act"></table></div>
+            <div class="sm">The kind stays code: params, targets, risk floor, blast-radius ceiling and dry run. An Act notebook calls only its source's declared requests, through the broker, with the write budget and the dry-run proof.</div>
+          </section>
+          <section class="win" data-title="Connection" data-icon="k-plug" data-note="platform admins only">
+            <span class="adminonly"><svg aria-hidden="true"><use href="#k-key"/></svg>Platform admins only. SOC leads and auditors do not get this window. Slot names, never a secret value.</span>
+            <div class="tbl-wrap"><table class="dt stack" id="conn"></table></div>
+            <div class="sm">The broker attaches the credential from the slot, checks the egress allowlist and keeps TLS and timeouts. None of it is in a notebook, and no notebook kernel has network access.</div>
+          </section>
+        </div>
+
+        <!-- Screen 7: a notebook page -->
+        <div class="screen" id="s-notebook" style="display:grid;gap:12px" hidden>
+          <div class="ph">
+            <div class="crumbs"><span>Platform</span><span class="sep"></span><a href="#go" data-go="capabilities">Capabilities</a><span class="sep"></span><a href="#go" data-go="detection">Detection</a><span class="sep"></span><span class="mono">bronze-defender-endpoint</span></div>
+            <div class="ph-top"><h1 class="mono" style="font-family:var(--f-mono);font-weight:600">bronze-defender-endpoint.ipynb</h1><div class="actions"><button type="button" class="btn">Diff PROD → TEST</button><button type="button" class="btn">Restart kernel…</button><a class="btn primary" href="#go" data-go="editor"><svg aria-hidden="true"><use href="#k-code"/></svg>Edit in the editor</a></div></div>
+            <div class="idline"><span class="chip layer" data-layer="bronze">Bronze · scheduled intake</span><span class="ver">PROD v3</span><span class="ver test">TEST v4</span><span class="hl ok">Running</span><span class="chip">Microsoft Defender for Endpoint</span><span class="sm">its on-demand twin: <a class="lnk nbk" href="#go">bronze-defender-endpoint-requests.ipynb</a></span></div>
+            <div class="sub">capabilities/detection/bronze-defender-endpoint.ipynb · source <span class="mono">defender-endpoint</span> · emits Bronze items of <span class="mono">alerts</span> and <span class="mono">machines</span> · read by <a class="lnk nbk" href="#go">silver-defender-endpoint.ipynb</a></div>
+          </div>
+          <div class="seal" role="note"><svg aria-hidden="true"><use href="#k-seal"/></svg><div>Every item the broker receives is sealed in Bronze before the notebook sees it.<br><span>The notebook decides what to ask for, never what is kept: it gets each page read only, and cannot drop, rewrite or hide an item.</span></div></div>
+          <div class="nbp-grid">
+            <div class="col">
+              <section class="win" data-title="Declared requests" data-icon="k-list" data-note="metadata.knots.requests · the broker refuses anything else">
+                <div class="tbl-wrap"><table class="dt stack" id="reqs"></table></div>
+                <div class="sm">Limits: page size 500, at most 200 pages per tick. The <span class="mono">query</span> request lives in the requests notebook; the action requests live in the <span class="mono">act-defender-endpoint-*</span> notebooks.</div>
+              </section>
+              <section class="win" data-title="Notebook" data-icon="k-code" data-note="read only · outputs cleared · PROD v3, commit 4f2a9c1 · to change it, use Edit in the editor" data-active>
+                <div class="cells" id="cells"></div>
+              </section>
+            </div>
+            <div class="col">
+              <section class="win" data-title="Versions" data-icon="k-git">
+                <div class="vlist" id="versions"></div>
+              </section>
+              <section class="win" data-title="Kernel" data-icon="k-chip" data-note="PROD v3 · counts only">
+                <dl class="kv">
+                  <dt>Running since</dt><dd class="mono">05 Nov 02:00 UTC</dd>
+                  <dt>Ticks</dt><dd class="mono">9,024 · every 5 s</dd>
+                  <dt>Missed ticks</dt><dd class="mono">0 <span class="sm">(2 in a row restart it)</span></dd>
+                  <dt>Last tick</dt><dd class="mono">0.41 s <span class="sm">of a 30 s timeout</span></dd>
+                  <dt>Memory</dt><dd class="mono">58 MiB <span class="sm">of 128 MiB</span></dd>
+                  <dt>Restarts, 24 h</dt><dd class="mono">1 <span class="sm">(the daily 02:00 restart)</span></dd>
+                  <dt>Cursor</dt><dd><span class="sm">kept by the intake, not in the kernel</span></dd>
+                  <dt>Sandbox</dt><dd><span class="sm">Landlock, seccomp, no network, empty environment</span></dd>
+                </dl>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen 8: the notebook editor (ADR 0022) -->
+        <div class="screen" id="s-editor" style="display:grid;gap:12px" hidden>
+          <div class="ph">
+            <div class="crumbs"><span>Platform</span><span class="sep"></span><a href="#go" data-go="capabilities">Capabilities</a><span class="sep"></span><a href="#go" data-go="detection">Detection</a><span class="sep"></span><a href="#go" data-go="notebook" class="mono">bronze-defender-endpoint</a><span class="sep"></span><span>Edit</span></div>
+            <div class="ph-top"><h1>Edit <span class="mono" style="font-family:var(--f-mono);font-weight:600">bronze-defender-endpoint.ipynb</span></h1><div class="actions"><button type="button" class="btn">Open in its own tab ↗</button><button type="button" class="btn">Discard draft…</button><button type="button" class="btn primary">Submit to TEST…</button></div></div>
+            <div class="idline"><span class="ver draft">draft</span><span class="mono">draft/admin1/detection-2026-11-06</span><span class="sm">based on PROD v3 · 2 files changed · saved 14:31</span><span class="chip ai">Claude assisted</span></div>
+          </div>
+          <div class="seal" role="note"><svg aria-hidden="true"><use href="#k-seal"/></svg><div>Saving changes only your draft. Nothing runs in TEST or PROD until you submit it.<br><span>Submit to TEST runs every gate of this notebook: tests at 100 %, scenarios, the read shadow, owner approval if a request changes. Another platform admin promotes it.</span></div></div>
+          <section class="win" data-title="Editor" data-icon="k-code" data-note="VS Code (code-server) with Jupyter · your KNOTS sign-in · idle stop after 15 min" data-active>
+            <div class="ide" id="ide">
+              <nav class="ide-act" aria-label="Editor views"><span class="on" title="Explorer"><svg aria-hidden="true"><use href="#k-doc"/></svg></span><span title="Search"><svg aria-hidden="true"><use href="#k-search"/></svg></span><span title="Source control"><svg aria-hidden="true"><use href="#k-git"/></svg></span><span title="Tests"><svg aria-hidden="true"><use href="#k-list"/></svg></span><span title="Claude"><svg aria-hidden="true"><use href="#k-chat"/></svg></span></nav>
+              <div class="ide-tree" id="ide-tree"></div>
+              <div class="ide-main">
+                <div class="ide-tabs"><span class="on">bronze-defender-endpoint.ipynb ●</span><span>informational-alert-skipped.yaml</span><span>capability.yaml</span></div>
+                <div class="ide-bar"><span>▷ Run all</span><span>↻ Restart</span><span>Outline</span><span class="kern" title="The only kernel this editor has">Kernel: KNOTS sandbox (fixtures)</span></div>
+                <div class="ide-cells" id="ide-cells"></div>
+              </div>
+              <aside class="ide-ai" aria-label="Claude">
+                <div class="ai-h"><svg aria-hidden="true"><use href="#k-chat"/></svg><b>Claude</b><span class="sm">Claude Code · on this draft</span></div>
+                <div class="ai-log" id="ai-log"></div>
+                <div class="ai-in"><div class="box">Ask Claude about this draft…</div><div class="ai-guard"><span class="ver">no web</span><span class="ver">draft files only</span><span class="ver">tests via make nb-test</span></div></div>
+              </aside>
+              <div class="ide-status"><span>⎇ draft/admin1/detection-2026-11-06</span><span>KNOTS sandbox · no network · fixtures only</span><span>Claude · Amazon Bedrock, EU (Frankfurt) · connector ai-assistant</span><span>Python 3.13</span></div>
+            </div>
+          </section>
+          <div class="sm">What the editor cannot reach: the broker, Bronze, Silver and Gold, the TEST tenant, secrets. What Claude cannot do: author or promote a version. The person who accepts an edit is its author; the version shows <b>Claude assisted</b> to the reviewer.</div>
+        </div>
+      </main>
+
+      <div class="scrim" id="scrim" hidden>
+        <section class="win active palette" role="dialog" aria-modal="true" aria-labelledby="pal-t">
+          <div class="tb"><svg class="ic" aria-hidden="true"><use href="#k-search"/></svg><h2 id="pal-t">Search or jump to</h2><span class="ctl"><button type="button" id="pal-close" aria-label="Close search"><svg aria-hidden="true"><use href="#g-close"/></svg></button></span></div>
+          <div class="wb">
+            <div class="p-in"><span class="q">88<span class="caret" aria-hidden="true"></span></span><span class="kbd">Esc</span></div>
+            <div class="p-scope"><span class="kbd">#</span> rules <span class="kbd">@</span> people <span class="kbd">&gt;</span> pages and forms <span style="margin-left:auto">Scope: everything you may open</span></div>
+            <ul class="p-list" role="listbox" aria-label="Results">
+              <li class="h label" role="presentation">Firewall rules</li>
+              <li class="o" role="option" aria-selected="true"><svg aria-hidden="true"><use href="#i-rule"/></svg><span>Rule #88 · Office-Clients → Srv-Finance, SMB<small>FortiGate FG-ZH-CORE · created by FW-REQ-31402 · recertify by 2027-03</small></span><span class="kbd">Enter</span></li>
+              <li class="h label" role="presentation">Work items</li>
+              <li class="o" role="option" aria-selected="false"><svg aria-hidden="true"><use href="#i-item"/></svg><span><span class="mono">FW-REQ-31402</span> Finance clients to Srv-Finance SMB<small>Firewall request · closed 2022 · Network Security</small></span><span></span></li>
+              <li class="o" role="option" aria-selected="false"><svg aria-hidden="true"><use href="#i-item"/></svg><span><span class="mono">FW-CHG-48231</span> Narrow rule #88 to Finance<small>Firewall change · waiting for approval · linked to SEC-INC-48213</small></span><span></span></li>
+              <li class="h label" role="presentation">Entities</li>
+              <li class="o" role="option" aria-selected="false"><svg aria-hidden="true"><use href="#i-entity"/></svg><span>Srv-Finance<small>Zone · FS-ZH01 and 3 more servers</small></span><span></span></li>
+              <li class="h label" role="presentation">Pages and forms in your sidebar</li>
+              <li class="o" role="option" aria-selected="false"><svg aria-hidden="true"><use href="#i-page"/></svg><span>Request a firewall rule<small>Portal</small></span><span></span></li>
+            </ul>
+            <div class="p-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Shift Enter</span> open in side peek</span><span>Nothing here approves, runs or changes a state.</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="caption" id="caption"></div>
+
+  <section class="navmodel" aria-labelledby="nm-h">
+    <h2 id="nm-h">The sidebar per person</h2>
+    <p>The same order for everyone: My work, Compliance, the topic groups with the team queues, then Portal and Platform. A group appears only when the person has something in it. A group opens by default when it holds the person's own teams or the page they are on; the others start folded with their total, and the person's choice is remembered. Each list below is today's menu for that role, regrouped. Create forms moved to the New button and the palette.</p>
+    <div class="menus ws" id="menus" data-mode="light"></div>
+    <div class="map-wrap">
+      <table class="map">
+        <thead><tr><th>Topic group</th><th>Teams in the seed (capability)</th><th>The original sidebar had</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>Detection and response</td><td>SOC L1, SOC L2 (detection); SOC Leads (orchestration); Insider Risk (ueba); Malware Analysis (sandbox)</td><td>SOC L1, SOC L2, Incident Response, Threat Hunting</td><td>Incident Response and Threat Hunting are not teams in the seed</td></tr>
+          <tr><td>Endpoint</td><td>none</td><td>Endpoint Security, Client Engineering</td><td>Hidden until a team exists</td></tr>
+          <tr><td>Network and firewall</td><td>Network Security (firewall_policy)</td><td>Network Security, FW Change Board, NAC Operations</td><td>The FW change board is an approval step today, not a queue</td></tr>
+          <tr><td>Identity</td><td>Identity &amp; Access Management (identity); IT Service Desk (ticketing)</td><td>IAM Operations, AD Admins, Service Desk</td><td>Service Desk has capability "ticketing", so the topic cannot come from the capability</td></tr>
+          <tr><td>Email</td><td>none</td><td>Messaging, Phishing Triage</td><td>Phishing reports go to SOC L1 today</td></tr>
+          <tr><td>Exposure</td><td>Vulnerability Management (ticketing)</td><td>Vulnerability Mgmt, Server Patching, Citrix Platform</td><td>Same "ticketing" capability as Service Desk, but a different topic</td></tr>
+          <tr><td>Compliance</td><td>NIS2 Art. 21 (the only framework, 10 measures); FINMA, ISG, DORA deadlines</td><td>NIS2 measures 10, Reporting deadlines 1</td><td>Matches the data; today's menu says "Control frameworks"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <div><b>Topic is data, not capability.</b> Two "ticketing" teams belong to different topics (Identity and Exposure). So a team needs its own <code>topic</code>, set in the seed and in the routing data, which is a contract change owned by VS-002. Until then the web maps team ids to topics, with "Other" as a visible fallback.</div>
+      <div><b>No access widens.</b> <code>buildMenu</code> still decides every link. The sidebar regroups its output by topic, and <code>menu.test.ts</code> proves per role that the set of pages is unchanged. The only additions are two entry points to routes the role can already open: the portal start page and the create chooser.</div>
+      <div><b>Where things went.</b> Approvals is in My work with its count. Compliance comes right after My work, and the audit trail stays with internal audit. Portal is first for staff and folded last for analysts. Platform reads Capabilities, Pipeline, Topology, Access configuration, Automation rules and Tag catalog, each only for the people who have it today; for auditors it is read only. Create moves to the New button.</div>
+      <div><b>No more Bronze, Silver and Gold headings (ADR 0021).</b> Sources, Connectors and Flows were one product shown three times. They become sections of the capability page, whose Pipeline window is headed Bronze, Silver and Gold. Their old URLs redirect to the capability page of the source or notebook.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const app = document.getElementById("app");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: keep defaults */ } },
+  };
+
+  // ---- Sidebars per person: today's menu for the role, regrouped by topic. ----
+  const L = (label, n, extra) => Object.assign({ label, n }, extra || {});
+  const S = (sub, layer) => ({ sub, layer: layer || "none" });
+  const MYWORK = (o) => ({ id: "mywork", title: "My work", items: o });
+  const COMPL = (extra) => ({ id: "compliance", title: "Compliance", items: [...(extra.before || []), L("NIS2 measures", 10), L("Reporting deadlines", 1), ...(extra.after || [])] });
+  const PORTAL = (open) => ({ id: "portal", title: "Portal", open, items: [L("Start", "new"), L("Report a security issue"), L("Request access"), L("Request a firewall rule"), L("My requests")] });
+  const PLATFORM = (o) => ({ id: "platform", title: "Platform", ro: o.ro, open: o.open, items: o.items });
+  // ADR 0021: Sources, Connectors and Flows become sections of the capability page.
+  const FULL_PLATFORM = (extra) => [L("Capabilities"), L("Pipeline"), L("Topology"), L("Access configuration"), L("Automation rules"), ...(extra || [])];
+  const MENUS = {
+    rkeller: { title: "R. Keller", who: "analyst_l2 + employee · SOC L2, Malware Analysis", today: 17, groups: [
+      MYWORK([L("Assigned to me", 4), L("Approvals", 1), L("Involving me", 3), L("Requested by me", 1), L("Watching", 2), L("Shift handovers")]),
+      COMPL({}),
+      { id: "detection", title: "Detection and response", items: [L("SOC L2", 7), L("Malware Analysis", 1)] },
+      PORTAL(false)], create: "Incident, Threat hunt, Problem, Vulnerability" },
+    avogel: { title: "A. Vogel", who: "analyst_l1 · SOC L1", today: 11, groups: [
+      MYWORK([L("Assigned to me", 2), L("Involving me", 3), L("Requested by me", 1), L("Watching", 2), L("Shift handovers")]),
+      COMPL({}),
+      { id: "detection", title: "Detection and response", items: [L("SOC L1", 9)] }], create: "Incident, Threat hunt, Problem" },
+    pfrei: { title: "P. Frei as SOC lead", who: "analyst_l2 + incident_responder + soc_lead", today: 25, groups: [
+      MYWORK([L("Assigned to me", 4), L("Approvals", 1), L("Involving me", 3), L("Requested by me", 1), L("Watching", 2), L("Shift handovers")]),
+      COMPL({}),
+      { id: "detection", title: "Detection and response", items: [L("SOC L2", 7), L("SOC Leads", 3), L("Insider Risk", 2)] },
+      PLATFORM({ open: false, items: FULL_PLATFORM([L("Tag catalog")]) })], create: "Incident, Threat hunt, Problem, Vulnerability, Advisory, Exception" },
+    msteiner: { title: "M. Steiner", who: "approver · Network Security", today: 14, groups: [
+      MYWORK([L("Assigned to me", 1), L("Approvals", 2), L("Involving me", 3), L("Requested by me", 1), L("Watching", 2)]),
+      COMPL({ after: [S("Owner review"), L("Access configuration")] }),
+      { id: "network", title: "Network and firewall", items: [L("Network Security", 5)] }], create: "Firewall change, Firewall request, Access request, Service request, Finding" },
+    auditor1: { title: "auditor1", who: "auditor · Internal Audit, reads every team", today: 16, groups: [
+      MYWORK([L("Assigned to me"), L("Involving me", 3), L("Requested by me", 1), L("Shift handovers")]),
+      COMPL({ before: [L("Audit trail")], after: [L("Access configuration")] }),
+      { id: "detection", title: "Detection and response", ro: true, open: false, items: [L("SOC L1", 9), L("SOC L2", 7), L("SOC Leads", 3), L("Insider Risk", 2), L("Malware Analysis", 1)] },
+      { id: "network", title: "Network and firewall", ro: true, open: false, items: [L("Network Security", 5)] },
+      { id: "identity", title: "Identity", ro: true, open: false, items: [L("Identity & Access Mgmt", 4), L("IT Service Desk", 6)] },
+      { id: "exposure", title: "Exposure", ro: true, open: false, items: [L("Vulnerability Management", 12)] },
+      PLATFORM({ ro: true, open: false, items: [L("Capabilities"), L("Pipeline"), L("Topology")] })], create: "nothing (read only)" },
+    admin1: { title: "admin1", who: "platform_admin · no business data", today: 8, groups: [
+      PLATFORM({ open: true, items: FULL_PLATFORM() })], create: "nothing" },
+    jmeier: { title: "Jana Meier", who: "employee · Finance", today: 8, groups: [
+      PORTAL(true),
+      MYWORK([L("Approvals"), L("Involving me", 1), L("Requested by me", 2), L("Watching")])], create: "nothing (the portal forms)" },
+  };
+  const SCREENS = {
+    home: { persona: "rkeller", current: null, avatar: "RK", role: "Working as <b>SOC L2</b> · 7 h 12 min" },
+    incident: { persona: "rkeller", current: "SOC L2", avatar: "RK", role: "Working as <b>SOC L2</b> · 7 h 12 min" },
+    palette: { persona: "rkeller", current: "SOC L2", avatar: "RK", role: "Working as <b>SOC L2</b> · 7 h 12 min" },
+    pipeline: { persona: "admin1", current: "Pipeline", avatar: "A1", role: "Working as <b>Platform admin</b>" },
+    capabilities: { persona: "admin1", current: "Capabilities", avatar: "A1", role: "Working as <b>Platform admin</b>" },
+    detection: { persona: "admin1", current: "Capabilities", avatar: "A1", role: "Working as <b>Platform admin</b>" },
+    notebook: { persona: "admin1", current: "Capabilities", avatar: "A1", role: "Working as <b>Platform admin</b>" },
+    editor: { persona: "admin1", current: "Capabilities", avatar: "A1", role: "Working as <b>Platform admin</b>" },
+  };
+  const NAV_GO = { Capabilities: "capabilities", Pipeline: "pipeline" };
+  const SCREEN_IDS = ["home", "incident", "pipeline", "capabilities", "detection", "notebook", "editor"];
+  const CAPTIONS = {
+    home: [["Home, as windows", "Needs you now, My queue, Reporting clocks, the handover and recent items are windows. Fold any of them with _, open one over the page with □, hide a side window with ×; \"Show hidden windows\" brings them back."], ["Topic sidebar", "My work, Compliance, then Detection and response with R. Keller's two teams and their counts. Portal sits folded at the end, because he is staff too."], ["Active window", "The window you last clicked or focused gets the solid green title bar; every other window is grey (decided on 5 November 2026)."]],
+    incident: [["Structure kept", "Header, summary strip, eight context tabs, right rail and activity stay where they are today. Each block is a window you can fold or open over the page."], ["No ×", "On a work item nothing can be hidden: evidence stays on the page. Only fold and open-over-page."], ["Context is never lost", "Breadcrumb Detection and response › SOC L2 › ID, \"3 of 7\" with Previous and Next, SOC L2 marked in the sidebar, linked items in a side peek."]],
+    pipeline: [["The platform view", "Pipeline keeps what belongs to the platform: the backend, seals, retention and evidence. The notebooks moved to the capability pages."], ["A grid, not 120 rows", "Bronze per source and day is one grid: sources down, the last 7 UTC days across, totals on both edges, ▲ where the byte budget dropped payloads."], ["Every source is a link", "Each source name and capability heading opens the capability page, where that product's Bronze and Silver notebooks are."]],
+    capabilities: [["Seven data products", "One row per capability: the Gold datasets it promises, the products feeding it, health with ▲ and words, freshness against the target, and the state of its notebooks."], ["Fetched once", "A product feeds one home capability. UEBA reads Entra ID's Silver from Identity instead of fetching it again."], ["Platform group", "For admin1 the sidebar is one group: Capabilities, Pipeline, Topology, Access configuration and Automation rules. The Bronze, Silver and Gold headings are gone from the sidebar."]],
+    detection: [["The contract first", "What Detection needs, field by field with classification and freshness, is the first window: it is what a bank reviews as \"the data KNOTS needs\"."], ["Bronze, Silver, Gold", "Three columns, literally headed so. One row per product: its Bronze card with health, lag and 7 days of volume, an arrow to its Silver notebook, and every Silver into the one gold.ipynb."], ["Admin only says so", "Connection shows URLs, egress entries and slot names, never a secret, and only to platform admins. Every notebook name opens its notebook page."]],
+    notebook: [["One notebook, one page", "Layer chip, its declared requests as a structural table, the cells read only with outputs cleared, the versions with their gates, and the kernel in counts."], ["The seal is stated", "The page says it plainly: the broker seals every item before the notebook sees it, so a notebook cannot hide a drop."], ["Four-eyes visible", "TEST v4 is admin1's commit, so admin1 cannot promote it; the button says who can."]],
+    editor: [["The real editor", "VS Code (code-server) with the Jupyter extension, inside a KNOTS window under your KNOTS sign-in. □ opens it over the page, and it also opens in its own tab. Its only kernel is the KNOTS sandbox, on the notebook's fixtures."], ["Claude in the editor, within limits", "Claude Code edits the draft: notebook, tests, scenarios. It has no web, no Bronze data and no secrets, and it reaches only the bank's model endpoint. It stays off until a platform admin configures the ai-assistant connector."], ["The gate still decides", "Saving touches only the draft. Submit to TEST runs every gate; another platform admin promotes and sees \"Claude assisted\". Claude is never the author."]],
+    palette: [["Ctrl K, a window too", "The palette is a modal window with the active green bar. It finds rules, work items, entities, and the pages and forms of your sidebar."], ["Only what you may open", "Pages come from your sidebar, hits from GET /search, which the API filters. Titles of classified items follow the same masking as lists."], ["Side peek", "Shift Enter opens the hit next to the current case instead of leaving it."]],
+  };
+  const SWATCHES = {
+    light: [["surface", "#f6f7f9", "base"], ["text", "#14181d", "16.6:1"], ["muted", "#48505a", "7.6:1"], ["green bar", "#0f6b57", "white 6.4:1"], ["grey bar", "#c5cad1", "ink 8.0:1"], ["critical", "#b42318", "6.1:1"], ["bronze", "#86501f", "6.2:1"], ["gold", "#765d00", "5.9:1"]],
+    dark: [["surface", "#272b32", "base"], ["text", "#e8ebee", "11.9:1"], ["muted", "#adb5bf", "6.9:1"], ["green bar", "#5fd3b0", "ink 9.3:1"], ["grey bar", "#3a4049", "ink 7.4:1"], ["critical", "#ff8f85", "6.4:1"], ["bronze", "#d9a06b", "6.2:1"], ["gold", "#e8c860", "8.7:1"]],
+  };
+
+  function groupHtml(persona, g, current, interactive) {
+    const items = g.items;
+    const hasCurrent = items.some((i) => i.label === current);
+    const key = `knots.side.${persona}.${g.id}`;
+    const saved = interactive ? store.get(key) : null;
+    const open = hasCurrent || (saved !== null ? saved === "1" : g.open !== false);
+    const total = items.reduce((s, i) => s + (typeof i.n === "number" ? i.n : 0), 0);
+    const listId = `tg-${interactive ? "app" : "m"}-${persona}-${g.id}`;
+    let li = "";
+    for (const it of items) {
+      if (it.sub) { li += `<li class="sub" data-layer="${it.layer}" role="presentation">${esc(it.sub)}</li>`; continue; }
+      const cur = it.label === current ? ' aria-current="page"' : "";
+      const n = it.n === "new" ? '<span class="n new">new entry</span>' : typeof it.n === "number" ? `<span class="n">${it.n}</span>` : "";
+      const go = interactive && NAV_GO[it.label] ? ` data-go="${NAV_GO[it.label]}"` : "";
+      li += `<li><a href="#nav"${cur}${go}><span>${esc(it.label)}</span>${n}</a></li>`;
+    }
+    return `<div class="tg"><button type="button" class="tg-h" aria-expanded="${open}" aria-controls="${listId}" data-key="${interactive ? key : ""}"><svg class="chev" aria-hidden="true"><use href="#chev"/></svg>${esc(g.title)}${g.ro ? '<span class="ro">read only</span>' : ""}${total ? `<span class="tot">${total}</span>` : ""}</button><ul id="${listId}"${open ? "" : " hidden"}>${li}</ul></div>`;
+  }
+  function sidebarHtml(persona, current, interactive) {
+    return MENUS[persona].groups.map((g) => groupHtml(persona, g, current, interactive)).join("");
+  }
+  function wireGroups(root) {
+    root.querySelectorAll(".tg-h").forEach((b) => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+      if (b.dataset.key) store.set(b.dataset.key, open ? "1" : "0");
+    }));
+  }
+  function renderSide(screen) {
+    const cfg = SCREENS[screen];
+    const side = document.getElementById("side");
+    side.innerHTML = sidebarHtml(cfg.persona, cfg.current, true);
+    wireGroups(side);
+  }
+  function renderMenus() {
+    const root = document.getElementById("menus");
+    root.innerHTML = Object.keys(MENUS).map((p) => {
+      const m = MENUS[p];
+      const links = m.groups.reduce((s, g) => s + g.items.filter((i) => !i.sub).length, 0);
+      return `<article class="menu-card"><h3>${esc(m.title)}</h3><div class="who">${esc(m.who)}</div><nav class="side" style="border:1px solid var(--lo2)" aria-label="Sidebar of ${esc(m.title)}">${sidebarHtml(p, null, false)}</nav><div class="cnt">New ▾ ${esc(m.create)}<br>today ${m.today} entries · proposed ${links} in ${m.groups.length} groups, folded groups show their total</div></article>`;
+    }).join("");
+    wireGroups(root);
+  }
+
+  // ---- Capabilities as data products (ADR 0021). Fictional demo world, counts only. ----
+  const DAYS = ["Fr 30 Oct", "Sa 31", "Su 1 Nov", "Mo 2", "Tu 3", "We 4", "Th 5"];
+  const DAY_F = [1.0, 0.56, 0.5, 1.04, 1.1, 0.97, 0.6]; // Th 5 Nov is today, so far
+  const TODAY = 6;
+  const n0 = (n) => n.toLocaleString("en-US");
+  const fmtK = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e5 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n));
+  const SRC = [
+    { id: "defender-endpoint", name: "Defender for Endpoint", cap: "Detection", base: 3400, last: "14:32:01", lag: "9 s", req: "5 query kinds", bv: "v3", bt: "v4", sv: "v2", host: "mde", path: "/mde/api", rej: 0 },
+    { id: "defender-xdr", name: "Defender XDR", cap: "Detection", base: 12400, last: "14:31:24", lag: "38 s", bv: "v1", sv: "v1", st: "v2", host: "xdr", path: "/graph/defender-xdr/v1.0/security", rej: 20, ign: 430 },
+    { id: "sentinel", name: "Sentinel", cap: "Detection", base: 2100, last: "14:30:50", lag: "1 min 12 s", bv: "v1", sv: "v3", host: "sentinel", path: "/sentinel/v1", rej: 1 },
+    { id: "defender-office", name: "Defender for Office", cap: "Detection", base: 8900, last: "14:29:58", lag: "2 min 04 s", req: "3 query kinds", bv: "v2", sv: "v2", host: "mdo", path: "/o365/api/v1.0/activity/feed · /mdo/api", drops: [4], rej: 3 },
+    { id: "entra-id-protection", name: "Entra ID Protection", cap: "Detection", base: 640, last: "14:31:41", lag: "21 s", bv: "v1", sv: "v1", host: "idp", path: "/graph/entra-id-protection/v1.0/identityProtection", rej: 0 },
+    { id: "fortianalyzer", name: "FortiAnalyzer", cap: "Detection", base: 48200, last: "14:25:21", lag: "6 min 40 s", warn: "lag over the 5 min target · slow pages", bv: "v2", sv: "v4", host: "faz", path: "/fortianalyzer/api/v2", drops: [3, 4], rej: 12 },
+    { id: "dlp-gateway", name: "DLP gateway", cap: "Detection", base: 310, last: "14:31:48", lag: "14 s", bv: "v1", sv: "v1", host: "dlp", path: "/dlp/api/v1", rej: 0 },
+    { id: "report-phishing", name: "Report phishing", cap: "Detection", base: 42, last: "14:27:12", lag: "48 s", bv: "v1", sv: "v2", host: "phishreport", path: "/report-phishing/api/v1", rej: 0 },
+    { id: "threat-intel", name: "Threat intelligence", cap: "Detection", base: 1200, last: "14:10:03", lag: "22 min", lagNote: "the feed publishes hourly", req: "1 query kind", bv: "v1", sv: "v1", host: "ti", path: "/ti/api/v1", rej: 0 },
+    { id: "active-directory", name: "Active Directory", cap: "Identity", base: 5200, rej: 0 },
+    { id: "entra-id", name: "Entra ID", cap: "Identity", base: 21800, rej: 4, note: "also read by UEBA" },
+    { id: "citrix", name: "Citrix", cap: "Identity", base: 2900, rej: 0 },
+    { id: "fortigate", name: "FortiGate", cap: "Firewall policy", base: 96400, drops: [4], rej: 6 },
+    { id: "fortinac", name: "FortiNAC", cap: "Firewall policy", base: 1800, rej: 0 },
+    { id: "anyrun", name: "ANY.RUN", cap: "Sandbox", base: 120, rej: 0 },
+    { id: "servicenow-cmdb", name: "ServiceNow CMDB", cap: "Ticketing", base: 950, rej: 0 },
+    { id: "tenable", name: "Tenable", cap: "Ticketing", base: 4300, rej: 2 },
+  ];
+  SRC.forEach((s, k) => {
+    s.days = DAY_F.map((f, i) => Math.max(1, Math.round(s.base * f * (1 + (((k * 7 + i * 13) % 9) - 4) / 100))));
+    s.in24 = Math.round(s.base * 0.98);
+    s.out24 = s.in24 - s.rej - (s.ign || Math.round(s.in24 * 0.004));
+  });
+  const capLink = (cap, text) => `<a class="lnk" href="#go"${cap === "Detection" ? ' data-go="detection"' : ""}>${esc(text || cap)}</a>`;
+  const nbLink = (name, go) => `<a class="lnk nbk" href="#go"${go ? ` data-go="${go}"` : ""}>${esc(name)}</a>`;
+  const health = (kind, word) => `<span class="hl ${kind}">${esc(word)}</span>`;
+
+  function renderCapabilities() {
+    const CAPS = [
+      { name: "Detection", teams: "SOC L1, SOC L2", ds: ["alerts", "detection_events", "indicators"], feeds: SRC.filter((s) => s.cap === "Detection").map((s) => s.name), h: ["warn", "Degraded", "FortiAnalyzer lag 6 min 40 s"], fr: ["alerts", "6 min 40 s", "5 min", 1], nb: [30, "3 newer in TEST"] },
+      { name: "Identity", teams: "Identity & Access Management", ds: ["identities", "memberships", "sessions"], feeds: ["Active Directory", "Entra ID", "Citrix"], h: ["ok", "OK"], fr: ["identities", "4 min", "15 min"], nb: [22] },
+      { name: "Firewall policy", teams: "Network Security", ds: ["firewall_rules", "zones", "nac_hosts"], feeds: ["FortiGate", "FortiNAC"], h: ["ok", "OK"], fr: ["firewall_rules", "6 min", "15 min"], nb: [14, "1 newer in TEST"] },
+      { name: "UEBA", teams: "Insider Risk", ds: ["user_activity", "peer_baselines"], feeds: ["Entra ID (its Silver, from Identity)", "Azure Databricks lakehouse (optional, not enabled)"], h: ["warn", "Degraded", "peer_baselines 2 h late"], fr: ["peer_baselines", "26 h", "24 h", 1], nb: [2, "1 in TEST only"] },
+      { name: "Sandbox", teams: "Malware Analysis", ds: ["sample_verdicts"], feeds: ["ANY.RUN"], h: ["ok", "OK"], fr: ["sample_verdicts", "3 min", "10 min"], nb: [5] },
+      { name: "Ticketing", teams: "IT Service Desk, Vulnerability Management", ds: ["services", "vulnerabilities"], feeds: ["ServiceNow CMDB", "Tenable"], h: ["ok", "OK"], fr: ["services", "12 min", "1 h"], nb: [9] },
+      { name: "Orchestration", teams: "SOC Leads", ds: [], feeds: [], h: ["off", "No datasets"], fr: null, nb: [0] },
+    ];
+    const rows = CAPS.map((c) => {
+      const ds = c.ds.length ? c.ds.map((d) => `<span class="ds">${esc(d)}</span>`).join("") : '<span class="sm">none: it works on KNOTS\' own work items</span>';
+      const feeds = c.feeds.length ? `<span class="sm"><b>${c.feeds.length}</b> · </span>${esc(c.feeds.join(", "))}` : '<span class="sm">no products</span>';
+      const h = health(c.h[0], c.h[1]) + (c.h[2] ? `<span class="why">${esc(c.h[2])}</span>` : "");
+      const fr = c.fr ? `<span class="mono" style="white-space:nowrap">${esc(c.fr[1])}</span> <span class="sm" style="white-space:nowrap">/ target ${esc(c.fr[2])}</span><span class="why"><span class="mono">${esc(c.fr[0])}</span>${c.fr[3] ? " " + health("warn", "Late") : ""}</span>` : '<span class="sm">—</span>';
+      const nb = c.nb[0] ? `<span class="ver">${c.nb[0]} in PROD</span>${c.nb[1] ? ` <span class="ver test">${esc(c.nb[1])}</span>` : ""}` : '<span class="sm">no notebooks</span>';
+      return `<tr><td data-l="Capability">${c.name === "Detection" ? `<a class="lnk capname" href="#go" data-go="detection">${esc(c.name)}</a>` : `<a class="lnk capname" href="#go">${esc(c.name)}</a>`}<span class="why">${esc(c.teams)}</span></td><td data-l="Gold datasets">${ds}</td><td data-l="Products feeding it">${feeds}</td><td data-l="Health">${h}</td><td data-l="Freshness against target">${fr}</td><td data-l="Notebooks">${nb}</td></tr>`;
+    }).join("");
+    document.getElementById("cap-table").innerHTML = `<thead><tr><th>Capability</th><th>Gold datasets</th><th>Products feeding it</th><th>Health</th><th>Freshness against target</th><th>Notebooks</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function renderDetection() {
+    const CONTRACT = [
+      { name: "alerts", what: "Today's Signal: one record per product alert or KNOTS detection.", fr: ["6 min 40 s", "5 min", "worst source FortiAnalyzer"], ents: "user, device, ip, domain, file, mail",
+        f: [["id", "uuid", "internal"], ["sourceId", "connector id", "internal"], ["externalId", "str ≤ 200", "internal"], ["kind", "SignalKind", "internal"], ["severity", "SignalSeverity", "internal"], ["title", "str ≤ 300", "confidential"], ["observedAt", "datetime", "internal"], ["entityRefs", "entity id[]", "confidential"], ["ticketId", "ticket id?", "internal"]], more: "and receivedAt, disposition, classification, testing" },
+      { name: "detection_events", what: "The events the KNOTS Simple Detection rules read.", fr: ["18 s", "5 min"], ents: "user, device, process, file, ip",
+        f: [["id", "str", "internal"], ["sourceId", "connector id", "internal"], ["kind", "str", "internal"], ["occurredAt", "datetime", "internal"], ["entityRefs", "entity id[]", "confidential"], ["payload", "object", "cid"]], more: "payload is capped per source by its classification" },
+      { name: "indicators", what: "Indicators of compromise from the TI platform and the products.", fr: ["22 min", "1 h"], ents: "ip, domain, url, file",
+        f: [["value", "str ≤ 2048", "confidential"], ["type", "ip | domain | url | sha256", "internal"], ["confidence", "int 0–100", "internal"], ["tlp", "TLP", "internal"], ["firstSeen", "datetime", "internal"], ["expiresAt", "datetime?", "internal"], ["sourceRef", "connector id", "internal"]] },
+    ];
+    const CLS = { internal: "Internal", confidential: "Confidential", cid: "CID" };
+    document.getElementById("contract").innerHTML = CONTRACT.map((d) => {
+      const late = d.fr[2];
+      const fresh = `<div class="fresh"><span class="label">Freshness</span><span class="mono"><b>${esc(d.fr[0])}</b></span><span class="sm">target ${esc(d.fr[1])}</span>${late ? health("warn", "Late") : health("ok", "Within")}${late ? `<span class="sm">${esc(late)}</span>` : ""}</div>`;
+      const rows = d.f.map(([n, t, c]) => `<tr><td class="mono">${esc(n)}</td><td class="mono">${esc(t)}</td><td><span class="chip cls" data-cls="${c}">${CLS[c]}</span></td></tr>`).join("");
+      return `<div class="dsbox"><h3>${esc(d.name)}</h3><span class="sm">${esc(d.what)}</span>${fresh}<div class="tbl-wrap"><table class="dt tight"><thead><tr><th>Field</th><th>Type</th><th>Classification</th></tr></thead><tbody>${rows}</tbody></table></div><span class="sm">Entities: ${esc(d.ents)}${d.more ? ` · ${esc(d.more)}` : ""}</span></div>`;
+    }).join("");
+
+    // Pipeline: one row per product, Bronze → Silver, every Silver → the one Gold notebook.
+    const det = SRC.filter((s) => s.cap === "Detection");
+    const arrow = (cls, r) => `<div class="arr ${cls}" style="--r:${r}" aria-hidden="true"><svg><use href="#k-arrow"/></svg></div>`;
+    let html = `<div class="pl-h b"><h3>Bronze</h3><span class="sm">As each product sent it, sealed by the broker. Items per UTC day, Fr 30 Oct to Th 5 Nov (dashed: today so far); ▲ the budget dropped payloads.</span></div>` +
+      `<div class="pl-h s"><h3>Silver</h3><span class="sm">Records of the Silver schemas, one notebook per source. Last 24 hours.</span></div>` +
+      `<div class="pl-h g"><h3>Gold</h3><span class="sm">The capability's datasets, checked strictly against the contract.</span></div>`;
+    det.forEach((s, k) => {
+      const r = k + 2;
+      const max = Math.max(...s.days);
+      const cells = s.days.map((v, i) => {
+        const drop = (s.drops || []).includes(i);
+        return `<span class="${drop ? "drop" : ""}${i === TODAY ? " today" : ""}" style="--h:${Math.round((v / max) * 100)}%" title="${DAYS[i]}: ${n0(v)} items${drop ? ", budget dropped payloads" : ""}">${fmtK(v)}</span>`;
+      }).join("");
+      const drops = (s.drops || []).map((i) => DAYS[i]).join(", ");
+      const go = s.id === "defender-endpoint" ? "notebook" : "";
+      html += `<div class="bz" id="bz-${s.id}" style="--r:${r}"><div class="card${s.warn ? " warn" : ""}">` +
+        `<div class="top"><h4>${esc(s.name)}</h4>${s.warn ? health("warn", "Degraded") : health("ok", "Healthy")}</div>` +
+        `<div class="nums">last item ${s.last} UTC · lag ${s.lag}${s.lagNote ? ` (${esc(s.lagNote)})` : ""}${s.warn ? `<br>${esc(s.warn)}` : ""}</div>` +
+        `<div class="strip7" role="img" aria-label="${esc(s.name)} items per UTC day: ${s.days.map((v, i) => `${DAYS[i]} ${n0(v)}`).join(", ")}${drops ? `; budget dropped payloads on ${drops}` : ""}">${cells}</div>` +
+        `<div class="nbl">${nbLink(`bronze-${s.id}.ipynb`, go)}<span>scheduled · every 5 s</span><span class="ver">PROD ${s.bv}</span>${s.bt ? `<span class="ver test">TEST ${s.bt}</span>` : ""}</div>` +
+        (s.req ? `<div class="nbl">${nbLink(`bronze-${s.id}-requests.ipynb`)}<span>on demand · ${esc(s.req)}</span><span class="ver">PROD v1</span></div>` : "") +
+        `</div></div>` + arrow("a1", r) +
+        `<div class="sv" style="--r:${r}"><div class="card"><div class="nbl">${nbLink(`silver-${s.id}.ipynb`)}<span class="ver">PROD ${s.sv}</span>${s.st ? `<span class="ver test">TEST ${s.st}</span>` : ""}</div>` +
+        `<div class="nums">in ${n0(s.in24)} · out ${n0(s.out24)} · rejected ${s.rej}</div>${s.st ? '<span class="sm">TEST v2 waits for another admin</span>' : ""}</div></div>` + arrow("a2", r);
+    });
+    const rx = det.length + 2;
+    html += `<div class="bz" style="--r:${rx}"><div class="card ghost"><div class="top"><h4>Entra ID</h4><span class="chip">Identity</span></div><span class="sm">Fetched once, in its home capability: ${nbLink("bronze-entra-id.ipynb")} runs in Identity, never here.</span></div></div>` + arrow("a1", rx) +
+      `<div class="sv" style="--r:${rx}"><div class="card ghost"><div class="nbl">${nbLink("silver-entra-id.ipynb")}<span class="chip">Identity</span></div><div class="nums">risk detections, read as an input</div></div></div>` + arrow("a2", rx);
+    html += `<div class="gd" style="--span:${det.length + 1}"><div class="card gold-card">` +
+      `<div class="nbl">${nbLink("gold.ipynb")}<span class="ver">PROD v5</span></div>` +
+      `<span class="sm">Reads the 9 Silver datasets on the left and Identity's silver-entra-id. Emits only the contract's datasets.</span>` +
+      `<span class="label">Emits, last 24 hours</span>` +
+      `<dl class="emit"><dt>alerts</dt><dd>3,914</dd><dt>detection_events</dt><dd>61,907</dd><dt>indicators</dt><dd>1,204</dd><dt style="font-family:inherit;font-weight:400">rejected by the contract</dt><dd>0</dd></dl>` +
+      `<span class="label">Read by KNOTS code</span>` +
+      `<div class="chain"><span><b>Correlation</b> · alerts into cases</span><i aria-hidden="true">↓</i><span><b>Routing</b> · to SOC L1 and SOC L2</span><i aria-hidden="true">↓</i><span><b>Work items</b> · 37 opened or joined</span></div>` +
+      `<span class="label">Read by a Decide notebook</span>` +
+      `<div class="nbl">${nbLink("decide-detection_rules.ipynb")}<span>reads detection_events · 4 detections</span></div>` +
+      `</div></div>`;
+    document.getElementById("pl").innerHTML = html;
+
+    document.getElementById("decide").innerHTML =
+      `<div class="vcard"><div class="top">${nbLink("decide-detection_rules.ipynb")}<span class="ver">PROD v7</span>${health("ok", "Canary passing")}</div>` +
+      `<span class="sm">KNOTS Simple Detection · decision point <span class="mono">detection_rules</span> · used while the detect step is built in</span>` +
+      `<dl class="kv"><dt>Commit</dt><dd class="mono">a41c9e2 · admin1, promoted by admin2 on 29 Oct</dd><dt>Canary</dt><dd>every 15 min · last 14:30 UTC</dd><dt>Rules</dt><dd class="mono">vs-builtin-0001 to 0003</dd><dt>Last 24 h</dt><dd class="mono">61,907 events · 4 detections · 0 fallbacks</dd></dl></div>` +
+      `<div class="vcard test"><div class="top"><span class="ver test">TEST v8</span><b>a newer version</b></div>` +
+      `<dl class="kv"><dt>Commit</dt><dd class="mono">9d03f7b · admin1</dd><dt>Change</dt><dd>adds one rule, vs-builtin-0004</dd><dt>Test</dt><dd>${health("ok", "passed")} <span class="mono">coverage 100 %</span></dd><dt>Scenarios</dt><dd class="mono">3 of 3 passed</dd><dt>Decision shadow</dt><dd class="mono">3 of 3 batches reviewed · 0 changed · 1 new</dd></dl>` +
+      `<div class="actions"><button type="button" class="btn" disabled aria-describedby="dec-why">Promote to PROD…</button><span class="sm" id="dec-why">admin1 wrote v8; another platform admin promotes it</span></div></div>` +
+      `<div class="vcard" style="grid-column:1/-1"><div class="top">${nbLink("decide-phishing_triage.ipynb")}<span class="ver">PROD v2</span>${health("ok", "Canary passing")}<span class="sm">KNOTS Simple Phishing Triage · decision point <span class="mono">phishing_triage</span> · fails closed (unknown) without it</span></div></div>`;
+
+    const ACT = [
+      ["endpoint.isolate", "Isolate device", "defender-endpoint", "isolate", "high", "5 devices per run", "v2"],
+      ["endpoint.release_isolation", "Release device from isolation", "defender-endpoint", "release_isolation", "medium", "5 devices per run", "v1"],
+      ["endpoint.block_ioc", "Block indicator", "defender-endpoint", "block_ioc", "medium", "no ceiling in the kind", "v1"],
+      ["endpoint.live_response", "Run live response commands", "defender-endpoint", "live_response", "high", "1 device · timeout 120 s", "v1"],
+      ["mail.purge", "Purge mail from mailboxes", "defender-office", "purge", "high", "50 mailboxes per run", "v1"],
+      ["mail.block_sender", "Block sender", "defender-office", "block_sender", "medium", "no ceiling in the kind", "v1"],
+    ];
+    document.getElementById("act").innerHTML = `<thead><tr><th>Action kind</th><th>Notebook</th><th>Risk class</th><th>Dry run</th><th>Blast radius</th><th>Version</th></tr></thead><tbody>` +
+      ACT.map(([id, t, src, a, risk, blast, v]) => `<tr><td data-l="Action kind"><span class="mono">${id}</span><span class="why">${esc(t)}</span></td><td data-l="Notebook">${nbLink(`act-${src}-${a}.ipynb`)}</td><td data-l="Risk class"><span class="chip sev" data-sev="${risk}">${risk === "high" ? "High" : "Medium"}</span></td><td data-l="Dry run">native<span class="why">the product's own</span></td><td data-l="Blast radius">${esc(blast)}</td><td data-l="Version"><span class="ver">PROD ${v}</span></td></tr>`).join("") + `</tbody>`;
+
+    document.getElementById("conn").innerHTML = `<thead><tr><th>Product</th><th>Instance base URL</th><th>Egress allowlist</th><th>Secret slots</th><th>Enabled</th></tr></thead><tbody>` +
+      det.map((s) => `<tr><td data-l="Product">${esc(s.name)}<span class="why mono">${s.id}</span></td><td data-l="Instance base URL"><span class="mono" style="overflow-wrap:anywhere">https://${s.host}.privatbank.example</span><span class="why mono" style="overflow-wrap:anywhere">${esc(s.path)}</span></td><td data-l="Egress allowlist"><span class="mono">${s.host}.privatbank.example:443</span><span class="why">TLS</span></td><td data-l="Secret slots"><span class="mono">api-token</span><span class="why mono">→ ${s.id}/api-token</span></td><td data-l="Enabled">${health("ok", "Enabled")}</td></tr>`).join("") + `</tbody>`;
+  }
+
+  function renderNotebook() {
+    const tp = "{{ page.size }}";
+    document.getElementById("reqs").innerHTML = `<thead><tr><th>Request</th><th>Method</th><th>Path template, under /mde/api</th><th>Effect</th><th>Paging</th><th>Envelope</th></tr></thead><tbody>` +
+      [["health", "GET", "/health", "—", "model health_report"],
+       ["alerts", "GET", `/alerts?since={{ cursor.since | iso8601 }}&top=${tp}`, "next_link · keeps since, until, skip, top · same path only", "list value · next @odata.nextLink"],
+       ["machines", "GET", `/machines?top=${tp}`, "next_link · keeps since, until, skip, top · same path only", "list value · next @odata.nextLink"]]
+        .map(([n, m, p, pg, env]) => `<tr><td data-l="Request" class="mono"><b>${n}</b></td><td data-l="Method" class="mono">${m}</td><td data-l="Path template" class="mono" style="overflow-wrap:anywhere">${esc(p)}</td><td data-l="Effect">read</td><td data-l="Paging" class="sm">${esc(pg)}</td><td data-l="Envelope" class="sm">${esc(env)}</td></tr>`).join("") + `</tbody>`;
+    const c = (s) => `<span class="tok-c">${s}</span>`, k = (s) => `<span class="tok-k">${s}</span>`, q = (s) => `<span class="tok-s">${s}</span>`;
+    const cells = [
+      { md: `<b>Defender for Endpoint · scheduled intake</b>New alerts on every tick, the machine inventory every 5 minutes. No network and no secrets here: the broker sends the declared requests and keeps the cursor.` },
+      { tag: "parameters", code: `${c("# parameters")}\ninventory_every = 60  ${c("# ticks: the machines every 5 minutes")}` },
+      { code: `${k("import")} knots\n\n${k("for")} page ${k("in")} knots.fetch(${q('"alerts"')}, since=knots.cursor()):\n    knots.advance(page.until)` },
+      { code: `${k("if")} knots.tick() % inventory_every == 0:\n    ${k("for")} page ${k("in")} knots.fetch(${q('"machines"')}):\n        knots.advance(page.until, cursor=${q('"machines"')})` },
+    ];
+    document.getElementById("cells").innerHTML = cells.map((x) => x.md
+      ? `<div class="cell"><span class="pr"></span><div class="md">${x.md}</div></div>`
+      : `<div class="cell"><span class="pr">In [ ]:</span><div>${x.tag ? `<div class="tagrow"><span class="ver">tag: ${x.tag}</span></div>` : ""}<pre><code>${x.code}</code></pre></div></div>`).join("") +
+      `<span class="sm">4 cells · imports: knots only · no magics, no shell escapes</span>`;
+    document.getElementById("versions").innerHTML =
+      `<div class="vcard"><div class="top"><span class="ver">PROD v3</span>${health("ok", "Canary passing")}</div><dl class="kv"><dt>Commit</dt><dd class="mono">4f2a9c1</dd><dt>Author</dt><dd>admin1</dd><dt>Promoted by</dt><dd>admin2 · 29 Oct 2026</dd><dt>Test</dt><dd class="mono">coverage 100 %</dd><dt>Scenarios</dt><dd><span class="mono">2 of 2 passed</span><span class="why mono">laptop-zh-0412-alert, cursor-past-the-alert</span></dd><dt>Read shadow</dt><dd class="mono">3 batches · counts equal</dd></dl></div>` +
+      `<div class="vcard test"><div class="top"><span class="ver test">TEST v4</span><b>waiting for promotion</b></div><dl class="kv"><dt>Commit</dt><dd class="mono">9e1d7b0</dd><dt>Author</dt><dd>admin1 · deployed 4 Nov</dd><dt>Promoter</dt><dd>not yet: another platform admin</dd><dt>Requests</dt><dd>unchanged (structural diff empty)</dd><dt>Test</dt><dd class="mono">coverage 100 %</dd><dt>Scenarios</dt><dd class="mono">2 of 2 passed</dd><dt>Read shadow</dt><dd><span class="mono">3 of 3 batches reviewed</span><span class="why mono">3,331 items = 3,331 in PROD</span></dd></dl><div class="actions"><button type="button" class="btn" disabled aria-describedby="nb-why">Promote to PROD…</button><span class="sm" id="nb-why">admin1 wrote v4, so another platform admin (admin2) promotes it</span></div></div>` +
+      `<div class="vcard"><div class="top"><span class="ver draft">draft</span><b>in the editor</b><span class="chip ai">Claude assisted</span></div><dl class="kv"><dt>Branch</dt><dd class="mono">draft/admin1/detection-2026-11-06</dd><dt>Commit</dt><dd class="mono">c03a5f2</dd><dt>Author</dt><dd>admin1 <span class="sm">· accepted 1 edit by Claude</span></dd><dt>Requests</dt><dd><span class="mono">alerts</span> gains a filter<span class="why mono">$filter=severity ne 'Informational'</span></dd><dt>Gates</dt><dd>not run yet: submit to TEST first; the read shadow will show the lower counts</dd></dl><div class="actions"><a class="btn" href="#go" data-go="editor">Open the draft</a><button type="button" class="btn">Submit to TEST…</button></div></div>`;
+  }
+
+
+  function renderEditor() {
+    const tree = [
+      [0, "DETECTION · DRAFT", "h"], [0, "capability.yaml"], [0, "bronze-defender-endpoint.ipynb", "m", true], [0, "bronze-defender-endpoint-requests.ipynb"],
+      [0, "silver-defender-endpoint.ipynb"], [0, "gold.ipynb"], [0, "tests/"], [1, "test_bronze_defender_endpoint.py"], [0, "scenarios/"],
+      [1, "laptop-zh-0412-alert.yaml"], [1, "cursor-past-the-alert.yaml"], [1, "informational-alert-skipped.yaml", "u"], [0, "fixtures/"], [1, "defender-endpoint-alerts.jsonl"]];
+    document.getElementById("ide-tree").innerHTML = tree.map(([d, n, f, sel]) => f === "h" ? `<h3>${esc(n)}</h3>`
+      : `<li style="--d:${d}"${sel ? ' class="sel"' : ""}><span>${esc(n)}</span>${f === "m" ? '<span class="m" title="Modified">M</span>' : f === "u" ? '<span class="u" title="New">U</span>' : ""}</li>`)
+      .reduce((acc, x) => x.startsWith("<h3") ? acc + x + "<ul>" : acc + x, "") + "</ul>";
+    const c = (x) => `<span class="tok-c">${x}</span>`, k = (x) => `<span class="tok-k">${x}</span>`, q = (x) => `<span class="tok-s">${x}</span>`;
+    const del = (x) => `<span class="dl del"><i aria-hidden="true">−</i>${x}</span>`, add = (x) => `<span class="dl add"><i aria-hidden="true">+</i>${x}</span>`, ctx = (x) => `<span class="dl"><i aria-hidden="true"> </i>${x}</span>`;
+    const meta = [ctx(`${q('"alerts"')}: {`), ctx(`  ${q('"method"')}: ${q('"GET"')},`), ctx(`  ${q('"path"')}: ${q('"/alerts"')},`), ctx(`  ${q('"query"')}: {`),
+      ctx(`    ${q('"since"')}: ${q('"{{ cursor.since | iso8601 }}"')},`), del(`    ${q('"top"')}: ${q('"{{ page.size }}"')}`), add(`    ${q('"top"')}: ${q('"{{ page.size }}"')},`),
+      add(`    ${q('"$filter"')}: ${q(`"severity ne 'Informational'"`)}`), ctx("  }"), ctx("}")].join("");
+    document.getElementById("ide-cells").innerHTML =
+      `<div class="cell"><span class="pr">meta</span><div><div class="tagrow"><span class="ver" style="white-space:normal">metadata.knots.requests · changed by Claude, accepted by admin1</span></div><pre class="diff"><code>${meta}</code></pre></div></div>` +
+      `<div class="cell"><span class="pr"></span><div class="md"><b>Defender for Endpoint · scheduled intake</b>New alerts on every tick, the machine inventory every 5 minutes. No network and no secrets here: the broker sends the declared requests and keeps the cursor.</div></div>` +
+      `<div class="cell"><span class="pr">[1]:</span><div><div class="tagrow"><span class="ver">tag: parameters</span></div><pre><code>${c("# parameters")}\ninventory_every = 60  ${c("# ticks: the machines every 5 minutes")}</code></pre></div></div>` +
+      `<div class="cell focus"><span class="pr">[2]:</span><div><pre><code>${k("import")} knots\n\n${k("for")} page ${k("in")} knots.fetch(${q('"alerts"')}, since=knots.cursor()):\n    knots.advance(page.until)</code></pre><div class="out">replayed from fixtures/defender-endpoint-alerts.jsonl · 3 pages · 1,167 items · requests sent: alerts × 3, all declared · cursor → 2026-10-28T09:14Z · 0.21 s</div></div></div>` +
+      `<div class="cell"><span class="pr">[ ]:</span><div><pre><code>${k("if")} knots.tick() % inventory_every == 0:\n    ${k("for")} page ${k("in")} knots.fetch(${q('"machines"')}):\n        knots.advance(page.until, cursor=${q('"machines"')})</code></pre></div></div>`;
+    document.getElementById("ai-log").innerHTML =
+      `<div class="ai-msg me"><span class="who">admin1</span><div class="body">Skip informational alerts at the source. The cursor must behave exactly as before.</div></div>` +
+      `<div class="ai-msg"><span class="who">Claude</span><div class="body">I'll filter in the declared <span class="mono">alerts</span> request, so the broker sends fewer items and the notebook code stays as it is.</div></div>` +
+      `<div class="ai-tool">✎ bronze-defender-endpoint.ipynb · metadata.knots.requests.alerts.query + $filter</div>` +
+      `<div class="ai-tool">✚ scenarios/informational-alert-skipped.yaml</div>` +
+      `<div class="ai-tool">▷ make nb-test · 14 passed · coverage 100 % · 3 of 3 scenarios</div>` +
+      `<div class="ai-msg"><span class="who">Claude</span><div class="body">Done. The cursor still advances to <span class="mono">page.until</span>, and the scenario proves an informational alert is not fetched. This changes a request, so TEST's read shadow will show lower counts than PROD and the owner of Defender must approve. I can't check the live tenant from here: this editor has no route to it.</div><div class="actions"><button type="button" class="btn" disabled>Accepted by admin1</button><span class="sm">commit c03a5f2 · Assisted-by: Claude</span></div></div>`;
+  }
+
+  function renderPipeline() {
+    const caps = ["Detection", "Identity", "Firewall policy", "Sandbox", "Ticketing"];
+    const head = `<thead><tr><th>Source</th>${DAYS.map((d, i) => `<th class="${i === TODAY ? "today" : ""}">${d}${i === TODAY ? "<br>today" : ""}</th>`).join("")}<th class="tot">7 days</th></tr></thead>`;
+    let body = "";
+    const dayTot = DAYS.map(() => 0);
+    for (const cap of caps) {
+      const list = SRC.filter((s) => s.cap === cap);
+      body += `<tbody><tr class="cap"><th colspan="9" scope="rowgroup">${capLink(cap, cap + " ›")} <span class="sm">${list.length} source${list.length === 1 ? "" : "s"}</span></th></tr>`;
+      for (const s of list) {
+        const tot = s.days.reduce((a, b) => a + b, 0);
+        s.days.forEach((v, i) => { dayTot[i] += v; });
+        body += `<tr><th scope="row">${capLink(cap, s.name)}</th>${s.days.map((v, i) => { const drop = (s.drops || []).includes(i); return `<td class="${drop ? "drop" : ""}${i === TODAY ? " today" : ""}" title="${esc(s.name)}, ${DAYS[i]}: ${n0(v)} items${drop ? ", budget dropped payloads" : ""}">${fmtK(v)}</td>`; }).join("")}<td class="tot" title="${n0(tot)}">${fmtK(tot)}</td></tr>`;
+      }
+      body += `</tbody>`;
+    }
+    const all = dayTot.reduce((a, b) => a + b, 0);
+    body += `<tbody><tr class="tot"><th scope="row">All 17 sources</th>${dayTot.map((v, i) => `<td class="${i === TODAY ? "today" : ""}" title="${n0(v)}">${fmtK(v)}</td>`).join("")}<td title="${n0(all)}">${fmtK(all)}</td></tr></tbody>`;
+    document.getElementById("g7").innerHTML = head + body;
+    document.getElementById("sg24").innerHTML = `<thead><tr><th>Source</th><th>Capability</th><th class="num">Bronze items</th><th class="num">Silver records</th><th class="num">Rejected</th><th>Notebooks</th></tr></thead><tbody>` +
+      SRC.map((s) => `<tr><td data-l="Source">${capLink(s.cap, s.name)}</td><td data-l="Capability">${capLink(s.cap)}${s.note ? `<span class="why">${esc(s.note)}</span>` : ""}</td><td data-l="Bronze items" class="num">${n0(s.in24)}</td><td data-l="Silver records" class="num">${n0(s.out24)}</td><td data-l="Rejected" class="num">${s.rej}</td><td data-l="Notebooks">${nbLink(`bronze-${s.id}.ipynb`, s.id === "defender-endpoint" ? "notebook" : "")} <span class="sm">·</span> ${nbLink(`silver-${s.id}.ipynb`)}</td></tr>`).join("") + `</tbody>`;
+  }
+  renderCapabilities();
+  renderDetection();
+  renderNotebook();
+  renderEditor();
+  renderPipeline();
+
+  // ---- Windows: title bar with icon, title, note and _ □ × ----
+  const glyph = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+  let winSeq = 0;
+  function buildWindow(win) {
+    const title = win.dataset.title;
+    const id = `w${++winSeq}`;
+    const body = document.createElement("div");
+    body.className = "wb";
+    body.id = `${id}-b`;
+    while (win.firstChild) body.appendChild(win.firstChild);
+    const tb = document.createElement("div");
+    tb.className = "tb";
+    const close = win.hasAttribute("data-close")
+      ? `<button type="button" data-act="close" aria-label="Hide ${esc(title)} from Home">${glyph("g-close")}</button>` : "";
+    const note = win.dataset.note ? `<span class="note">${esc(win.dataset.note)}</span>` : "";
+    tb.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${win.dataset.icon}"/></svg><h2 id="${id}-t">${esc(title)}</h2>${note}<span class="ctl">` +
+      `<button type="button" data-act="min" aria-label="Collapse ${esc(title)}" aria-expanded="true" aria-controls="${id}-b">${glyph("g-min")}</button>` +
+      `<button type="button" data-act="max" aria-label="Open ${esc(title)} over the page" aria-pressed="false">${glyph("g-max")}</button>${close}</span>`;
+    win.setAttribute("aria-labelledby", `${id}-t`);
+    win.appendChild(tb);
+    win.appendChild(body);
+    if (win.hasAttribute("data-active")) win.classList.add("active");
+    tb.querySelector('[data-act="min"]').addEventListener("click", (e) => {
+      const b = e.currentTarget, min = !win.classList.contains("min");
+      win.classList.toggle("min", min);
+      b.setAttribute("aria-expanded", String(!min));
+      b.setAttribute("aria-label", `${min ? "Expand" : "Collapse"} ${title}`);
+    });
+    tb.querySelector('[data-act="max"]').addEventListener("click", (e) => setMax(win, !win.classList.contains("max"), e.currentTarget));
+    const c = tb.querySelector('[data-act="close"]');
+    if (c) c.addEventListener("click", () => { win.hidden = true; updateRestore(); });
+  }
+  function setMax(win, on, btn) {
+    document.querySelectorAll(".win.max").forEach((w) => { if (w !== win) setMax(w, false, w.querySelector('[data-act="max"]')); });
+    const title = win.dataset.title;
+    win.classList.toggle("max", on);
+    win.classList.remove("min");
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", `${on ? "Restore" : "Open"} ${title} ${on ? "to its place" : "over the page"}`);
+    btn.innerHTML = glyph(on ? "g-res" : "g-max");
+    if (on) btn.focus();
+  }
+  function updateRestore() {
+    const hidden = document.querySelectorAll("#s-home .win[hidden]").length;
+    document.getElementById("restore").hidden = hidden === 0;
+    document.getElementById("restore-n").textContent = `${hidden} window${hidden === 1 ? "" : "s"} hidden ·`;
+  }
+  document.getElementById("restore-btn").addEventListener("click", () => {
+    document.querySelectorAll("#s-home .win[hidden]").forEach((w) => { w.hidden = false; });
+    updateRestore();
+  });
+  document.querySelectorAll("main .win[data-title]").forEach(buildWindow);
+  // The active window: the one last clicked or focused, per screen.
+  document.getElementById("view").addEventListener("focusin", activate);
+  document.getElementById("view").addEventListener("mousedown", activate);
+  function activate(e) {
+    const win = e.target.closest(".win");
+    if (!win) return;
+    win.closest(".screen").querySelectorAll(".win.active").forEach((w) => w.classList.remove("active"));
+    win.classList.add("active");
+  }
+
+  // ---- Screens, mode, title bar style ----
+  function press(sel, value, key) {
+    document.querySelectorAll(".switcher " + sel).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[key] === value)));
+  }
+  function setScreen(screen) {
+    app.dataset.screen = screen;
+    const show = screen === "palette" ? "incident" : screen;
+    for (const id of SCREEN_IDS) document.getElementById("s-" + id).hidden = id !== show;
+    document.querySelectorAll(".win.max").forEach((w) => setMax(w, false, w.querySelector('[data-act="max"]')));
+    document.getElementById("scrim").hidden = screen !== "palette";
+    const cfg = SCREENS[screen];
+    document.getElementById("avatar").textContent = cfg.avatar;
+    document.getElementById("role-chip").innerHTML = cfg.role;
+    renderSide(screen);
+    document.getElementById("caption").innerHTML = CAPTIONS[screen].map(([h, t]) => `<div><b>${esc(h)}</b>${esc(t)}</div>`).join("");
+    press("[data-screen]", screen, "screen");
+  }
+  function setMode(mode) {
+    app.dataset.mode = mode;
+    document.getElementById("menus").dataset.mode = mode;
+    press("[data-mode]", mode, "mode");
+    document.getElementById("spec-sw").innerHTML = SWATCHES[mode].map(([n, hex, r]) =>
+      `<div class="sw"><i style="background:${hex}"></i><span>${esc(n)}<br>${hex}<br>${esc(r)}</span></div>`).join("");
+  }
+  document.querySelectorAll(".switcher [data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  document.querySelectorAll(".switcher [data-screen]").forEach((b) => b.addEventListener("click", () => setScreen(b.dataset.screen)));
+  document.getElementById("open-palette").addEventListener("click", () => setScreen("palette"));
+  document.getElementById("pal-close").addEventListener("click", () => setScreen("incident"));
+  document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") setScreen("incident"); });
+  const menuBtn = document.getElementById("menu-btn");
+  menuBtn.addEventListener("click", () => { const open = !app.classList.contains("drawer"); app.classList.toggle("drawer", open); menuBtn.setAttribute("aria-expanded", String(open)); });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setScreen("palette"); return; }
+    if (e.key !== "Escape") return;
+    if (app.dataset.screen === "palette") { setScreen("incident"); return; }
+    const max = document.querySelector(".win.max");
+    if (max) setMax(max, false, max.querySelector('[data-act="max"]'));
+    else if (app.classList.contains("drawer")) { app.classList.remove("drawer"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.focus(); }
+  });
+  app.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a || !(a.getAttribute("href") || "").startsWith("#")) return;
+    e.preventDefault();
+    if (a.dataset.go && SCREENS[a.dataset.go]) { setScreen(a.dataset.go); document.querySelector(".frame").scrollIntoView({ block: "start" }); }
+  });
+
+  const root = document.documentElement.dataset.theme;
+  const dark = root ? root === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  setMode(dark ? "dark" : "light");
+  renderMenus();
+  setScreen("home");
+})();
+</script>

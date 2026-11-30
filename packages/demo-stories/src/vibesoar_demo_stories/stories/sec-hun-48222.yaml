@@ -1,0 +1,36 @@
+# SEC-HUN-48222: Detonate the attachment reported in SEC-INC-48219
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48222
+summary: Detonation task for the attachment M. Steiner reported.
+ticket:
+  id: SEC-HUN-48222
+  type: threat_hunt
+  title: Detonate the attachment reported in SEC-INC-48219
+  priority: low
+  classification: confidential
+  team: malware-analysis
+  parentId: SEC-INC-48219
+  requester: avogel
+creation:
+  by: operator
+  actor: avogel
+stage: open
+requires:
+  - sec-inc-48213
+  - sec-inc-48219
+sections:
+  - email
+  - sandbox
+steps:
+  - action: create
+    actor: avogel
+    type: threat_hunt
+    title: Detonate the attachment reported in SEC-INC-48219
+    priority: low
+    classification: confidential
+    team: malware-analysis
+    parentId: SEC-INC-48219
+    requester: avogel
+    descriptionMd: "- **Entities:** `mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30`, `file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261`"
+    entityRef: mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30

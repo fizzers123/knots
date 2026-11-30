@@ -1,0 +1,15 @@
+name: An any-to-any rule whose owner left is selected
+description: >-
+  A temporary vendor rule from any source to any destination on every service, whose
+  business owner has left the bank: selected with high risk, for both reasons.
+decisionInputs:
+  - subject: firewall_rule:fw-zh-01-77
+    contextRef: payloads/rule-77-any-any-owner-left.json
+expect:
+  decisions:
+    - id: any-any-of-leaver-selected
+      subject: firewall_rule:fw-zh-01-77
+      verdict: selected
+      riskClass: high
+      findingKinds: [any_any, owner_left]
+      absentFindingKinds: [orphaned, unused]

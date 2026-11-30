@@ -1,0 +1,21 @@
+title: Executable extracted from an archive without Mark-of-the-Web
+id: vs-builtin-0001
+status: experimental
+level: high
+description: >
+  An archiver wrote an executable to disk without propagating the Zone.Identifier
+  stream, as vulnerable 7-Zip versions do (CVE-2025-0411). SmartScreen will not warn.
+logsource:
+  product: defender-endpoint
+  category: device_event
+detection:
+  selection:
+    actionType: FileCreated
+    initiatingProcessFileName: [7zFM.exe, 7zG.exe, 7z.exe]
+    zoneIdentifierPropagated: false
+  executable:
+    fileName|endswith: [.exe, .scr, .dll, .js, .vbs]
+  condition: selection and executable
+tags:
+  - attack.defense_evasion
+  - attack.t1553.005

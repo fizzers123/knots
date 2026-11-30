@@ -1,0 +1,219 @@
+# SEC-INC-48180: Client advisor's laptop LAPTOP-ZH-0359 lost on the train
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48180
+summary:
+  A client advisor's laptop is lost on the train; Intune wipes it, Entra revokes the sessions,
+  BitLocker kept the client notes unreadable.
+ticket:
+  id: SEC-INC-48180
+  type: incident
+  title: Client advisor's laptop LAPTOP-ZH-0359 lost on the train
+  priority: medium
+  classification: confidential
+  team: soc-l1
+  assignee: avogel
+  services:
+    - AA-1042
+  descriptionMd: A client advisor left `LAPTOP-ZH-0359` on the train on Saturday evening and called
+    the service desk at 18:30. The device holds a local copy of client meeting notes (CID). BitLocker
+    with PIN is on.
+creation:
+  by: operator
+  actor: avogel
+stage: resolved
+people:
+  - login: u10318
+    displayName: Client Advisor ZH (u10318)
+    department: Client Advisory ZH
+    title: Client Advisor
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+      - group: gg-zh-client-advisory
+        request: ACC-REQ-26114
+hosts:
+  - name: LAPTOP-ZH-0359
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: u10318
+    nac:
+      switch: SW-ZH-2F-01
+      port: Gi1/0/31
+      vlan: 120
+      mac: 00:00:5E:00:53:60
+      user: u10318
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+  - identity_risk
+  - access
+notes:
+  - "Below the live start 48213: either LV-020 keeps this resolved case as migrated history and plants
+    the story with include_signals=False for its context, or the live numbers start at 48180 (then 48185
+    to 48205 must be live too)."
+  - "The seed has no signal: the Entra ID Protection risk detection of the failed sign-in from the train
+    stays new."
+timeline:
+  - key: last-logon
+    at: -26h
+    kind: endpoint
+    device: LAPTOP-ZH-0359
+    actionType: LogonSuccess
+    details:
+      accountName: u10318
+      logonType: Interactive
+    entities:
+      - user:u10318
+  - key: last-office
+    at: -25h
+    kind: traffic
+    policy: 12
+    src: LAPTOP-ZH-0359
+    dst: 198.51.100.10
+    port: 8080
+    app: HTTPS.BROWSER
+    sentBytes: 18211
+    repeat: 3
+    every: 10m
+  - key: offline
+    at: 0m
+    kind: endpoint
+    device: LAPTOP-ZH-0359
+    actionType: DeviceOffline
+    details:
+      lastSeenNetwork: mobile hotspot
+      bitLocker: On (TPM+PIN)
+  - key: signin-train
+    at: 5m
+    kind: sign_in
+    login: u10318
+    ip: 203.0.113.161
+    success: false
+    risk: low
+    location: Olten (mobile network)
+  - key: risk-train
+    at: 5m
+    kind: entra_risk
+    riskEventType: unfamiliarFeatures
+    riskLevel: low
+    login: u10318
+    ip: 203.0.113.161
+    city: Olten
+    country: CH
+    delay: 4m
+    expect:
+      kind: alert
+      severity: low
+      title: "Risky sign-in: unfamiliar features for u10318"
+      entityRefs:
+        - user:u10318
+        - ip:203.0.113.161
+      disposition: new
+      category: identity-risk
+  - key: wipe
+    at: 20m
+    kind: endpoint
+    device: LAPTOP-ZH-0359
+    actionType: RemoteWipeRequested
+    details:
+      requestedBy: avogel
+      channel: Intune
+steps:
+  - action: create
+    actor: avogel
+    type: incident
+    title: Client advisor's laptop LAPTOP-ZH-0359 lost on the train
+    priority: medium
+    classification: confidential
+    team: soc-l1
+    entityRef: device:laptop-zh-0359
+    descriptionMd:
+      "A client advisor left `LAPTOP-ZH-0359` on the train on Saturday evening and called
+      the service desk at 18:30. The device holds a local copy of client meeting notes (CID). BitLocker
+      with PIN is on.
+
+
+      - **Entities:** `device:laptop-zh-0359`, `user:u10318`"
+  - action: assign
+    actor: avogel
+    assignee: avogel
+    after: 1m
+  - action: transition
+    actor: avogel
+    state: in_progress
+    after: 2m
+  - action: run_action
+    actor: avogel
+    actionId: entra.revoke_sessions
+    params:
+      userIds:
+        - u10318
+      reason: Laptop LAPTOP-ZH-0359 lost (SEC-INC-48180)
+    after: 20m
+  - action: comment
+    actor: avogel
+    textMd:
+      Remote wipe sent through Intune, the user's sessions and tokens revoked, the lost-property
+      office of the railway informed.
+    after: 20m
+    entityRef: device:laptop-zh-0359
+  - action: transition
+    actor: avogel
+    state: contained
+    after: 12h55m
+  - action: comment
+    actor: avogel
+    textMd: Remote wipe confirmed at 07:31 when the device came online. BitLocker recovery key never
+      requested.
+    after: 13h
+  - action: transition
+    actor: avogel
+    state: eradication
+    after: 1d13h15m
+  - action: transition
+    actor: avogel
+    state: recovery
+    after: 1d13h45m
+  - action: reporting_decision
+    actor: avogel
+    regime: finma
+    applies: false
+    criteria: []
+    rationale:
+      "Lost device with full-disk encryption (BitLocker with PIN), remote wipe confirmed. Client
+      data on the device was not accessible: not reportable."
+    after: 1d14h15m
+  - action: reporting_decision
+    actor: avogel
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: "No cyber attack: a lost device."
+    after: 1d14h16m
+  - action: reporting_decision
+    actor: avogel
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 1d14h17m
+  - action: comment
+    actor: avogel
+    textMd:
+      "CID assessment: encrypted, wiped, no sign of access, so not reportable (decisions recorded).
+      Replacement laptop handed out."
+    after: 1d14h20m
+  - action: transition
+    actor: avogel
+    state: resolved
+    after: 1d14h25m

@@ -1,0 +1,10 @@
+{
+  "sourceId": "defender-endpoint",
+  "externalId": "da-0001",
+  "title": "Credential theft on LAPTOP-ZH-0412",
+  "severity": "high",
+  "occurredAt": "2026-10-28T08:47:00+00:00",
+  "entityIds": ["user:jmeier", "ip:203.0.113.47", "device:laptop-zh-0412"],
+  "category": "credentialaccess",
+  "techniques": ["T1555.003"]
+}

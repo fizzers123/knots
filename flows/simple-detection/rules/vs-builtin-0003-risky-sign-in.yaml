@@ -1,0 +1,18 @@
+title: High-risk sign-in attempt
+id: vs-builtin-0003
+status: experimental
+level: medium
+capability: identity
+description: Entra ID scored a sign-in as high risk, for example leaked credentials.
+logsource:
+  product: entra-id
+  category: risk_detection
+detection:
+  selection:
+    riskLevelDuringSignIn: high
+  leaked:
+    riskEventTypes|contains: leaked
+  condition: 1 of them
+tags:
+  - attack.initial_access
+  - attack.t1078

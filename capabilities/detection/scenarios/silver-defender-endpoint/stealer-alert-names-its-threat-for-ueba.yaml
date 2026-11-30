@@ -1,0 +1,22 @@
+# Silver scenario (NB-041), synthetic data only.
+name: A stealer alert names its threat and machine for UEBA's own-device check
+description: >-
+  Why: UEBA's malware factor reads the alert's machine, time and threat family. An alert
+  that names them becomes an endpoint threat besides the endpoint alert; an alert without
+  a machine (the other scenario's) has no threat record and is not rejected for it.
+silverInputs:
+  - { request: alerts, payloadRef: payloads/stealer-alert-with-threat.json }
+  - { request: alerts, payloadRef: payloads/stealer-alert.json }
+expect:
+  records:
+    - id: the-threat
+      dataset: silver.endpoint_threats
+      fields: { externalId: da-scn-0002, threatFamilyName: VaultLeech, category: CredentialAccess }
+    - id: one-threat-only
+      dataset: silver.endpoint_threats
+      count: 1
+    - id: both-alerts
+      dataset: silver.endpoint_alerts
+      count: 2
+  rejected:
+    - { id: nothing-rejected, reason: schema, count: 0 }

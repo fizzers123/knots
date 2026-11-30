@@ -1,0 +1,19 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown account or group is refused, nothing changes
+description: >-
+  Why: a leaver or mover request may name an account or a group that does not exist (a
+  typo, an old name). The directory refuses it and nothing is changed: no other account
+  is disabled, no group gains a member.
+steps:
+  - id: disable-unknown-account
+    action: directory.disable_account
+    params: { userId: nobody, reason: "ACC-LVR-31890: unknown login" }
+    expect: { status: refused, worldChanged: false }
+  - id: add-to-unknown-group
+    action: directory.add_group_member
+    params: { userId: jmeier, groupId: gg-zh-does-not-exist, requestTicketId: ACC-REQ-31877 }
+    expect: { status: refused, worldChanged: false }
+  - id: look-up-unknown-account
+    query: user
+    params: { userId: nobody }
+    expect: { status: refused, worldChanged: false }

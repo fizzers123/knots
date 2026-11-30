@@ -1,0 +1,122 @@
+# SEC-VUL-48236: CVE-2025-0411: update 7-Zip to 24.09 on Zurich clients
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-vul-48236
+summary: Patch 7-Zip to 24.09 on the Zurich clients (CVE-2025-0411, exploited in SEC-INC-48213).
+ticket:
+  id: SEC-VUL-48236
+  type: vulnerability
+  title: "CVE-2025-0411: update 7-Zip to 24.09 on Zurich clients"
+  priority: high
+  classification: internal
+  team: vulnerability-management
+  parentId: SEC-INC-48213
+  requester: rkeller
+  descriptionMd: 7-Zip before 24.09 drops Mark-of-the-Web when extracting nested archives. Exploited
+    in SEC-INC-48213. Tenable lists 38 affected clients.
+creation:
+  by: operator
+  actor: rkeller
+stage: open
+requires:
+  - sec-inc-48213
+hosts:
+  - name: LAPTOP-ZH-0301
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: u10301
+    nac:
+      switch: SW-ZH-2F-01
+      port: Gi1/0/09
+      vlan: 120
+      mac: 00:00:5E:00:53:63
+      user: u10301
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings:
+        - pluginId: 214185
+          pluginName: 7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)
+          entityId: vulnerability:cve-2025-0411
+          cves:
+            - CVE-2025-0411
+          severity: high
+          cvss: 7.0
+          vpr: 8.4
+          exploitAvailable: true
+          installedVersion: "24.07"
+          fixedVersion: "24.09"
+          firstFound: "2026-02-11T03:20:00Z"
+          path: C:\Program Files\7-Zip\7zFM.exe
+  - name: LAPTOP-ZH-0419
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: u10399
+    nac:
+      switch: SW-ZH-2F-01
+      port: Gi1/0/09
+      vlan: 120
+      mac: 00:00:5E:00:53:64
+      user: u10399
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings:
+        - pluginId: 214185
+          pluginName: 7-Zip < 24.09 Mark-of-the-Web Bypass (CVE-2025-0411)
+          entityId: vulnerability:cve-2025-0411
+          cves:
+            - CVE-2025-0411
+          severity: high
+          cvss: 7.0
+          vpr: 8.4
+          exploitAvailable: true
+          installedVersion: "24.07"
+          fixedVersion: "24.09"
+          firstFound: "2026-02-11T03:20:00Z"
+          path: C:\Program Files\7-Zip\7zFM.exe
+people:
+  - login: u10301
+    displayName: Staff ZH (u10301)
+    department: Finance ZH
+    title: Accountant
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+  - login: u10399
+    displayName: Staff ZH (u10399)
+    department: Treasury
+    title: Back Office Specialist
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+sections:
+  - vulnerabilities
+  - endpoint
+steps:
+  - action: create
+    actor: rkeller
+    type: vulnerability
+    title: "CVE-2025-0411: update 7-Zip to 24.09 on Zurich clients"
+    priority: high
+    classification: internal
+    team: vulnerability-management
+    parentId: SEC-INC-48213
+    requester: rkeller
+    entityRef: vulnerability:cve-2025-0411
+    descriptionMd:
+      "7-Zip before 24.09 drops Mark-of-the-Web when extracting nested archives. Exploited
+      in SEC-INC-48213. Tenable lists 38 affected clients.
+
+
+      - **Entities:** `device:laptop-zh-0412`, `device:laptop-zh-0301`, `device:laptop-zh-0419`"

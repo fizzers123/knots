@@ -1,0 +1,119 @@
+# Virtual uv workspace root. Members are listed explicitly so that a new
+# folder never joins the workspace by accident.
+
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "apps/worker",
+  "apps/mockworld",
+  "packages/contracts",
+  "packages/db",
+  "packages/policy",
+  "packages/audit",
+  "packages/markdown",
+  "packages/attachments",
+  "packages/connector-sdk",
+  "packages/connectors-mock",
+  "packages/compliance",
+  "packages/knots-sdk",
+  "packages/demo-stories",
+  "packages/layers",
+  "packages/layers-databricks",
+  "packages/lint",
+]
+
+[tool.uv]
+# Supply chain (NFR-10): never resolve a release younger than two weeks.
+exclude-newer = "2026-10-15T00:00:00Z"
+# Security fixes may be younger than two weeks. Each entry names the advisory it closes.
+[tool.uv.exclude-newer-package]
+certifi = "2026-10-21T00:00:00Z" # pip-audit advisories against 2026.7.22, fixed in 2026.10.19
+filelock = "2026-10-20T00:00:00Z" # 17 CVEs against 4.2.0, fixed in 4.2.1 (dev only, via pip-audit)
+
+[dependency-groups]
+dev = [
+  "mypy==2.4.0",
+  "ruff==0.17.0",
+  "pytest==9.1.1",
+  "pytest-asyncio==1.4.0",
+  "pip-audit==2.10.1",
+  "cyclonedx-bom==7.5.0",
+  "pip-licenses==5.5.5",
+  "types-pyyaml==6.0.12.20260906",
+  "pytest-xdist==3.8.0",
+  "stix2==3.0.2",
+]
+# LAYERS L11: the optional Databricks layer backend, only in the image variant
+# <tag>-lakehouse (infra/docker/backend.Dockerfile, KNOTS_LAKEHOUSE=1). The default and the
+# air-gapped images leave the package out (--no-install-package).
+lakehouse = ["vibesoar-layers-databricks"]
+
+[tool.uv.sources]
+vibesoar-layers-databricks = { workspace = true }
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["node_modules", "vendor"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "N", "B", "UP", "S", "ANN", "ASYNC", "PGH", "PT", "SIM", "RUF", "T20",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vibesoar_*"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+disallow_any_explicit = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib --strict-markers -m 'not benchmark'"
+markers = [
+  "benchmark: a wall-clock budget; runs alone in `make py-bench`, not inside the suite",
+  "serial: a wall-clock budget that must not share the machine with other pytest-xdist workers; `make py-test` runs it in a second, single-process step (BD-008)",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = [
+  "infra/keycloak/themes/tests",
+  "apps/api/tests",
+  "apps/worker/tests",
+  "apps/mockworld/tests",
+  "packages/contracts/tests",
+  "packages/db/tests",
+  "packages/policy/tests",
+  "packages/audit/tests",
+  "packages/markdown/tests",
+  "packages/attachments/tests",
+  "packages/connector-sdk/tests",
+  "packages/connectors-mock/tests",
+  "packages/compliance/tests",
+  "packages/knots-sdk/tests",
+  "packages/demo-stories/tests",
+  "packages/layers/tests",
+  "packages/layers-databricks/tests",
+  "packages/lint/tests",
+  "infra/lakehouse/databricks/tests",
+  "infra/editor/tests",
+  "infra/editor/claude/tests",
+  "infra/editor/egress/tests",
+  "infra/openbao/tests",
+  "scripts/release/tests",
+  "scripts/licenses/tests",
+  "scripts/kernel_bench/tests",
+  "scripts/demo_capabilities/tests",
+  "scripts/orchestration/tests",
+]

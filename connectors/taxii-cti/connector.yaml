@@ -1,0 +1,70 @@
+# KNOTS connector definition, schema 1 (ADR 0018). Unknown keys are refused;
+# templates are literal text with {{ placeholders }} through code filters.
+# taxii-cti (ADR 0030 CT1, AN-032): the product-neutral CTI connector. Any TAXII 2.1
+# server serves it (a national CERT feed, a sector ISAC, OpenCTI, the mock world); no
+# product is named in code. KNOTS reads STIX 2.1 objects of one collection with the
+# taxii paging strategy (added_after from the cursor, limit and the opaque next are the
+# broker's; only more ends the loop) and the TAXII media type
+# application/taxii+json;version=2.1. Bronze keeps every object as served; Silver
+# validates the STIX subset KNOTS reads (capabilities/detection/silver/silver-taxii-cti).
+#
+# The base path is the server's API root and the path names the read collection: the
+# mock world's standard TAXII server (/taxii/api1/, collection knots-cti). A bank's own
+# server is a new version of this definition with its API root (OpenCTI: /taxii2/root)
+# and its collection id, approved by the owner team (ADR 0018 K5); the instance
+# (config/connectors) names the endpoint, the tenant and the secret reference.
+# Optional: never activated at first start (OPTIONAL_CONNECTORS).
+schemaVersion: 1
+id: taxii-cti
+product: "TAXII 2.1 server (STIX 2.1 threat intelligence)"
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token } # OpenCTI's service accounts; basic for other servers (CG1)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+connector:
+  basePath: /taxii/api1
+  health: { request: health } # the API root resource: a 200 is healthy
+  events: # the read collection's objects, read by Detection's Silver schedule
+    request: feed
+    record:
+      id: /id
+      kind: /type
+      occurredAt: /modified # SDOs and SROs; an object without modified is a transport reject
+      entityIds: { const: [] } # STIX names no KNOTS entity; Silver resolves the values
+      payload: { from: "" } # the object as served, every property
+  queries:
+    objects: { request: objects }
+    object: { request: object } # AN-034: the read-back of a sighting by its id
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /
+    response: { model: status_ok }
+    mediaType: taxii
+  feed:
+    effect: read
+    method: GET
+    path: /collections/ebc76be2-9180-5b2d-810d-269de39a3b17/objects/
+    query: # the STIX objects KNOTS reads (CT2); markings and SCOs carry no modified
+      "match[type]": identity,indicator,malware,relationship,report,vulnerability
+    response: { envelope: { list: objects, next: next } }
+    paging: { strategy: taxii }
+    mediaType: taxii
+  objects:
+    effect: read
+    method: GET
+    path: "/collections/{{ params.collectionId | segment }}/objects/"
+    response: { envelope: { list: objects, next: next } }
+    paging: { strategy: taxii }
+    mediaType: taxii
+  object: # cti.object (AN-034): one object of a collection by its id, with the reader
+    effect: read
+    method: GET
+    path: "/collections/{{ params.collectionId | segment }}/objects/"
+    query:
+      "match[id]": "{{ params.objectId }}"
+    response: { envelope: { list: objects, next: next } }
+    paging: { strategy: taxii }
+    mediaType: taxii
+limits: { pageSize: 500, maxPages: 200 } # TAXII 2.1: at most 500 objects a page (CT1)

@@ -1,0 +1,196 @@
+# SEC-INC-48226: Managed print provider reports a breach of its print servers
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48226
+summary:
+  The EU subsidiary's managed print provider reports ransomware on its print servers; PRT-LU-01
+  stops forwarding to it.
+ticket:
+  id: SEC-INC-48226
+  type: incident
+  title: Managed print provider reports a breach of its print servers
+  priority: high
+  classification: confidential
+  team: soc-leads
+  assignee: kzimmermann
+  requester: kzimmermann
+  services:
+    - AA-1580
+  watchers:
+    - msteiner
+    - nammann
+  descriptionMd: The managed print provider of the EU subsidiary reported ransomware on two of its
+    print servers on 10-27. Print jobs of the subsidiary, including client correspondence, were stored
+    there for up to 7 days. `PRT-LU-01` forwards to the provider; the Swiss sites print on premises.
+creation:
+  by: operator
+  actor: kzimmermann
+stage: in_progress
+addresses:
+  - name: PRT-LU-01
+    subnet: 198.51.100.176/32
+    comment: Print server Luxembourg
+  - name: PrintProvider-Net
+    subnet: 203.0.113.192/28
+    comment: Managed print provider (third party)
+policies:
+  - id: 215
+    name: PRT-LU-01-to-PrintProvider
+    srcZone: Srv-Print-LU
+    dstZone: Internet
+    sources:
+      - PRT-LU-01
+    destinations:
+      - PrintProvider-Net
+    services:
+      - HTTPS
+    action: accept
+    comments: "FW-REQ-48185: temporary vendor rule"
+    provenance:
+      requestTicketId: FW-REQ-48185
+      businessOwnerId: nammann
+      reason: Remote maintenance and print forwarding by the managed print provider until 2026-11-06.
+    zone: zone:srv-print-lu
+    hits: 8812
+hosts:
+  - name: PRT-LU-01
+    defender:
+      osPlatform: WindowsServer2022
+      group: LU-Servers
+      exposure: Medium
+    nac:
+      switch: SW-LU-DC-01
+      port: Te1/0/04
+      vlan: 360
+      mac: 00:00:5E:00:53:62
+      zone: zone:srv-print-lu
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 4
+      aes: 380
+      lastScan: "2026-10-26T01:30:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+timeline:
+  - key: forward
+    at: -40m
+    kind: traffic
+    policy: 215
+    src: PRT-LU-01
+    dst: 203.0.113.198
+    port: 443
+    app: HTTPS
+    sentBytes: 1482330
+    repeat: 4
+    every: 10m
+  - key: spooler-stop
+    at: 0m
+    kind: endpoint
+    device: PRT-LU-01
+    actionType: ServiceStopped
+    details:
+      serviceName: Forwarder to provider
+      initiatingAccount: kzimmermann
+  - key: denied
+    at: 6m
+    kind: faz_log
+    logtype: traffic
+    severity: low
+    attack: ""
+    src: PRT-LU-01
+    dst: 203.0.113.198
+    dstport: 443
+    action: deny
+    policyid: 215
+    devname: fw-lu-01
+    delay: 2m
+    expect:
+      kind: event
+      severity: low
+      title: traffic from 198.51.100.176 (traffic)
+      entityRefs:
+        - ip:198.51.100.176
+        - ip:203.0.113.198
+      disposition: suppressed
+      category: network-traffic
+steps:
+  - action: create
+    actor: kzimmermann
+    type: incident
+    title: Managed print provider reports a breach of its print servers
+    priority: high
+    classification: confidential
+    team: soc-leads
+    requester: kzimmermann
+    entityRef: device:prt-lu-01
+    descriptionMd:
+      "The managed print provider of the EU subsidiary reported ransomware on two of its
+      print servers on 10-27. Print jobs of the subsidiary, including client correspondence, were stored
+      there for up to 7 days. `PRT-LU-01` forwards to the provider; the Swiss sites print on premises.
+
+
+      - **Entities:** `device:prt-lu-01`"
+  - action: assign
+    actor: kzimmermann
+    assignee: kzimmermann
+    after: 1m
+  - action: transition
+    actor: kzimmermann
+    state: in_progress
+    after: 5m
+  - action: comment
+    actor: kzimmermann
+    textMd:
+      "Forwarding from PRT-LU-01 to the provider stopped, the vendor maintenance rule of FW-REQ-48185
+      suspended. Third-party notification under DORA: the provider is an ICT third-party service provider
+      of the subsidiary."
+    after: 30m
+    entityRef: device:prt-lu-01
+  - action: reporting_decision
+    actor: kzimmermann
+    regime: dora
+    applies: true
+    criteria:
+      - critical-services
+      - data-losses
+      - clients-affected
+    rationale:
+      "Major incident at an ICT third-party provider: print jobs of the EU subsidiary, including
+      client correspondence, were on the provider's compromised servers."
+    after: 2h
+  - action: reporting_decision
+    actor: kzimmermann
+    regime: finma
+    applies: false
+    criteria: []
+    rationale:
+      The Swiss sites print on premises (PRT-ZH-01, PRT-GE-01); no Swiss system or Swiss client
+      data is affected.
+    after: 2h5m
+  - action: reporting_decision
+    actor: kzimmermann
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: No attack on the bank's own infrastructure in Switzerland.
+    after: 2h6m
+  - action: reporting_submission
+    actor: kzimmermann
+    regime: dora
+    rule: initial
+    reference: LU-ICT-2026-0307
+    after: 4h40m
+  - action: comment
+    actor: kzimmermann
+    textMd:
+      The provider confirmed exfiltration of print spool files. List of affected jobs requested;
+      the subsidiary's DPO is involved for GDPR notifications.
+    after: 2d3h
+  - action: reporting_submission
+    actor: kzimmermann
+    regime: dora
+    rule: intermediate
+    reference: LU-ICT-2026-0307-I1
+    after: 2d19h10m

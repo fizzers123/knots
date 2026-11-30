@@ -1,0 +1,11 @@
+{
+  "sourceId": "entra-id",
+  "kind": "risk_detection",
+  "eventId": "risk-1",
+  "occurredAt": "2026-10-28T08:40:00+00:00",
+  "entityRefs": ["user:jmeier"],
+  "payload": {
+    "riskLevel": "high",
+    "riskEventType": "unfamiliarFeatures"
+  }
+}

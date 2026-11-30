@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A mail reported by staff reaches the SOC
+description: >-
+  Why: staff report suspicious mail with the "Report phishing" button; the phishing mail
+  of SEC-INC-48213 was reported by a colleague. Every report must reach the intake with
+  the reporter and the sender's domain, and a read must never change the mailbox.
+steps:
+  - id: mail-reported
+    inject:
+      kind: reported_mail
+      at: "2026-10-28T07:55:00Z"
+      eventId: rph-scn-0001
+      entityIds: [user:rhuber, domain:invoices-portal.example]
+      payload:
+        verdictHint: phish
+        original: { subject: Outstanding invoice (synthetic) }
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    since: "2026-10-28T07:00:00Z"
+    expect: { count: 1, ids: [rph-scn-0001], kinds: [reported_mail], worldChanged: false }

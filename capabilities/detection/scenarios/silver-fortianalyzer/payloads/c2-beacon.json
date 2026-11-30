@@ -1,0 +1,17 @@
+{
+  "alertid": "20261028-900001",
+  "alerttime": 1793178030,
+  "itime": 1793178060,
+  "devid": "FGVM00EXAMPLE001",
+  "devname": "fw-zh-01",
+  "vd": "root",
+  "logtype": "ips",
+  "severity": "critical",
+  "attack": "Backdoor.VaultLeech C2 beacon",
+  "action": "blocked",
+  "srcip": "198.51.100.10",
+  "dstip": "203.0.113.47",
+  "dstport": 443,
+  "proto": 6,
+  "policyid": 40
+}

@@ -1,0 +1,141 @@
+# SEC-INC-48219: Reported phishing: invoice mail to M. Steiner (same campaign as SEC-INC-48213)
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48219
+summary: M. Steiner reports the same invoice mail; the attachment was not opened.
+ticket:
+  id: SEC-INC-48219
+  type: incident
+  title: "Reported phishing: invoice mail to M. Steiner (same campaign as SEC-INC-48213)"
+  priority: low
+  classification: confidential
+  team: soc-l1
+  assignee: avogel
+  requester: msteiner
+  descriptionMd:
+    M. Steiner reported *Offene Rechnung 2026-10* from `billing@invoices-portal.example`.
+    The attachment was not opened.
+creation:
+  by: operator
+  actor: msteiner
+stage: in_progress
+requires:
+  - sec-inc-48213
+hosts:
+  - name: LAPTOP-ZH-0388
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: msteiner
+    nac:
+      switch: SW-ZH-4F-01
+      port: Gi1/0/05
+      vlan: 120
+      mac: 00:00:5E:00:53:2A
+      user: msteiner
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+  - email
+  - sandbox
+  - identity_risk
+  - access
+notes:
+  - The seed shows M. Steiner as creator; if his role may not create incidents, A. Vogel creates it
+    with him as requester.
+timeline:
+  - key: report
+    at: 0m
+    kind: reported_mail
+    reporter: msteiner
+    sender: billing@invoices-portal.example
+    subject: Offene Rechnung 2026-10 / Outstanding invoice
+    receivedBefore: 44m
+    attachments:
+      - fileName: Rechnung_2026-10.zip
+        fileType: zip
+        sha256: 3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261
+        fileSize: 418221
+    auth:
+      spf: pass
+      dkim: none
+      dmarc: fail
+    delay: 1m
+    expect:
+      kind: reported_mail
+      severity: medium
+      title: "Reported mail: Offene Rechnung 2026-10 / Outstanding invoice"
+      entityRefs:
+        - user:msteiner
+        - mail:story-sec-inc-48219-report@invoices-portal.example
+        - domain:invoices-portal.example
+        - file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261
+      disposition: new
+      category: reported-mail
+  - key: no-click
+    at: 2m
+    kind: endpoint
+    device: LAPTOP-ZH-0388
+    actionType: MailItemOpened
+    details:
+      accountName: msteiner
+      attachmentOpened: false
+    entities:
+      - user:msteiner
+steps:
+  - action: create
+    actor: msteiner
+    type: incident
+    title: "Reported phishing: invoice mail to M. Steiner (same campaign as SEC-INC-48213)"
+    priority: low
+    classification: confidential
+    team: soc-l1
+    requester: msteiner
+    entityRef: mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30
+    descriptionMd:
+      "M. Steiner reported *Offene Rechnung 2026-10* from `billing@invoices-portal.example`.
+      The attachment was not opened.
+
+
+      - **Entities:** `mail:c2e95b17-8d3a-4f60-b1e4-7a9d2c5f8e30`, `device:laptop-zh-0388`, `user:msteiner`"
+  - action: assign
+    actor: avogel
+    assignee: avogel
+    after: 5m
+  - action: transition
+    actor: avogel
+    state: in_progress
+    after: 6m
+  - action: comment
+    actor: avogel
+    textMd:
+      Same sender and attachment hash as SEC-INC-48213. No click, no process start on M. Steiner's
+      device. Waiting for the campaign purge.
+    after: 20m
+  - action: reporting_decision
+    actor: avogel
+    regime: finma
+    applies: false
+    criteria: []
+    rationale: "Reported mail, attachment not opened: no successful attack."
+    after: 40m
+  - action: reporting_decision
+    actor: avogel
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: No successful attack.
+    after: 41m
+  - action: reporting_decision
+    actor: avogel
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 42m

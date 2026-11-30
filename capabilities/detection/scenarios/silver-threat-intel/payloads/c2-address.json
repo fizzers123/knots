@@ -1,0 +1,15 @@
+{
+  "value": "203.0.113.47",
+  "type": "ipv4",
+  "labels": ["c2", "stealer"],
+  "malwareFamily": "VaultLeech",
+  "confidence": 90,
+  "tlp": "amber",
+  "firstSeen": "2026-09-18T00:00:00Z",
+  "lastSeen": "2026-10-26T18:00:00Z",
+  "@knots.entity": {
+    "entityId": "ip:203.0.113.47",
+    "kind": "ip",
+    "displayName": "203.0.113.47"
+  }
+}

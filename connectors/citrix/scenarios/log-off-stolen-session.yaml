@@ -1,0 +1,20 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Log off the session of a compromised account
+description: >-
+  Why: with stolen credentials an attacker can keep a Citrix session open after the
+  password reset. The analyst lists jmeier's sessions and logs them off; only jmeier's
+  sessions change.
+steps:
+  - id: list-sessions
+    query: sessions
+    params: { userId: jmeier }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-logoff
+    action: citrix.logoff_session
+    params: { userIds: [jmeier], reason: "SEC-INC-48213: stolen credentials" }
+    dryRun: true
+    expect: { status: ok, worldChanged: false }
+  - id: log-off
+    action: citrix.logoff_session
+    params: { userIds: [jmeier], reason: "SEC-INC-48213: stolen credentials" }
+    expect: { status: ok, count: 1, changed: [user:jmeier] }

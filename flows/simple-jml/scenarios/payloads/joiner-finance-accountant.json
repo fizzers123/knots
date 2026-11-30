@@ -1,0 +1,11 @@
+{
+  "lifecycle": "joiner",
+  "templateId": "finance-accountant",
+  "templateGroupIds": [
+    "gg-zh-office-users",
+    "gg-zh-finance",
+    "gg-fs-zh01-finance-rw",
+    "sg-m365-finance-apps"
+  ],
+  "held": []
+}

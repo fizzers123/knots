@@ -1,0 +1,68 @@
+.app {
+  /* The Workstation top bar is one 32 px control row with 6 px around it (RD-003). */
+  --layout-topbar-height: 2.875rem;
+
+  display: grid;
+  grid-template-areas:
+    "topbar topbar"
+    "sidebar main";
+  grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: var(--layout-topbar-height) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.skipLink {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: calc(var(--z-overlay) + 1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-semibold);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus,
+.skipLink:hover {
+  color: var(--color-on-accent);
+  transform: none;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0.875rem 1.125rem 1.75rem;
+  background: var(--color-chassis);
+}
+
+.main:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  .app {
+    grid-template-areas:
+      "topbar"
+      "main";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main {
+    padding: 0.75rem 0.625rem 1.25rem;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--layout-topbar-height) 0 0 0;
+    z-index: calc(var(--z-overlay) - 1);
+    background: var(--color-overlay);
+  }
+}

@@ -1,0 +1,22 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A Sentinel sign-in anomaly reaches the SOC
+description: >-
+  Why: Sentinel correlates sign-ins across the bank and raises SecurityAlert records. The
+  intake must read each one with the account and the address it names, and a read must
+  never change anything in Sentinel.
+steps:
+  - id: alert-raised
+    inject:
+      kind: alert
+      at: "2026-10-28T08:05:00Z"
+      eventId: sen-scn-0001
+      entityIds: [user:jmeier, ip:203.0.113.88]
+      payload:
+        AlertName: Sign-in from an unfamiliar location (synthetic)
+        AlertSeverity: High
+        Tactics: InitialAccess
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    since: "2026-10-28T08:00:00Z"
+    expect: { count: 1, ids: [sen-scn-0001], kinds: [alert], worldChanged: false }

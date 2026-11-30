@@ -1,0 +1,24 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown policy or a foreign domain is refused, the firewall is unchanged
+description: >-
+  Why: a firewall change may only touch the policy it names, and only the bank's own
+  blocklist objects are pushed. A policy id that does not exist and a domain outside the
+  allowed namespace are refused before anything changes.
+steps:
+  - id: disable-unknown-policy
+    action: firewall.update_policy
+    params: { policyId: 9999, status: disable, comment: "FW-CHG-48231: wrong policy id" }
+    expect: { status: refused, worldChanged: false }
+  - id: push-foreign-domain
+    action: firewall.push_object
+    params:
+      name: VS-foreign
+      type: fqdn
+      value: not-a-demo-domain.invalid
+      addressGroup: VS-Blocklist
+      comment: SEC-INC-48213
+    expect: { status: refused, worldChanged: false }
+  - id: read-unknown-rule
+    query: policy
+    params: { ruleId: "firewall_rule:fw-zh-01-9999" }
+    expect: { status: refused, worldChanged: false }

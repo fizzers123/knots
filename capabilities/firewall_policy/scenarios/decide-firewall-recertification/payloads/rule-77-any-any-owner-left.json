@@ -1,0 +1,32 @@
+{
+  "ruleId": "firewall_rule:fw-zh-01-77",
+  "policy": {
+    "policyId": 77,
+    "name": "Temp-Vendor-Any",
+    "sourceZoneId": "zone:dmz-proxy",
+    "destinationZoneId": "zone:internet",
+    "sourceAddresses": [
+      {
+        "name": "all",
+        "network": "0.0.0.0/0"
+      }
+    ],
+    "destinationAddresses": [
+      {
+        "name": "all",
+        "network": "0.0.0.0/0"
+      }
+    ],
+    "services": ["ALL"],
+    "ports": null,
+    "action": "accept",
+    "enabled": true
+  },
+  "orphaned": false,
+  "businessOwnerId": "bkoch",
+  "ownerActive": false,
+  "hits90d": 51,
+  "lastHitAt": "2026-10-30T22:10:00+00:00",
+  "nextReviewAt": "2027-02-01T00:00:00+00:00",
+  "assessedAt": "2026-10-31T09:00:00+00:00"
+}

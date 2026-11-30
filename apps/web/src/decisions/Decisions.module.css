@@ -1,0 +1,51 @@
+/* The shared decision provenance (SM-021). Tokens only; status colours sit on their
+   -subtle background (src/styles/tokens.test.ts). */
+
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.provenance[data-provenance="fail_closed"],
+.provenance[data-provenance="failed"] {
+  color: var(--color-danger);
+}
+
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.outcome div {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+
+.outcome dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.outcome dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.decision > * + * {
+  margin-top: var(--space-1);
+}

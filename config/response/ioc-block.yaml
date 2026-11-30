@@ -1,0 +1,8 @@
+# Version 1 (FT-031): the catalog's blast-radius limit and no extra gate (no step of this
+# playbook is critical).
+schemaVersion: 1
+playbookId: ioc-block
+playbookVersion: 1
+values:
+  blockedAddressesLimit: 20
+  approvalFromRisk: critical

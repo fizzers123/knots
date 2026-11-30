@@ -1,0 +1,8 @@
+{
+  "vlan": 999,
+  "@knots.entity": {
+    "entityId": "zone:quarantine",
+    "kind": "zone",
+    "displayName": "Quarantine"
+  }
+}

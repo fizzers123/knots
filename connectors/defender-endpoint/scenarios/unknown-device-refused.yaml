@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown device is refused, nothing is isolated
+description: >-
+  Why: a mistyped or stale device id must never isolate another machine. Defender refuses
+  the device, the run fails as refused (no retry), and nothing changes.
+steps:
+  - id: look-up-unknown-device
+    query: device
+    params: { deviceId: device:laptop-zh-9999 }
+    expect: { status: refused, worldChanged: false }
+  - id: isolate-unknown-device
+    action: endpoint.isolate
+    params:
+      deviceIds: [device:laptop-zh-9999]
+      isolationType: Full
+      comment: "SEC-INC-48213: wrong device id"
+    expect: { status: refused, worldChanged: false }
+  - id: release-a-device-not-isolated
+    action: endpoint.release_isolation
+    params: { deviceIds: [device:laptop-zh-0388], comment: "SEC-INC-48213: nothing to release" }
+    expect: { status: ok, worldChanged: false }

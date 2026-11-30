@@ -1,0 +1,107 @@
+/* The layers on the flows views (LY-021): bands, layer labels, the per-layer counts, the
+   reprocess and recorded-window forms. Tokens only, both themes, no inline style. Every
+   layer is named in text as well; the band colour only repeats it. */
+
+.band {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left-width: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.band > * + * {
+  margin-top: var(--space-3);
+}
+
+.bandBronze {
+  border-left-color: var(--color-warning);
+}
+
+.bandSilver {
+  border-left-color: var(--color-border-strong);
+}
+
+.bandGold {
+  border-left-color: var(--color-accent);
+}
+
+.layerLabel {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.layer-bronze {
+  border-color: var(--color-warning);
+}
+
+.layer-gold {
+  border-color: var(--color-accent);
+}
+
+.inlineList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+}
+
+.pipeline > li {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left-width: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* BD-007: each step is headed by its layer's name, not a small label. */
+.stepHeading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.text {
+  max-width: 32rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.window {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.windowInputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.input {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}

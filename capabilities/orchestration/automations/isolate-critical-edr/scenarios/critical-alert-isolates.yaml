@@ -1,0 +1,19 @@
+name: A critical Defender XDR alert starts the isolation playbook (dry run)
+description: >-
+  With the rule switched on, a critical alert on LAPTOP-ZH-0412 opens a critical
+  incident in SOC L2 and starts credential-stealer-response with the device, the user
+  and the C2 address. In a scenario the playbook only previews: no action runs.
+inputs:
+  - product: defender-xdr
+    kind: alert
+    payloadRef: payloads/critical-stealer.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: critical-alert
+      kind: alert
+      severity: critical
+      entityRefs: [device:laptop-zh-0412, user:rkeller, ip:203.0.113.47]
+  workItem: { id: incident, type: incident, priority: critical, assignmentGroupId: soc-l2 }
+  automationRuns:
+    - { id: isolation, ruleId: isolate-critical-edr, outcome: started }

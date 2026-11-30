@@ -1,0 +1,14 @@
+{
+  "entities": {
+    "domain:invoices-portal.example": {
+      "id": "domain:invoices-portal.example",
+      "kind": "domain",
+      "displayName": "invoices-portal.example"
+    },
+    "domain:newsletter.example": {
+      "id": "domain:newsletter.example",
+      "kind": "domain",
+      "displayName": "newsletter.example"
+    }
+  }
+}

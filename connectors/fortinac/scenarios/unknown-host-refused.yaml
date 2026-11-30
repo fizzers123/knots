@@ -1,0 +1,14 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown host is refused, no VLAN changes
+description: >-
+  Why: quarantining a host FortiNAC does not know must fail as refused, never move
+  another port to the quarantine VLAN.
+steps:
+  - id: quarantine-unknown-host
+    action: nac.quarantine
+    params: { deviceIds: [device:laptop-zh-9999], reason: "SEC-INC-48213: wrong device id" }
+    expect: { status: refused, worldChanged: false }
+  - id: look-up-unknown-host
+    query: host
+    params: { deviceId: device:laptop-zh-9999 }
+    expect: { status: refused, worldChanged: false }

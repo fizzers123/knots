@@ -1,0 +1,18 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A Sentinel alert before the cursor is not read again
+description: >-
+  Why: an alert older than the intake's cursor was read already; reading it again would
+  double the work item and the reporting clock.
+steps:
+  - id: alert-raised
+    inject:
+      kind: alert
+      at: "2026-10-28T08:05:00Z"
+      eventId: sen-scn-0002
+      entityIds: [user:jmeier]
+      payload: { AlertName: Impossible travel (synthetic), AlertSeverity: Medium }
+    expect: { worldChanged: true }
+  - id: intake-after-the-alert
+    fetch: events
+    since: "2026-10-28T09:00:00Z"
+    expect: { count: 0, worldChanged: false }

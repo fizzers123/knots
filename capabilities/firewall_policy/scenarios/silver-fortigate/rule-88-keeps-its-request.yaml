@@ -1,0 +1,25 @@
+# Silver scenario (NB-036), synthetic data only.
+name: Rule 88 keeps the request that created it, its owner and its zones
+description: >-
+  Why: provenance links every firewall rule to its request ticket; recertification and the
+  risk assessment read the owner, the zones and whether the rule is enabled.
+silverInputs:
+  - { request: cmdb_firewall_policy, payloadRef: payloads/rule-88.json }
+expect:
+  records:
+    - id: the-rule
+      dataset: silver.firewall_policies
+      fields:
+        ruleId: "firewall_rule:fw-zh-01-88"
+        policyId: 88
+        firewallId: "device:fw-zh-01"
+        action: accept
+        enabled: true
+        requestTicketId: FW-REQ-31402
+        businessOwnerId: rhuber
+        technicalOwnerGroupId: network-security
+    - {
+        id: the-inventory-item,
+        dataset: silver.inventory,
+        fields: { entityId: "firewall_rule:fw-zh-01-88" },
+      }

@@ -1,0 +1,123 @@
+# Demo version 2 of the connectors domain (AN-032): version 1 (config/connectors/
+# instances.yaml, the shipped baseline byte for byte) and the taxii-cti instance cti-mock.
+# The demo reset commits it on top of version 1 and promotes it with the owner's approval:
+# a new instance and a new endpoint are wider (FT-061). The sync reads config/connectors/
+# *.yaml only, so this folder is never version 1.
+# KNOTS connector instances, domain connectors, schema 1 (FT-061, ADR 0017 CF-053,
+# ADR 0018 K9). Where each content connector runs, and which secret REFERENCE each slot
+# of its definition maps to: never a value (CON1). The secrets provider of the
+# deployment (VIBESOAR_SECRETS_PROVIDER: file, vault or azure-key-vault) resolves a
+# reference on every call.
+#
+# Version 1 is the instance every product had from the environment, without a change:
+# the mock world (the deployment endpoint mock-world, VIBESOAR_MOCK_WORLD_URL), tenant
+# prod, slot api-token -> <id>/api-token, and the OAuth clients of the lakehouse and
+# Exabeam.
+# cyberark, entra-pim and the staff portal stay code connectors (K3): no instance.
+# A new instance or a new endpoint needs the owner approval (the impact report marks it
+# wider); a real product is an https URL: endpoint: { url: https://api.product.example }.
+schemaVersion: 1
+instances:
+  active-directory:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: active-directory/api-token }
+  anyrun:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: anyrun/api-token }
+  citrix:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: citrix/api-token }
+  databricks-lakehouse:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: databricks-lakehouse/api-token }
+    # OAuth M2M (LY-030, LY-032): the hunting views' service principal; the slot
+    # is its client secret
+    oauth: { tokenPath: /databricks/oidc/v1/token, clientId: sp-knots-hunter, scope: all-apis }
+  defender-endpoint:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-endpoint/api-token }
+  defender-office:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-office/api-token }
+  defender-xdr:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-xdr/api-token }
+  dlp-gateway:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: dlp-gateway/api-token }
+  entra-id:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: entra-id/api-token }
+  entra-id-protection:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: entra-id-protection/api-token }
+  exabeam:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: exabeam/api-token }
+    # FT-021: Exabeam's API key is the OAuth client (knots-ueba-reader); its token route takes
+    # the grant as JSON, as Exabeam documents POST /auth/v1/token; the slot is the secret
+    oauth: { tokenPath: /exabeam/auth/v1/token, clientId: knots-ueba-reader, grantEncoding: json }
+  fortianalyzer:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortianalyzer/api-token }
+  fortigate:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortigate/api-token }
+  fortinac:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortinac/api-token }
+  report-phishing:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: report-phishing/api-token }
+  sentinel:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: sentinel/api-token }
+  servicenow-cmdb:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: servicenow-cmdb/api-token }
+  tenable:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: tenable/api-token }
+  taxii-cti: # demo version 2 (AN-032, ADR 0030 CT1): the mock world's standard TAXII 2.1 server
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: taxii-cti/api-token } # the reader, knots-cti-reader (Bearer)
+    attributes:
+      instanceId: cti-mock # names the instance in Silver, the graph (cti.cti-mock) and sightings
+      discoveryUrl: /taxii/taxii2/ # TAXII puts discovery at the root; the mock world serves it here
+      apiRoot: /taxii/api1/ # the definition's base path
+      readCollections: ebc76be2-9180-5b2d-810d-269de39a3b17 # knots-cti, direction read
+      advisoryCollections: ebc76be2-9180-5b2d-810d-269de39a3b17 # its reports are advisories (CT5)
+      publishCollections: f2f265ab-38aa-5470-bad4-875f14209a37 # knots-sightings (AN-034)
+      defaultClassification: confidential # an object without a TLP marking (CT4)
+  taxii-cti-publish: # demo version 2 (AN-034, ADR 0030 CT6): the push collection's writer
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: taxii-cti-publish/api-token } # knots-sightings-writer, never the reader
+    attributes:
+      instanceId: cti-mock # the taxii-cti instance it writes for (its publishCollections)
+      identityId: identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151 # the bank (Q4 B)
+      identityName: Example Privatbank AG # fictional
+      identityCreated: "2026-10-28T06:00:00.000Z" # the identity object's created and modified
+  threat-intel:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: threat-intel/api-token }

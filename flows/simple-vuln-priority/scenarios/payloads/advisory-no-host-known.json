@@ -1,0 +1,8 @@
+{
+  "cves": ["CVE-2026-31940"],
+  "cvss": null,
+  "knownExploited": false,
+  "exploitAvailable": false,
+  "priority": "high",
+  "hosts": []
+}

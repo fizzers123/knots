@@ -1,0 +1,18 @@
+# The steps of entra.revoke_sessions of connectors/entra-id/scenarios/unknown-user-refused.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: none.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown cloud user is refused, nothing changes
+description: >-
+  Why: revoking the sessions of a login that does not exist must fail as refused and
+  never touch another user's sessions.
+steps:
+  - id: revoke-unknown-user
+    action: entra.revoke_sessions
+    params: { userIds: [nobody], reason: "SEC-INC-48213: wrong login" }
+    expect: { status: refused, worldChanged: false }
+  - id: look-up-unknown-user
+    query: user
+    params: { userId: nobody }
+    expect: { status: refused, worldChanged: false }

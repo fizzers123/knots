@@ -1,0 +1,20 @@
+suite: request-clocks
+why: Requests and tasks are resolved within working days; the four-eyes approvals count in.
+cases:
+  - id: high-firewall-request-within-2-working-days
+    ticketType: firewall_request
+    priority: high
+    atMost: { resolution: { minutes: 2880, businessHours: true } }
+  - id: medium-access-request-within-5-working-days
+    ticketType: access_request
+    priority: medium
+    atMost: { resolution: { minutes: 7200, businessHours: true } }
+  - id: low-service-request-within-10-working-days
+    ticketType: service_request
+    priority: low
+    atMost: { resolution: { minutes: 14400, businessHours: true } }
+  - id: high-vulnerability-task-within-2-working-days
+    ticketType: vulnerability
+    priority: high
+    policy: request-high
+    atMost: { resolution: { minutes: 2880, businessHours: true } }

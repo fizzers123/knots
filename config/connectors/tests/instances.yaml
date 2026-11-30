@@ -1,0 +1,95 @@
+# The bank's connector instances suite (FT-061): where KNOTS reaches each product.
+# Version 1: every content connector on the mock world, tenant prod. A real product
+# would pin its own endpoint here (endpoint: api.product.example).
+suite: instances
+why: KNOTS reaches each product only where the bank configured it (CG2, NFR-02)
+cases:
+  - id: active-directory-on-the-mock-world
+    instance: active-directory
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: anyrun-on-the-mock-world
+    instance: anyrun
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: citrix-on-the-mock-world
+    instance: citrix
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: defender-endpoint-on-the-mock-world
+    instance: defender-endpoint
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+    pinned: true
+  - id: defender-office-on-the-mock-world
+    instance: defender-office
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: defender-xdr-on-the-mock-world
+    instance: defender-xdr
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+    pinned: true
+  - id: dlp-gateway-on-the-mock-world
+    instance: dlp-gateway
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: entra-id-on-the-mock-world
+    instance: entra-id
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+    pinned: true
+  - id: entra-id-protection-on-the-mock-world
+    instance: entra-id-protection
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: fortianalyzer-on-the-mock-world
+    instance: fortianalyzer
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: fortigate-on-the-mock-world
+    instance: fortigate
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+    pinned: true
+  - id: fortinac-on-the-mock-world
+    instance: fortinac
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: report-phishing-on-the-mock-world
+    instance: report-phishing
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: sentinel-on-the-mock-world
+    instance: sentinel
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: servicenow-cmdb-on-the-mock-world
+    instance: servicenow-cmdb
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: tenable-on-the-mock-world
+    instance: tenable
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true
+  - id: threat-intel-on-the-mock-world
+    instance: threat-intel
+    endpoint: deployment:mock-world
+    tenant: prod
+    enabled: true

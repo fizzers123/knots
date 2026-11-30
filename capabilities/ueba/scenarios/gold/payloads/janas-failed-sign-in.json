@@ -1,0 +1,11 @@
+{
+  "sourceId": "entra-id",
+  "signInId": "entra-signin-00001",
+  "userId": "user:jmeier",
+  "userPrincipalName": "jmeier@privatbank.example",
+  "at": "2026-10-28T09:00:00+00:00",
+  "success": false,
+  "city": "unknown (anonymised network)",
+  "ipId": "ip:203.0.113.88",
+  "riskLevel": "high"
+}

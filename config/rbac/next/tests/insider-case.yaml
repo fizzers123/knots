@@ -1,0 +1,165 @@
+# Insider risk cases (AN-020, ADR 0029 IR3): the owning team works its cases with the topic
+# insider, the auditor reads them, HR and Legal read only while named or a step of theirs
+# waits, the SOC sees the stub (no ticket read), and nobody else gets anything.
+suite: insider-case
+why: an insider case is read only by its need-to-know readers; the SOC never reads the case or its evidence
+people: # synthetic subjects, never real users
+  investigator:
+    { roles: [analyst_l2], teams: [insider-risk], clearance: cid, needToKnow: [insider] }
+  hr-topic-elsewhere: { roles: [analyst_l2], teams: [soc-l2], clearance: cid, needToKnow: [hr] }
+  soc-l2: { roles: [analyst_l2], teams: [soc-l2], clearance: cid }
+  soc-lead: { roles: [soc_lead], teams: [soc-leads], clearance: cid }
+  approver-in-team:
+    { roles: [approver], teams: [insider-risk], clearance: cid, needToKnow: [insider] }
+  hr: { roles: [hr_case_officer], teams: [hr-er], clearance: confidential }
+  legal: { roles: [legal_counsel], teams: [legal], clearance: confidential }
+  auditor: { roles: [auditor], clearance: confidential }
+  admin: { roles: [platform_admin] }
+  staff: { roles: [employee] }
+resources:
+  case:
+    {
+      kind: ticket,
+      type: insider_case,
+      state: investigating,
+      classification: confidential,
+      team: insider-risk,
+      requester: investigator,
+      creator: investigator,
+    }
+  case-hr-pending: { like: case, insider: { pending: [{ roles: [hr_case_officer], team: hr-er }] } }
+  case-staff-named:
+    {
+      like: case,
+      requester: staff,
+      creator: staff,
+      insider: { named: [staff], revealedTo: [staff] },
+    }
+  case-open: { like: case, state: open }
+  case-legal-pending:
+    { like: case, state: open, insider: { pending: [{ roles: [legal_counsel], team: legal }] } }
+  case-signal: { like: case, kind: signal, linkedTicket: true }
+  hold: { kind: legal_hold, state: active, creator: legal }
+cases:
+  - {
+      id: investigator-reads-the-case,
+      who: investigator,
+      do: ticket.read,
+      on: case,
+      expect: allow,
+      pinned: true,
+    }
+  - { id: investigator-comments, who: investigator, do: ticket.comment, on: case, expect: allow }
+  - {
+      id: investigator-asks-for-a-reveal,
+      who: investigator,
+      do: insider.reveal_request,
+      on: case,
+      expect: allow,
+    }
+  - {
+      id: investigator-reads-the-evidence,
+      who: investigator,
+      do: signal.read,
+      on: case-signal,
+      expect: allow,
+    }
+  - {
+      id: investigator-never-reveals-cid-by-rule,
+      who: investigator,
+      do: cid.reveal,
+      on: case,
+      expect: deny,
+    }
+  - {
+      id: the-hr-topic-gives-nothing-of-insider,
+      who: hr-topic-elsewhere,
+      do: ticket.read,
+      on: case,
+      expect: deny,
+      pinned: true,
+    }
+  - { id: soc-reads-no-case, who: soc-l2, do: ticket.read, on: case, expect: deny, pinned: true }
+  - {
+      id: soc-lead-reads-no-case,
+      who: soc-lead,
+      do: ticket.read,
+      on: case,
+      expect: deny,
+      pinned: true,
+    }
+  - { id: soc-reads-no-evidence, who: soc-l2, do: signal.read, on: case-signal, expect: deny }
+  - {
+      id: approver-in-team-reads-no-case,
+      who: approver-in-team,
+      do: ticket.read,
+      on: case,
+      expect: deny,
+    }
+  - {
+      id: auditor-reads-the-case,
+      who: auditor,
+      do: ticket.read,
+      on: case,
+      expect: allow,
+      pinned: true,
+    }
+  - { id: auditor-reads-no-evidence, who: auditor, do: signal.read, on: case-signal, expect: deny }
+  - { id: auditor-comments-never, who: auditor, do: ticket.comment, on: case, expect: deny }
+  - { id: admin-gets-nothing, who: admin, do: ticket.read, on: case, expect: deny, pinned: true }
+  - {
+      id: staff-named-gets-nothing,
+      who: staff,
+      do: ticket.read,
+      on: case-staff-named,
+      expect: deny,
+      pinned: true,
+    }
+  - { id: hr-reads-no-case-without-a-step, who: hr, do: ticket.read, on: case, expect: deny }
+  - {
+      id: hr-reads-while-the-hr-step-waits,
+      who: hr,
+      do: ticket.read,
+      on: case-hr-pending,
+      expect: allow,
+    }
+  - {
+      id: legal-reads-no-case-while-hr-waits,
+      who: legal,
+      do: ticket.read,
+      on: case-hr-pending,
+      expect: deny,
+    }
+  - { id: hr-never-comments, who: hr, do: ticket.comment, on: case-hr-pending, expect: deny }
+  - { id: legal-orders-a-hold, who: legal, do: legal_hold.order, on: hold, expect: allow }
+  - { id: auditor-reads-a-hold, who: auditor, do: legal_hold.read, on: hold, expect: allow }
+  - { id: admin-reads-no-hold, who: admin, do: legal_hold.read, on: hold, expect: deny }
+  - { id: hr-orders-no-hold, who: hr, do: legal_hold.order, on: hold, expect: deny }
+  - {
+      id: investigator-asks-legal-to-start,
+      who: investigator,
+      do: insider.start_request,
+      on: case-open,
+      expect: allow,
+    }
+  - {
+      id: auditor-asks-no-start,
+      who: auditor,
+      do: insider.start_request,
+      on: case-open,
+      expect: deny,
+    }
+  - {
+      id: legal-reads-while-the-start-waits,
+      who: legal,
+      do: ticket.read,
+      on: case-legal-pending,
+      expect: allow,
+    }
+  - {
+      id: hr-reads-no-case-while-legal-waits,
+      who: hr,
+      do: ticket.read,
+      on: case-legal-pending,
+      expect: deny,
+    }

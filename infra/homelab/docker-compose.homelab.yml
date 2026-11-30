@@ -1,0 +1,245 @@
+# The homelab deployment (LV-050, docs/homelab.md): the demo on one Linux host, reached
+# from other machines of the home network. An overlay on top of infra/docker-compose.yml;
+# every value comes from infra/homelab/.env.homelab (make homelab-init). Use the make
+# targets (make homelab-up, ...), which pass the project name, both files and the env file:
+#
+#   docker compose -p <project> -f infra/docker-compose.yml \
+#     -f infra/homelab/docker-compose.homelab.yml --env-file infra/homelab/.env.homelab ...
+#
+# Connector egress to an internal product (AN-037, docs/homelab.md section 13): lib.sh adds
+# docker-compose.homelab-egress-denied.yml, -connector-ca.yml and -connector-host.yml only
+# when their settings are in the env file, so without them the project is as before.
+#
+# One front door (H2): Caddy is the only published service, on ports 80 and 443 of the
+# host. It serves https://${KNOTS_HOSTNAME} (the web app, /api and /readyz) and
+# https://${KNOTS_AUTH_HOSTNAME} (Keycloak, without its admin console and master realm).
+# Everything else listens on the compose networks only. Caddy has a fixed address on the
+# network "edge"; the API and Keycloak believe forwarding headers from that address only.
+# With a TLS-terminating reverse proxy in front (KNOTS_UPSTREAM_PROXY, GP-008), Caddy alone
+# believes that proxy and passes exactly one client address on; the API and Keycloak keep
+# trusting Caddy only.
+#
+# Demo only: the realm is "KNOTS (LOCAL DEV ONLY)", the data is fictional. On public names
+# only behind your own proxy with an access list (docs/homelab.md, "Behind your own
+# reverse proxy"), with the generated passwords and one-time code seeds.
+
+name: ${KNOTS_COMPOSE_PROJECT:-knots-homelab}
+
+x-backend-image: &backend-image knots-backend:${KNOTS_IMAGE_TAG:-homelab}
+x-production: &production production # every process but the one-shot admin jobs
+
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  keycloak:
+    ports: !reset []
+    environment:
+      # One issuer for the browser and the API (which calls keycloak:8080 directly).
+      KC_HOSTNAME: ${KNOTS_AUTH_URL:?run make homelab-init}
+      KC_HTTP_ENABLED: "true" # TLS ends at Caddy, on the same host
+      KC_PROXY_HEADERS: xforwarded
+      # Caddy only, also behind an upstream proxy: Caddy sends the one client address.
+      KC_PROXY_TRUSTED_ADDRESSES: ${KNOTS_PROXY_IP:?run make homelab-init}
+    networks: [default, edge]
+    restart: unless-stopped
+
+  # One-shot (H4), on every `up`: the client's redirect, post-logout URIs and web origin,
+  # the demo users' generated passwords and one-time code seeds (GP-008), and the one-time
+  # code setting, through kcadm. The realm file stays as it is. Root only to read the 0600
+  # files of the host; the secrets never pass through the environment.
+  keycloak-homelab:
+    image: quay.io/keycloak/keycloak:26.8.0@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741
+    user: "0:0"
+    entrypoint: ["/bin/bash", "/opt/homelab/keycloak-homelab.sh"]
+    environment:
+      KC_ADMIN_PASSWORD: ${VIBESOAR_KEYCLOAK_ADMIN_PASSWORD:?run make homelab-init}
+      KNOTS_PUBLIC_URL: ${KNOTS_PUBLIC_URL:?run make homelab-init}
+      KNOTS_MFA: ${KNOTS_MFA:-on}
+      # "generated" (the default); the demo reset sets "published" while the Playwright
+      # operators sign in, then "generated" again (scripts/homelab/reset.sh).
+      KNOTS_DEMO_PASSWORDS: ${KNOTS_DEMO_PASSWORDS:-generated}
+    volumes:
+      # Paths resolve against infra/ (the first compose file).
+      - ./homelab/keycloak-homelab.sh:/opt/homelab/keycloak-homelab.sh:ro
+      # The directory, not the two files: make homelab-init replaces them atomically (a new
+      # inode), which a single-file bind mount would not follow.
+      - ./homelab/secrets:/opt/homelab/secrets:ro
+    depends_on:
+      keycloak:
+        condition: service_started
+    restart: "no"
+
+  migrate:
+    image: *backend-image
+  db-roles:
+    image: *backend-image
+    pull_policy: never
+    environment:
+      # FT-081: the worker's login is new; an env file from before it has no password for
+      # it, and the base file's local-dev-only default must never reach the homelab.
+      VIBESOAR_WORKER_DB_PASSWORD: ${VIBESOAR_WORKER_DB_PASSWORD:?run make homelab-init}
+  dev-secrets:
+    image: *backend-image
+    pull_policy: never
+  scenario-db-secrets:
+    image: *backend-image
+    pull_policy: never
+  # NB-076, NB-060: the one-shot services of the content repository's volume.
+  content-volumes:
+    image: *backend-image
+    pull_policy: never
+  content-repo:
+    image: *backend-image
+    pull_policy: never
+  # FT-060: OpenBao's one-shot bootstrap, only when KNOTS_OPENBAO enables its profile (the
+  # homelab leaves it off). The base file runs the dev image, which a homelab never builds;
+  # this one, never pulled, is the image the homelab builds (AN-042).
+  openbao-bootstrap:
+    image: *backend-image
+    pull_policy: never
+
+  mock-world:
+    image: *backend-image
+    pull_policy: never
+    ports: !reset []
+    restart: unless-stopped
+
+  scenario-db:
+    restart: unless-stopped
+
+  api:
+    image: *backend-image
+    pull_policy: never
+    ports: !reset []
+    environment:
+      VIBESOAR_ENVIRONMENT: *production
+      # ADR 0018 CG2, K10: production requires the egress allowlist; since the cut-over
+      # (CN-021) every content connector runs through the broker, and the demo's only
+      # instance is the mock world. An internal product joins it through
+      # KNOTS_CONNECTOR_EGRESS_ALLOWLIST (AN-037, docs/homelab.md section 13).
+      VIBESOAR_CONNECTOR_EGRESS_ALLOWLIST: ${KNOTS_CONNECTOR_EGRESS_ALLOWLIST:-mock-world}
+      VIBESOAR_AUTH_LOCAL_DEV_SKIP_MFA: "false"
+      VIBESOAR_OIDC_ISSUER: ${KNOTS_AUTH_URL:?run make homelab-init}/realms/vibesoar
+      VIBESOAR_OIDC_REDIRECT_URI: ${KNOTS_PUBLIC_URL:?run make homelab-init}/api/v1/auth/callback
+      VIBESOAR_OIDC_POST_LOGOUT_REDIRECT_URI: ${KNOTS_PUBLIC_URL:?run make homelab-init}/
+      VIBESOAR_AUTH_WEB_BASE_URL: ${KNOTS_PUBLIC_URL:?run make homelab-init}
+      # Forwarding headers (client address, https) only from Caddy, also behind an
+      # upstream proxy: Caddy then sends the client address it resolved, and only that.
+      VIBESOAR_TRUSTED_PROXIES: ${KNOTS_PROXY_IP:?run make homelab-init}
+      VIBESOAR_AUTH_MFA_AMR_VALUES: ${KNOTS_API_MFA_AMR_VALUES:?run make homelab-init}
+      # make homelab-mfa-off (demo only): Keycloak drops the code step, and the API accepts
+      # a password-only sign-in as "demo-no-mfa" (LV-040); the web app's banner then says
+      # "Demo: no MFA". The API takes the switch only with its acknowledgement.
+      VIBESOAR_AUTH_DEMO_PASSWORD_ONLY: ${KNOTS_API_DEMO_PASSWORD_ONLY:-false}
+      VIBESOAR_AUTH_DEMO_PASSWORD_ONLY_ACK: ${KNOTS_API_DEMO_PASSWORD_ONLY_ACK:-}
+    networks: [default, edge]
+    depends_on:
+      keycloak-homelab:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: *backend-image
+    pull_policy: never
+    ports: !reset []
+    environment:
+      VIBESOAR_ENVIRONMENT: *production
+      VIBESOAR_CONNECTOR_EGRESS_ALLOWLIST: ${KNOTS_CONNECTOR_EGRESS_ALLOWLIST:-mock-world} # CG2, K10 (see api)
+      # FT-081: the registered system writer, never with the base file's default password.
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar_worker:${VIBESOAR_WORKER_DB_PASSWORD:?run make homelab-init}@postgres:5432/vibesoar
+    restart: unless-stopped
+
+  activity-consumer:
+    image: *backend-image
+    pull_policy: never
+    environment:
+      VIBESOAR_ENVIRONMENT: *production
+    restart: unless-stopped
+
+  identity-reconciler:
+    image: *backend-image
+    pull_policy: never
+    environment:
+      VIBESOAR_ENVIRONMENT: *production
+    restart: unless-stopped
+
+  audit-writer:
+    image: *backend-image
+    pull_policy: never
+    environment:
+      VIBESOAR_ENVIRONMENT: *production
+    restart: unless-stopped
+
+  web:
+    image: knots-web:${KNOTS_IMAGE_TAG:-homelab}
+    ports: !reset []
+    # The "DEMO" banner is the web app's own (LV-041, VITE_KNOTS_ENVIRONMENT=demo by default).
+    networks: [default, edge]
+    restart: unless-stopped
+
+  # The front door (H2): TLS from Caddy's internal CA (offline) or the user's certificate.
+  caddy:
+    # Profile "full" like the api and web services it depends on, so compose calls without
+    # the profile (scripts/demo_reset.sh: postgres, exec) stay a valid project.
+    profiles: ["full"]
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    ports:
+      - "${KNOTS_BIND_ADDRESS:-0.0.0.0}:${KNOTS_HTTP_PORT:-80}:80"
+      - "${KNOTS_BIND_ADDRESS:-0.0.0.0}:${KNOTS_HTTPS_PORT:-443}:443"
+    environment:
+      KNOTS_HOSTNAME: ${KNOTS_HOSTNAME:?run make homelab-init}
+      KNOTS_AUTH_HOSTNAME: ${KNOTS_AUTH_HOSTNAME:?run make homelab-init}
+      KNOTS_HTTPS_SUFFIX: ${KNOTS_HTTPS_SUFFIX:-}
+      KNOTS_TLS: ${KNOTS_TLS:-internal}
+      # A reverse proxy in front (GP-008): "on" and its addresses, or "off" (the default).
+      KNOTS_UPSTREAM_MODE: ${KNOTS_UPSTREAM_MODE:-off}
+      KNOTS_CADDY_TRUSTED_PROXIES: ${KNOTS_CADDY_TRUSTED_PROXIES:-}
+    volumes:
+      - ./homelab/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./homelab/caddy:/etc/caddy/upstream:ro
+      - ./homelab/certs:/etc/caddy/certs:ro # only for KNOTS_TLS with your own files
+      - caddy-data:/data # the internal CA: keep it, browsers trust its root
+      - caddy-config:/config
+    networks:
+      edge:
+        ipv4_address: ${KNOTS_PROXY_IP:?run make homelab-init}
+    depends_on:
+      keycloak-homelab:
+        condition: service_completed_successfully
+      api:
+        condition: service_started
+      web:
+        condition: service_started
+    restart: unless-stopped
+
+  # Only during make homelab-reset (profile "reset"): the reset's host tools (vs-db,
+  # vs-stories) reach PostgreSQL and the mock world on 127.0.0.1 of the host. Started
+  # and removed by scripts/homelab/reset.sh; never part of a running demo.
+  reset-tunnel:
+    profiles: ["reset"]
+    image: *backend-image
+    pull_policy: never
+    command: ["python", "-I", "/opt/homelab/tunnel.py"]
+    environment:
+      KNOTS_TUNNEL_ROUTES: 15432=postgres:5432,18010=mock-world:8010
+    ports:
+      - "127.0.0.1:${KNOTS_RESET_PG_PORT:-55432}:15432"
+      - "127.0.0.1:${KNOTS_RESET_WORLD_PORT:-58010}:18010"
+    volumes:
+      - ../scripts/homelab/tunnel.py:/opt/homelab/tunnel.py:ro
+    restart: "no"
+
+networks:
+  # Caddy, the web app, the API and Keycloak. Caddy has a fixed address outside the range
+  # Docker hands out, so the API and Keycloak can trust exactly that address.
+  edge:
+    ipam:
+      config:
+        - subnet: ${KNOTS_EDGE_SUBNET:-10.213.77.0/28}
+          ip_range: ${KNOTS_EDGE_RANGE:-10.213.77.8/29}
+
+volumes:
+  caddy-data:
+  caddy-config:

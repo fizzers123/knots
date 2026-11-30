@@ -1,0 +1,20 @@
+"""endpoint.isolate for Defender for Endpoint: find each machine by name, then isolate it."""
+
+from knots.connector import ActionContext, Refused
+
+
+def run(ctx: ActionContext) -> None:
+    done = []
+    for device in ctx.params["deviceIds"]:  # validated by the kind's params model (code)
+        found = ctx.request("machines_by_name", name=ctx.entity_key(device))
+        if len(found.items) != 1:
+            raise Refused("device_not_unique")  # a reason code from the catalog, never a value
+        if not ctx.dry_run:  # in a dry run the broker would refuse the write anyway (CG7)
+            ctx.request(
+                "machine_isolate",
+                machineId=found.items[0]["id"],
+                comment=ctx.params["comment"],
+                isolationType=ctx.params["isolationType"],
+            )
+        done.append(device)
+    ctx.result(targets=done, message="would isolate" if ctx.dry_run else "isolated")

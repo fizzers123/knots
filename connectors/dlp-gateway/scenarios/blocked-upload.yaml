@@ -1,0 +1,22 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A blocked upload of confidential data reaches the SOC
+description: >-
+  Why: the DLP gateway blocks client data leaving the bank (CID, NFR-07). Every incident
+  must reach the intake with the user and the device, and a read must never change the
+  gateway's incidents.
+steps:
+  - id: upload-blocked
+    inject:
+      kind: alert
+      at: "2026-10-28T10:15:00Z"
+      eventId: dlp-scn-0001
+      entityIds: [user:rhuber, device:laptop-zh-0388]
+      payload:
+        policy_name: Client data to personal cloud storage (synthetic)
+        action: blocked
+        classification_tag: confidential
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    since: "2026-10-28T10:00:00Z"
+    expect: { count: 1, ids: [dlp-scn-0001], kinds: [alert], worldChanged: false }

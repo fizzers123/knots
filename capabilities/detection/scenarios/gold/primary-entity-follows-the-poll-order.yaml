@@ -1,0 +1,20 @@
+name: Without a device the user is the primary entity, without either the first entity
+goldInputs:
+  - {
+      dataset: silver.endpoint_alerts,
+      source: defender-endpoint,
+      payloadRef: payloads/user-alert.json,
+    }
+  - {
+      dataset: silver.endpoint_alerts,
+      source: defender-endpoint,
+      payloadRef: payloads/process-alert.json,
+    }
+expect:
+  goldRecords:
+    - id: the-user-alert
+      dataset: gold.detection.alerts
+      fields: { externalId: da-user, primaryEntityId: "user:jmeier" }
+    - id: the-process-alert
+      dataset: gold.detection.alerts
+      fields: { externalId: da-process, primaryEntityId: "process:p-1" }

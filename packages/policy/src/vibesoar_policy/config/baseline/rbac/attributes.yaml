@@ -1,0 +1,22 @@
+# KNOTS teams, clearance and need-to-know, domain rbac, schema 1.
+# Rules, not people: who is in a team and who has which clearance stays in the IdP.
+schemaVersion: 1
+teams: # KNOTS team <- IdP groups (today the same names); capability gates unlinked signal reads
+  soc-l1: { name: SOC L1, capability: detection, idpGroups: [soc-l1] }
+  soc-l2: { name: SOC L2, capability: detection, idpGroups: [soc-l2] }
+  soc-leads: { name: SOC Leads, capability: orchestration, idpGroups: [soc-leads] }
+  network-security:
+    { name: Network Security, capability: firewall_policy, idpGroups: [network-security] }
+  iam: { name: Identity & Access Management, capability: identity, idpGroups: [iam] }
+  insider-risk: { name: Insider Risk, capability: ueba, idpGroups: [insider-risk] }
+  malware-analysis: { name: Malware Analysis, capability: sandbox, idpGroups: [malware-analysis] }
+  vulnerability-management:
+    { name: Vulnerability Management, capability: ticketing, idpGroups: [vulnerability-management] }
+  service-desk: { name: IT Service Desk, capability: ticketing, idpGroups: [service-desk] }
+  # knots-canary is a system team in code: it can never be listed or mapped (G8)
+clearance:
+  claim: clearance # IdP user attribute; anything else, or missing, is internal (code)
+needToKnow:
+  hr:
+    roles: [analyst_l1, analyst_l2, incident_responder, soc_lead, approver] # ceiling in code
+    grantedToTeams: [] # today nobody holds it; the demo change v2 proposes insider-risk (C14)

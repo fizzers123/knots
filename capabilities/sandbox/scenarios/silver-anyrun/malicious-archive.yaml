@@ -1,0 +1,18 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A completed analysis of the phishing archive becomes a malicious verdict
+description: >-
+  Why: the file section ranks the sandbox's verdict; the contacted C2 address and domain
+  come from the report's entities.
+silverInputs:
+  - { request: history, payloadRef: payloads/completed-analysis.json }
+expect:
+  records:
+    - id: the-verdict
+      dataset: silver.sandbox_analyses
+      fields:
+        fileId: "file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261"
+        verdict: malicious
+        score: 100
+    - id: the-event
+      dataset: silver.events
+      fields: { eventId: anyrun-scn-0001, kind: analysis.completed }

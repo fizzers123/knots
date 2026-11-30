@@ -1,0 +1,581 @@
+{
+  "domain": "compliance",
+  "frameworks": {
+    "nis2-art21": {
+      "evidenceQueries": [
+        {
+          "description": "",
+          "id": "incidents-handled-90d",
+          "states": [],
+          "ticketTypes": [
+            "incident"
+          ],
+          "title": "Incidents handled in the last 90 days",
+          "windowDays": 90
+        },
+        {
+          "description": "",
+          "id": "incidents-resolved-90d",
+          "states": [
+            "resolved"
+          ],
+          "ticketTypes": [
+            "incident"
+          ],
+          "title": "Incidents resolved in the last 90 days",
+          "windowDays": 90
+        },
+        {
+          "description": "",
+          "id": "threat-hunts-90d",
+          "states": [],
+          "ticketTypes": [
+            "threat_hunt"
+          ],
+          "title": "Threat hunts in the last 90 days",
+          "windowDays": 90
+        },
+        {
+          "description": "",
+          "id": "vulnerabilities-open",
+          "states": [
+            "open",
+            "in_progress"
+          ],
+          "ticketTypes": [
+            "vulnerability"
+          ],
+          "title": "Vulnerability tickets not yet closed",
+          "windowDays": 365
+        },
+        {
+          "description": "",
+          "id": "rule-recertifications-365d",
+          "states": [],
+          "ticketTypes": [
+            "rule_recertification"
+          ],
+          "title": "Firewall rule recertifications in the last year",
+          "windowDays": 365
+        },
+        {
+          "description": "",
+          "id": "firewall-changes-90d",
+          "states": [],
+          "ticketTypes": [
+            "firewall_request",
+            "firewall_change"
+          ],
+          "title": "Firewall changes and requests with approvals in the last 90 days",
+          "windowDays": 90
+        },
+        {
+          "description": "",
+          "id": "access-reviews-365d",
+          "states": [],
+          "ticketTypes": [
+            "access_review"
+          ],
+          "title": "Access reviews in the last year",
+          "windowDays": 365
+        },
+        {
+          "description": "",
+          "id": "joiners-movers-leavers-90d",
+          "states": [],
+          "ticketTypes": [
+            "joiner",
+            "mover",
+            "leaver"
+          ],
+          "title": "Joiner, mover and leaver tickets in the last 90 days",
+          "windowDays": 90
+        },
+        {
+          "description": "",
+          "id": "access-requests-90d",
+          "states": [],
+          "ticketTypes": [
+            "access_request"
+          ],
+          "title": "Access requests with four-eyes approval in the last 90 days",
+          "windowDays": 90
+        }
+      ],
+      "framework": {
+        "controls": [
+          {
+            "capabilities": [],
+            "evidenceQueries": [],
+            "id": "nis2-21-2-a",
+            "outOfScope": true,
+            "title": "Policies on risk analysis and information system security"
+          },
+          {
+            "capabilities": [
+              "detection",
+              "orchestration",
+              "ueba",
+              "sandbox",
+              "ticketing"
+            ],
+            "evidenceQueries": [
+              "incidents-handled-90d",
+              "incidents-resolved-90d",
+              "threat-hunts-90d"
+            ],
+            "id": "nis2-21-2-b",
+            "outOfScope": false,
+            "title": "Incident handling"
+          },
+          {
+            "capabilities": [],
+            "evidenceQueries": [],
+            "id": "nis2-21-2-c",
+            "outOfScope": true,
+            "title": "Business continuity, backup management, disaster recovery and crisis management"
+          },
+          {
+            "capabilities": [],
+            "evidenceQueries": [],
+            "id": "nis2-21-2-d",
+            "outOfScope": true,
+            "title": "Supply chain security"
+          },
+          {
+            "capabilities": [
+              "detection",
+              "ticketing"
+            ],
+            "evidenceQueries": [
+              "vulnerabilities-open"
+            ],
+            "id": "nis2-21-2-e",
+            "outOfScope": false,
+            "title": "Security in acquisition, development and maintenance, including vulnerability handling and disclosure"
+          },
+          {
+            "capabilities": [
+              "firewall_policy",
+              "identity",
+              "ticketing"
+            ],
+            "evidenceQueries": [
+              "rule-recertifications-365d",
+              "access-reviews-365d"
+            ],
+            "id": "nis2-21-2-f",
+            "outOfScope": false,
+            "title": "Policies and procedures to assess the effectiveness of risk-management measures"
+          },
+          {
+            "capabilities": [],
+            "evidenceQueries": [],
+            "id": "nis2-21-2-g",
+            "outOfScope": true,
+            "title": "Basic cyber hygiene practices and cybersecurity training"
+          },
+          {
+            "capabilities": [],
+            "evidenceQueries": [],
+            "id": "nis2-21-2-h",
+            "outOfScope": true,
+            "title": "Policies and procedures regarding the use of cryptography and encryption"
+          },
+          {
+            "capabilities": [
+              "identity",
+              "firewall_policy"
+            ],
+            "evidenceQueries": [
+              "joiners-movers-leavers-90d",
+              "access-requests-90d",
+              "firewall-changes-90d"
+            ],
+            "id": "nis2-21-2-i",
+            "outOfScope": false,
+            "title": "Human resources security, access control policies and asset management"
+          },
+          {
+            "capabilities": [
+              "identity"
+            ],
+            "evidenceQueries": [
+              "access-requests-90d"
+            ],
+            "id": "nis2-21-2-j",
+            "outOfScope": false,
+            "title": "Multi-factor or continuous authentication and secured communications"
+          }
+        ],
+        "id": "nis2-art21",
+        "name": "NIS2 Article 21 cybersecurity risk-management measures",
+        "version": "2022/2555"
+      },
+      "references": {
+        "nis2-21-2-a": "Art. 21(2)(a)",
+        "nis2-21-2-b": "Art. 21(2)(b)",
+        "nis2-21-2-c": "Art. 21(2)(c)",
+        "nis2-21-2-d": "Art. 21(2)(d)",
+        "nis2-21-2-e": "Art. 21(2)(e)",
+        "nis2-21-2-f": "Art. 21(2)(f)",
+        "nis2-21-2-g": "Art. 21(2)(g)",
+        "nis2-21-2-h": "Art. 21(2)(h)",
+        "nis2-21-2-i": "Art. 21(2)(i)",
+        "nis2-21-2-j": "Art. 21(2)(j)"
+      },
+      "schemaVersion": 1,
+      "source": "Directive (EU) 2022/2555 (NIS2), Article 21(2)",
+      "validated": false
+    }
+  },
+  "regimes": {
+    "ch-isg": {
+      "calendar": {
+        "extendUntil": null,
+        "holidays": [],
+        "timezone": "Europe/Zurich",
+        "weekendDays": [
+          6,
+          7
+        ]
+      },
+      "channel": "the BACS Cyber Security Hub reporting form",
+      "criteriaSignals": {
+        "functioning-endangered": {
+          "allOf": [],
+          "anyOf": [
+            "critical_asset_affected",
+            "priority_critical"
+          ],
+          "atLeast": null
+        },
+        "manipulation-or-leak": {
+          "allOf": [],
+          "anyOf": [
+            "credential_theft",
+            "cid_affected",
+            "c2_communication"
+          ],
+          "atLeast": null
+        },
+        "undetected-long": {
+          "allOf": [
+            "vulnerability_exploited",
+            "c2_communication"
+          ],
+          "anyOf": [],
+          "atLeast": null
+        }
+      },
+      "notes": {
+        "completion": "Missing information completed within 14 days, read here as 14 days after the initial report.",
+        "initial": "Report within 24 hours of discovery."
+      },
+      "regime": {
+        "authority": "Federal Office for Cybersecurity (BACS)",
+        "criteria": [
+          {
+            "description": "The attack endangers the functioning of the critical infrastructure.",
+            "id": "functioning-endangered"
+          },
+          {
+            "description": "The attack led to manipulation or leakage of information.",
+            "id": "manipulation-or-leak"
+          },
+          {
+            "description": "The attack went undetected for a long time, especially with signs of preparation for further attacks.",
+            "id": "undetected-long"
+          },
+          {
+            "description": "The attack is associated with blackmail, threats or coercion.",
+            "id": "extortion"
+          }
+        ],
+        "deadlines": [
+          {
+            "extendOverWeekends": false,
+            "id": "initial",
+            "name": "Report",
+            "offsets": [
+              {
+                "amount": 24,
+                "anchor": "discovered",
+                "submissionRef": null,
+                "unit": "hours"
+              }
+            ]
+          },
+          {
+            "extendOverWeekends": false,
+            "id": "completion",
+            "name": "Completion",
+            "offsets": [
+              {
+                "amount": 14,
+                "anchor": "previous_submission",
+                "submissionRef": "initial",
+                "unit": "days"
+              }
+            ]
+          }
+        ],
+        "id": "ch-isg",
+        "name": "Swiss ISG cyber attack report to BACS"
+      },
+      "schemaVersion": 1,
+      "source": "Information Security Act (ISG) Art. 74a ff. and the Cybersecurity Ordinance (CSV), reporting duty for critical infrastructure operators",
+      "suggestApplies": null,
+      "ticketTypes": [
+        "incident"
+      ],
+      "validated": false
+    },
+    "dora": {
+      "calendar": {
+        "extendUntil": "12:00:00",
+        "holidays": [
+          "2026-12-25",
+          "2026-12-26",
+          "2027-01-01"
+        ],
+        "timezone": "Europe/Berlin",
+        "weekendDays": [
+          6,
+          7
+        ]
+      },
+      "channel": "the reporting channel of the EU subsidiary's competent authority",
+      "criteriaSignals": {
+        "clients-affected": {
+          "allOf": [],
+          "anyOf": [
+            "cid_affected"
+          ],
+          "atLeast": null
+        },
+        "critical-services": {
+          "allOf": [],
+          "anyOf": [
+            "critical_asset_affected"
+          ],
+          "atLeast": null
+        },
+        "data-losses": {
+          "allOf": [],
+          "anyOf": [
+            "credential_theft",
+            "cid_affected"
+          ],
+          "atLeast": null
+        },
+        "geographical-spread": {
+          "allOf": [
+            "eu_entity_affected"
+          ],
+          "anyOf": [],
+          "atLeast": null
+        }
+      },
+      "notes": {
+        "final": "One month after the latest intermediate report; on a weekend or holiday by noon of the next working day.",
+        "initial": "4 hours after classification as major, no later than 24 hours after becoming aware.",
+        "intermediate": "72 hours after the initial notification; on a weekend or holiday by noon of the next working day."
+      },
+      "regime": {
+        "authority": "Competent authority of the EU subsidiary",
+        "criteria": [
+          {
+            "description": "Critical or important functions or services affected.",
+            "id": "critical-services"
+          },
+          {
+            "description": "Losses of availability, authenticity, integrity or confidentiality of data.",
+            "id": "data-losses"
+          },
+          {
+            "description": "Clients, financial counterparts or transactions affected above the RTS thresholds.",
+            "id": "clients-affected"
+          },
+          {
+            "description": "Reputational impact, for example media coverage or complaints.",
+            "id": "reputational-impact"
+          },
+          {
+            "description": "Duration or service downtime above the RTS thresholds.",
+            "id": "duration"
+          },
+          {
+            "description": "Impact in two or more member states.",
+            "id": "geographical-spread"
+          },
+          {
+            "description": "Direct and indirect costs and losses above the RTS threshold.",
+            "id": "economic-impact"
+          }
+        ],
+        "deadlines": [
+          {
+            "extendOverWeekends": false,
+            "id": "initial",
+            "name": "Initial notification",
+            "offsets": [
+              {
+                "amount": 4,
+                "anchor": "classified",
+                "submissionRef": null,
+                "unit": "hours"
+              },
+              {
+                "amount": 24,
+                "anchor": "discovered",
+                "submissionRef": null,
+                "unit": "hours"
+              }
+            ]
+          },
+          {
+            "extendOverWeekends": true,
+            "id": "intermediate",
+            "name": "Intermediate report",
+            "offsets": [
+              {
+                "amount": 72,
+                "anchor": "previous_submission",
+                "submissionRef": "initial",
+                "unit": "hours"
+              }
+            ]
+          },
+          {
+            "extendOverWeekends": true,
+            "id": "final",
+            "name": "Final report",
+            "offsets": [
+              {
+                "amount": 1,
+                "anchor": "previous_submission",
+                "submissionRef": "intermediate",
+                "unit": "months"
+              }
+            ]
+          }
+        ],
+        "id": "dora",
+        "name": "DORA major ICT-related incident"
+      },
+      "schemaVersion": 1,
+      "source": "Regulation (EU) 2022/2554 (DORA) Art. 19, with the RTS on classification and the RTS/ITS on reporting of major ICT-related incidents",
+      "suggestApplies": {
+        "allOf": [
+          "critical-services"
+        ],
+        "anyOf": [],
+        "atLeast": {
+          "count": 1,
+          "of": [
+            "data-losses",
+            "clients-affected",
+            "reputational-impact",
+            "duration",
+            "geographical-spread",
+            "economic-impact"
+          ]
+        }
+      },
+      "ticketTypes": [
+        "incident"
+      ],
+      "validated": false
+    },
+    "finma": {
+      "calendar": {
+        "extendUntil": null,
+        "holidays": [],
+        "timezone": "Europe/Zurich",
+        "weekendDays": [
+          6,
+          7
+        ]
+      },
+      "channel": "the FINMA survey and application platform (EHP), or for the 24-hour report the BACS reporting form (forwarded to FINMA)",
+      "criteriaSignals": {
+        "critical-assets": {
+          "allOf": [],
+          "anyOf": [
+            "critical_asset_affected",
+            "cid_affected",
+            "priority_critical"
+          ],
+          "atLeast": null
+        },
+        "successful-attack": {
+          "allOf": [],
+          "anyOf": [
+            "malware_executed",
+            "c2_communication",
+            "credential_theft",
+            "vulnerability_exploited",
+            "cid_affected"
+          ],
+          "atLeast": null
+        }
+      },
+      "notes": {
+        "full": "Full report within 72 hours of discovery, read here as discovery + 72 h.",
+        "initial": "Within 24 hours of discovery and an initial assessment of criticality."
+      },
+      "regime": {
+        "authority": "FINMA",
+        "criteria": [
+          {
+            "description": "Successful or partly successful cyber attack on the institution.",
+            "id": "successful-attack"
+          },
+          {
+            "description": "Critical functions, critical assets or client data affected (criticality at least medium).",
+            "id": "critical-assets"
+          }
+        ],
+        "deadlines": [
+          {
+            "extendOverWeekends": false,
+            "id": "initial",
+            "name": "Initial report",
+            "offsets": [
+              {
+                "amount": 24,
+                "anchor": "discovered",
+                "submissionRef": null,
+                "unit": "hours"
+              }
+            ]
+          },
+          {
+            "extendOverWeekends": false,
+            "id": "full",
+            "name": "Full report",
+            "offsets": [
+              {
+                "amount": 72,
+                "anchor": "discovered",
+                "submissionRef": null,
+                "unit": "hours"
+              }
+            ]
+          }
+        ],
+        "id": "finma",
+        "name": "FINMA Guidance 05/2020 cyber attack report"
+      },
+      "schemaVersion": 1,
+      "source": "FINMA Guidance 05/2020 on the duty to report cyber attacks under Art. 29 para. 2 FINMASA",
+      "suggestApplies": null,
+      "ticketTypes": [
+        "incident"
+      ],
+      "validated": false
+    }
+  },
+  "schemaVersion": 1
+}

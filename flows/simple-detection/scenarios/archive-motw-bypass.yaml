@@ -1,0 +1,18 @@
+name: 7-Zip extracts the stealer without Mark-of-the-Web
+description: >-
+  SEC-INC-48213: J. Meier opens Rechnung_2026-10.zip with the vulnerable 7-Zip 24.07, which
+  writes the EXE without the Zone.Identifier stream (CVE-2025-0411); vs-builtin-0001 fires.
+  Near miss in the same batch: the patched 7-Zip 24.09 propagates the stream, nothing fires.
+decisionInputs:
+  - subject: signal:defender-endpoint:mde-evt-00001
+    contextRef: payloads/motw-story.json
+  - subject: signal:defender-endpoint:near-miss-motw
+    contextRef: payloads/motw-near-miss.json
+expect:
+  decisions:
+    - id: motw-bypass
+      subject: signal:defender-endpoint:mde-evt-00001
+      ruleIds: [vs-builtin-0001]
+    - id: patched-7zip-stays-quiet
+      subject: signal:defender-endpoint:near-miss-motw
+      noDetections: true

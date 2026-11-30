@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["src", "orval.config.ts", "vitest.config.ts"]
+}

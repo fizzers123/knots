@@ -1,0 +1,593 @@
+# Local stack. Every port is bound to 127.0.0.1 only.
+#   make db-up          postgres and keycloak (apps run on the host with `make dev`)
+#   make docker-up      everything in containers (profile "full")
+#   KNOTS_OPENBAO=full KNOTS_SECRETS_PROVIDER=vault   the worker's connector secrets from
+#                       OpenBao (FT-060, infra/openbao/README.md); default: the dev file
+# Long-running services restart unless stopped; one-shot init services use restart "no".
+# Third-party images are pinned by version and digest and listed in licenses-allowlist.toml
+# [images] (ADR 0026); scripts/check_licenses.py --images checks both.
+
+name: vibesoar
+
+services:
+  postgres:
+    image: postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+    environment:
+      POSTGRES_DB: vibesoar
+      POSTGRES_USER: vibesoar
+      POSTGRES_PASSWORD: ${VIBESOAR_DB_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibesoar -d vibesoar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.0@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${VIBESOAR_KEYCLOAK_ADMIN_PASSWORD:?set it in .env}
+      KC_HEALTH_ENABLED: "true"
+      VIBESOAR_KC_OTP_REQUIREMENT: ${VIBESOAR_KC_OTP_REQUIREMENT:-REQUIRED} # make dev-mfa-off
+      # One issuer for the browser and for the API container (which calls keycloak:8080).
+      KC_HOSTNAME: http://127.0.0.1:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
+      # KNOTS login theme (KN-010); the realm selects it with "loginTheme": "knots".
+      - ./keycloak/themes/knots:/opt/keycloak/themes/knots:ro
+
+  migrate:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    build:
+      context: ..
+      dockerfile: infra/docker/backend.Dockerfile
+    command: ["python", "-m", "vibesoar_db", "migrate"]
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar:${VIBESOAR_DB_PASSWORD}@postgres:5432/vibesoar
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Login roles per process (vs-db login-roles): only migrate runs as the owner.
+  db-roles:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    command: ["vs-db", "login-roles"]
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar:${VIBESOAR_DB_PASSWORD}@postgres:5432/vibesoar
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+      VIBESOAR_APP_DB_PASSWORD: ${VIBESOAR_APP_DB_PASSWORD:-local-dev-only}
+      VIBESOAR_WORKER_DB_PASSWORD: ${VIBESOAR_WORKER_DB_PASSWORD:-local-dev-only}
+      VIBESOAR_AUDIT_DB_PASSWORD: ${VIBESOAR_AUDIT_DB_PASSWORD:-local-dev-only}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # Demo only: local-dev-only random tokens for the mock connectors (<id>/api-token) and
+  # the mock world's scenario token, generated into a named volume once and read by the
+  # API and the worker through the dev secrets provider. The mock world's admin token has
+  # a volume of its own (LR-6), mounted only into the mock world and the worker (canaries),
+  # never into the API; a stale copy in the connectors' file is removed and rotated.
+  # Existing tokens are kept; nothing is in the image or the repository.
+  dev-secrets:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    user: "0:0" # only to hand the fresh volumes to the app user (10001)
+    command:
+      - sh
+      - -c
+      - >-
+        vs-sim dev-secrets --file /run/vibesoar/secrets/dev-secrets.json &&
+        vs-mockworld dev-secrets --file /run/vibesoar/secrets/dev-secrets.json
+        --admin-file /run/vibesoar/mock-world-admin/mock-world-admin.json &&
+        chown -R 10001:10001 /run/vibesoar/secrets /run/vibesoar/mock-world-admin &&
+        chmod 0700 /run/vibesoar/secrets /run/vibesoar/mock-world-admin
+    volumes:
+      - dev-secrets:/run/vibesoar/secrets
+      - mock-world-admin:/run/vibesoar/mock-world-admin
+    restart: "no"
+
+  # Demo only (LV-010, ADR 0014): the simulated products of the demo bank over HTTP, in
+  # their vendors' API shapes, plus the admin API /_world/* (tenants, inject, plant,
+  # reset). Every route but /healthz and /readyz needs a bearer token: <connector id>/api-token
+  # per product on PROD (dev secrets volume), a TEST tenant's own tokens on that tenant,
+  # mock-world/scenario-token (TEST tenants only) or mock-world/admin-token (its own
+  # volume) for the admin API. Reachable on the compose network and on 127.0.0.1 only.
+  mock-world:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-backend:dev
+    command: ["vs-mockworld", "serve"]
+    environment:
+      VIBESOAR_MOCK_WORLD_HOST: 0.0.0.0 # inside the container; published on 127.0.0.1 only
+      VIBESOAR_MOCK_WORLD_PORT: "8010"
+      VIBESOAR_DEV_SECRETS_FILE: /run/vibesoar/secrets/dev-secrets.json
+      VIBESOAR_MOCK_WORLD_ADMIN_SECRETS_FILE: &admin-secrets-file /run/vibesoar/mock-world-admin/mock-world-admin.json
+      VIBESOAR_MOCK_WORLD_BASELINE: ${VIBESOAR_MOCK_WORLD_BASELINE:-demo}
+      VIBESOAR_MOCK_WORLD_SIGNALS: ${VIBESOAR_MOCK_WORLD_SIGNALS:-live}
+      # NB-094: the products answer 429 with Retry-After beyond their declared rate limits
+      VIBESOAR_MOCK_WORLD_RATE_LIMITS: ${VIBESOAR_MOCK_WORLD_RATE_LIMITS:-declared}
+    ports:
+      - "127.0.0.1:8010:8010"
+    volumes:
+      - dev-secrets:/run/vibesoar/secrets:ro
+      - mock-world-admin:/run/vibesoar/mock-world-admin:ro
+    depends_on:
+      dev-secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/readyz', timeout=2)
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Demo only (LR-8): local-dev-only random passwords of scenario-db, generated into a
+  # volume of their own (never the connectors' dev secrets): the worker's login and the
+  # server's bootstrap superuser, which no service gets. Existing values are kept.
+  scenario-db-secrets:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    user: "0:0" # only to hand the fresh volume to the app user (10001)
+    command:
+      - sh
+      - -c
+      - >-
+        python -m vibesoar_worker.flows.scenarios db-secrets --dir /run/vibesoar/scenario-db &&
+        chown -R 10001:10001 /run/vibesoar/scenario-db && chmod 0700 /run/vibesoar/scenario-db
+    volumes:
+      - scenario-db-secrets:/run/vibesoar/scenario-db
+    restart: "no"
+
+  # Demo only (LV-012, LV-020, LR-8): the scratch PostgreSQL server of the worker's
+  # scenario runs, never the PROD database server (the worker refuses that). The worker
+  # logs in as vibesoar_scenarios (CREATEDB, CREATEROLE, ADMIN on the schema's group
+  # roles, no superuser); each run creates, migrates and drops its own database and login
+  # role here, and a sweep drops what a killed worker left behind. In memory (tmpfs), on
+  # the compose network only (no published port), nothing of PROD in it. Passwords from
+  # scenario-db-secrets, read once by the start script (as root) and never in the
+  # environment of compose.
+  scenario-db:
+    profiles: ["full"]
+    image: postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        dir=/run/vibesoar/scenario-db
+        POSTGRES_PASSWORD="$$(cat "$$dir/superuser-password")"
+        export POSTGRES_PASSWORD
+        install -o postgres -g postgres -m 0400 "$$dir/password" /var/run/postgresql/.scenarios-login
+        cat > /docker-entrypoint-initdb.d/10-scenarios-login.sh <<'INIT'
+        set -eu
+        pw="$$(cat /var/run/postgresql/.scenarios-login)"
+        rm -f /var/run/postgresql/.scenarios-login
+        psql -v ON_ERROR_STOP=1 -q -v pw="$$pw" --username "$$POSTGRES_USER" --dbname postgres <<'SQL'
+        CREATE ROLE vibesoar_owner NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+        CREATE ROLE app_rw NOLOGIN;
+        CREATE ROLE audit_append NOLOGIN;
+        CREATE ROLE readonly NOLOGIN;
+        CREATE ROLE vibesoar_scenarios LOGIN CREATEDB CREATEROLE NOSUPERUSER NOBYPASSRLS
+          NOREPLICATION PASSWORD :'pw';
+        GRANT vibesoar_owner, app_rw, audit_append, readonly TO vibesoar_scenarios
+          WITH ADMIN OPTION;
+        SQL
+        INIT
+        exec docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_USER: postgres
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - scenario-db-secrets:/run/vibesoar/scenario-db:ro
+    depends_on:
+      scenario-db-secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-backend:dev
+    command: ["python", "-m", "vibesoar_api"]
+    environment:
+      VIBESOAR_API_HOST: 0.0.0.0
+      VIBESOAR_DATABASE_URL: &app-db postgresql://vibesoar_app:${VIBESOAR_APP_DB_PASSWORD:-local-dev-only}@postgres:5432/vibesoar
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+      VIBESOAR_AUTH_LOCAL_DEV_SKIP_MFA: ${VIBESOAR_AUTH_LOCAL_DEV_SKIP_MFA:-false} # make dev-mfa-off
+      # The issuer stays http://127.0.0.1:8080 (the browser's URL); back-channel calls
+      # (discovery, token, keys) go to the keycloak container.
+      VIBESOAR_OIDC_INTERNAL_URL: http://keycloak:8080
+      VIBESOAR_AUTH_WEB_BASE_URL: http://127.0.0.1:4173
+      VIBESOAR_OIDC_POST_LOGOUT_REDIRECT_URI: http://127.0.0.1:4173/
+      # Demo only: the simulated connectors (vibesoar_api.demo): "http" reaches the
+      # mock-world service, "mock" runs them in process, "none" turns them off.
+      VIBESOAR_DEMO_CONNECTORS: ${VIBESOAR_DEMO_CONNECTORS:-http}
+      VIBESOAR_MOCK_WORLD_URL: &mock-world-url http://mock-world:8010
+      VIBESOAR_DEV_SECRETS_FILE: &dev-secrets-file /run/vibesoar/secrets/dev-secrets.json
+      # NB-076 (ADR 0022 E3): the content repository is a bare clone of the demo flow
+      # repository in its own volume (content-repo below), writable by the API: a draft's
+      # submit is a commit on its branch. The source tree stays read only (/flows-repo).
+      VIBESOAR_FLOWS_REPOSITORY: &flows-repo /var/lib/knots/content.git
+      # NB-074, NB-076: the draft worktrees, in the editor's drafts volume (uid 10001 in
+      # both containers). Without it the draft routes answer 503 drafts_unavailable.
+      VIBESOAR_NOTEBOOK_DRAFTS_DIR: &drafts-dir /var/lib/knots/drafts
+      # FT-001: whether the editor runs (KNOTS_EDITOR, the compose profile "editor"); the
+      # edit page says so instead of framing /editor/, which answers 502 without it.
+      VIBESOAR_NOTEBOOK_DRAFTS_EDITOR: ${KNOTS_EDITOR:-off}
+      VIBESOAR_CONFIG_BASELINE_ON_START: "true" # ADR 0017: the shipped RBAC baseline becomes version 1 at the first start
+      # C6: the shadow evaluation a version needs before promotion (24 h and 1000 decisions;
+      # the settings refuse less than 1 h and 1). Only the e2e stacks set the minimum.
+      VIBESOAR_CONFIG_SHADOW_MIN_HOURS: &shadow-hours ${VIBESOAR_CONFIG_SHADOW_MIN_HOURS:-24}
+      VIBESOAR_CONFIG_SHADOW_MIN_DECISIONS: &shadow-decisions ${VIBESOAR_CONFIG_SHADOW_MIN_DECISIONS:-1000}
+      # ADR 0018, CN-021: the shipped connector definitions become version 1 at the first
+      # start; every API and worker process then loads the active versions from the database.
+      VIBESOAR_CONNECTOR_CONTENT_BASELINE_ON_START: "true"
+      # NB-060 (ADR 0021 section 9 step 5): the products are read through the PROD notebooks
+      # of capabilities/ (ND17; "content" stays the break-glass rollback for one release),
+      # the kernel host serves them, and the shipped request notebooks become version 1 at
+      # the first start (the demo reset activates them first, scripts/demo_capabilities.py).
+      VIBESOAR_CONNECTOR_SOURCE: &connector-source ${VIBESOAR_CONNECTOR_SOURCE:-notebooks}
+      VIBESOAR_KERNELS_ENABLED: &kernels-enabled ${VIBESOAR_KERNELS_ENABLED:-true}
+      VIBESOAR_NOTEBOOKS_BASELINE_ON_START: "true"
+      # ADR 0023 A5, demo only: the mock scanner flags the EICAR test string, so a comment
+      # takes documents and the demo shows the infected path. The API refuses documents
+      # without a scanner (none, the default elsewhere); production uses clamd
+      # (docs/runbook.md section 17). The same value on the worker, which scans.
+      VIBESOAR_ATTACHMENT_SCANNER: &attachment-scanner ${VIBESOAR_ATTACHMENT_SCANNER:-mock}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dev-secrets:/run/vibesoar/secrets:ro
+      - ..:/flows-repo:ro # the source tree, read only
+      - content-repo:/var/lib/knots/content.git # NB-076: the content repository, read-write
+      - editor-drafts:/var/lib/knots/drafts # NB-076: the editor's drafts, read-write
+    depends_on:
+      db-roles:
+        condition: service_completed_successfully
+      dev-secrets:
+        condition: service_completed_successfully
+      mock-world:
+        condition: service_healthy
+      content-repo:
+        condition: service_completed_successfully
+
+  worker:
+    profiles: ["full"]
+    restart: unless-stopped
+    # KNOTS_WORKER_VARIANT=-lakehouse: the image variant with the Databricks adapter
+    # (LAYERS L11, built with KNOTS_LAKEHOUSE=1); empty for the default image.
+    image: vibesoar-backend:dev${KNOTS_WORKER_VARIANT:-}
+    command: ["python", "-m", "vibesoar_worker"]
+    environment:
+      VIBESOAR_WORKER_HEALTH_HOST: 0.0.0.0
+      # FT-080: a login of its own, the registered system writer (vs-db login-roles).
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar_worker:${VIBESOAR_WORKER_DB_PASSWORD:-local-dev-only}@postgres:5432/vibesoar
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+      VIBESOAR_DEMO_CONNECTORS: ${VIBESOAR_DEMO_CONNECTORS:-http}
+      VIBESOAR_MOCK_WORLD_URL: *mock-world-url
+      # KN-013: the eight simulated signal sources publish in real time ("off" to stop).
+      VIBESOAR_SIGNALS_SIMULATOR: ${VIBESOAR_SIGNALS_SIMULATOR:-live}
+      VIBESOAR_DEV_SECRETS_FILE: *dev-secrets-file
+      # LR-6: the canaries' admin token; scenario children get neither this path nor the file.
+      VIBESOAR_MOCK_WORLD_ADMIN_SECRETS_FILE: *admin-secrets-file
+      VIBESOAR_FLOWS_REPOSITORY: *flows-repo
+      # LY-031: the lakehouse shipper's client secret (used only by the -lakehouse variant).
+      VIBESOAR_LAYERS_DATABRICKS_SECRETS_FILE: *dev-secrets-file
+      VIBESOAR_CONFIG_SHADOW_MIN_HOURS: *shadow-hours
+      VIBESOAR_CONFIG_SHADOW_MIN_DECISIONS: *shadow-decisions
+      # LV-012, LR-8: scenario runs create their scratch databases (and a login role per
+      # run) on scenario-db, as the CREATEDB/CREATEROLE login vibesoar_scenarios (never a
+      # superuser); its generated password comes through the secrets provider.
+      VIBESOAR_SCENARIOS_SERVER_URL: postgresql://vibesoar_scenarios@scenario-db:5432/postgres
+      VIBESOAR_SCENARIOS_PASSWORD_REF: scenario-db/password
+      VIBESOAR_SCENARIOS_SECRETS_FILE: /run/vibesoar/scenario-db/secrets.json
+      # LV-020: scripts/demo_reset.sh starts the worker with canaries off (so no canary
+      # takes a story's number) and reading a day back (the planted stories lie up to
+      # 15 hours in the past), then recreates it with these defaults.
+      VIBESOAR_CANARY_ENABLED: ${VIBESOAR_CANARY_ENABLED:-true}
+      VIBESOAR_SIGNALS_LOOKBACK_MINUTES: ${VIBESOAR_SIGNALS_LOOKBACK_MINUTES:-60}
+      VIBESOAR_DETECTION_LOOKBACK_MINUTES: ${VIBESOAR_DETECTION_LOOKBACK_MINUTES:-120}
+      VIBESOAR_ATTACHMENT_SCANNER: *attachment-scanner # ADR 0023 A5 (see api)
+      # FT-060: the connectors' secrets provider. "file" (the default) reads the dev secrets
+      # file above; "vault" reads OpenBao (KNOTS_OPENBAO=full starts it, openbao-bootstrap
+      # writes the AppRole files). The API stays on the file (infra/openbao/README.md).
+      VIBESOAR_SECRETS_PROVIDER: ${KNOTS_SECRETS_PROVIDER:-file}
+      VIBESOAR_VAULT_ADDR: http://openbao:8200
+      VIBESOAR_VAULT_ROLE_ID_FILE: /run/vibesoar/openbao/role-id
+      VIBESOAR_VAULT_SECRET_ID_FILE: /run/vibesoar/openbao/secret-id
+      VIBESOAR_SECRETS_PLAIN_HTTP_HOSTS: mock-world,openbao # demo only: the compose network
+      # NB-060: notebooks and the kernel host as for the API; the Silver runtime writes
+      # silver_records (NB-036), and the scheduled reads of the sources the Gold consumers
+      # degrade on run before their capability is switched, so its equivalence runs compare
+      # on fresh Silver (NB-041's opt-in; after a switch the gate is open). Sandbox has no
+      # Gold consumer until NB-092 and stays legacy.
+      VIBESOAR_CONNECTOR_SOURCE: *connector-source
+      VIBESOAR_KERNELS_ENABLED: *kernels-enabled
+      VIBESOAR_SILVER_RECORDS_ENABLED: ${VIBESOAR_SILVER_RECORDS_ENABLED:-true}
+      VIBESOAR_SILVER_SCHEDULE_SHADOW: ${VIBESOAR_SILVER_SCHEDULE_SHADOW:-detection,identity,ueba,firewall_policy,ticketing}
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - dev-secrets:/run/vibesoar/secrets:ro
+      - mock-world-admin:/run/vibesoar/mock-world-admin:ro # canaries only (LR-6)
+      - ..:/flows-repo:ro # the source tree, read only
+      - content-repo:/var/lib/knots/content.git:ro # NB-076: the API's content repository
+      - scenario-db-secrets:/run/vibesoar/scenario-db:ro # LR-8: the worker only
+      - openbao-approle:/run/vibesoar/openbao:ro # FT-060: the worker only
+    depends_on:
+      db-roles:
+        condition: service_completed_successfully
+      dev-secrets:
+        condition: service_completed_successfully
+      mock-world:
+        condition: service_healthy
+      scenario-db:
+        condition: service_healthy
+      content-repo:
+        condition: service_completed_successfully
+      openbao-bootstrap: # FT-060: only when KNOTS_OPENBAO enables it
+        condition: service_completed_successfully
+        required: false
+
+  # FT-060 step 2 (ADR 0026), demo only and opt-in: OpenBao, the open-source fork of Vault
+  # (MPL-2.0), as the worker's secrets provider. KNOTS_OPENBAO=full puts the two services
+  # below into the profile "full" (so `make demo-reset` starts them); unset, only
+  # `--profile openbao` does. Not dev mode: integrated storage on its own volume, a static
+  # auto-unseal key, a declarative audit device and a one-time self-initialisation
+  # (infra/openbao/openbao.hcl). No published port: only the compose network reaches it.
+  # start.sh (as root) generates the seal key and the bootstrap role's secret id on the first
+  # start, then the image's entrypoint drops to the user openbao. The image is used
+  # unmodified: only configuration and mounted files (ADR 0026 I2).
+  openbao:
+    profiles: ["${KNOTS_OPENBAO:-openbao}"]
+    restart: unless-stopped
+    image: quay.io/openbao/openbao:2.7.2@sha256:5046911075e137e154ce49ab051502f4ec7cf367d484ae4a4dce665d9b90561f
+    user: "0:0" # only start.sh: the server runs as openbao (su-exec in the image's entrypoint)
+    entrypoint: ["/bin/sh", "/opt/knots-openbao/start.sh"]
+    command: ["docker-entrypoint.sh", "server", "-config=/opt/knots-openbao/openbao.hcl"]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200 # the healthcheck's bao status, inside the container
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./openbao:/opt/knots-openbao:ro
+      - openbao-data:/openbao/file
+      - openbao-seal:/openbao/seal
+      - openbao-seeder:/openbao/seeder
+    healthcheck:
+      test: ["CMD", "bao", "status"] # exit 0 only when initialised and unsealed
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # FT-060 step 2, demo only: writes the development connector tokens into OpenBao (a new
+  # version only where a value changed) and hands the worker its AppRole role id and secret
+  # id as files (0400, uid 10001), then checks the worker's grant (read yes, write no).
+  # Idempotent, on every `up`; prints names and counts only. KNOTS_OPENBAO_ROTATE_SECRET_ID=1
+  # issues a new secret id and destroys the old one (docs/runbook.md section 8.4).
+  openbao-bootstrap:
+    profiles: ["${KNOTS_OPENBAO:-openbao}"]
+    image: vibesoar-backend:dev
+    user: "0:0" # only to hand the worker's files to uid 10001 and read the seeder's file
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    command:
+      - python
+      - -I
+      - /opt/knots-openbao/openbao_bootstrap.py
+      - --addr
+      - http://openbao:8200
+      - --dev-secrets
+      - /run/vibesoar/secrets/dev-secrets.json
+      - --seeder-secret-id-file
+      - /run/openbao/seeder/secret-id
+      - --approle-dir
+      - /run/vibesoar/openbao
+      - --owner
+      - "10001:10001"
+    environment:
+      KNOTS_OPENBAO_ROTATE_SECRET_ID: ${KNOTS_OPENBAO_ROTATE_SECRET_ID:-0}
+    volumes:
+      - ./openbao:/opt/knots-openbao:ro
+      - dev-secrets:/run/vibesoar/secrets:ro
+      - openbao-seeder:/run/openbao/seeder:ro
+      - openbao-approle:/run/vibesoar/openbao
+    depends_on:
+      openbao:
+        condition: service_healthy
+      dev-secrets:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # NB-076 (ADR 0022 E3): the volumes the API writes for drafts belong to uid 10001, the
+  # user of the backend image and of the editor (a fresh named volume is root's).
+  content-volumes:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["chown", "10001:10001", "/var/lib/knots/content.git", "/var/lib/knots/drafts"]
+    volumes:
+      - content-repo:/var/lib/knots/content.git
+      - editor-drafts:/var/lib/knots/drafts
+    restart: "no"
+
+  # NB-076: the content repository the API writes, bare, made once from the demo content
+  # repository (var/flows-repo). It is never the source tree (the drafts refuse that,
+  # content_repository_refused) and never a working copy (a submit moves the branch with
+  # update-ref). NB-060: the demo scripts commit in var/flows-repo and fetch its main into
+  # this volume with `run -e KNOTS_CONTENT_FETCH content-repo`: "reset" after the reset's
+  # commit (a new world: main is replaced), "fast-forward" after a later demo commit
+  # (refused when main moved here, for example by a draft's submit). Without it (every
+  # `up`) only a missing repository is cloned; main is never moved. The source belongs to
+  # the host user: safe.directory names it in a global git config of this one-shot
+  # container's own temporary HOME, which git's local upload-pack reads too (it ignores
+  # `-c` there).
+  content-repo:
+    profiles: ["full"]
+    image: vibesoar-backend:dev
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["sh", "-ec"]
+    command:
+      - >-
+        export HOME=/tmp/content-repo; mkdir -p "$$HOME";
+        git config --global --add safe.directory /flows-repo/var/flows-repo;
+        git config --global --add safe.directory /flows-repo/var/flows-repo/.git;
+        test -f /var/lib/knots/content.git/HEAD ||
+        git clone --bare --quiet /flows-repo/var/flows-repo /var/lib/knots/content.git/;
+        fetch="git -C /var/lib/knots/content.git fetch --quiet --no-tags /flows-repo/var/flows-repo";
+        case "$${KNOTS_CONTENT_FETCH:-}" in
+        "") ;;
+        reset) $$fetch +refs/heads/main:refs/heads/main ;;
+        fast-forward) $$fetch refs/heads/main:refs/heads/main ;;
+        *) echo "KNOTS_CONTENT_FETCH is reset or fast-forward" >&2; exit 2 ;;
+        esac
+    volumes:
+      - ..:/flows-repo:ro
+      - content-repo:/var/lib/knots/content.git
+    depends_on:
+      content-volumes:
+        condition: service_completed_successfully
+    restart: "no"
+
+  activity-consumer:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-backend:dev
+    command: ["python", "-m", "vibesoar_api.activity"]
+    environment:
+      VIBESOAR_DATABASE_URL: *app-db
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+    depends_on: &after-roles
+      db-roles:
+        condition: service_completed_successfully
+
+  identity-reconciler:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-backend:dev
+    command: ["python", "-m", "vibesoar_api.identity"]
+    environment:
+      VIBESOAR_DATABASE_URL: *app-db
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+      # NB-075: a leaver's editor home is wiped through a tombstone in the drafts folder.
+      VIBESOAR_NOTEBOOK_DRAFTS_DIR: *drafts-dir
+    volumes:
+      - editor-drafts:/var/lib/knots/drafts # NB-075, NB-076: read-write, tombstones only
+    depends_on:
+      db-roles:
+        condition: service_completed_successfully
+      content-volumes:
+        condition: service_completed_successfully
+
+  audit-writer:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-backend:dev
+    command: ["vs-audit", "append", "--follow", "--interval", "2"]
+    environment:
+      VIBESOAR_DATABASE_URL: postgresql://vibesoar_audit:${VIBESOAR_AUDIT_DB_PASSWORD:-local-dev-only}@postgres:5432/vibesoar
+      VIBESOAR_ENVIRONMENT: local # VS-040: production is the default elsewhere
+    depends_on: *after-roles
+
+  web:
+    profiles: ["full"]
+    restart: unless-stopped
+    image: vibesoar-web:dev
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:4173:8080"
+    # NB-073: also on "editor", the only way to the editor (its /editor/ location).
+    networks: [default, editor]
+    depends_on:
+      api:
+        condition: service_started
+
+  # The notebook editor (NB-073, ADR 0022 E1, E4; profile "editor"): code-server with the
+  # Jupyter, Python and Claude Code extensions and one kernel spec, "KNOTS sandbox
+  # (fixtures)". Built offline from pinned inputs by infra/editor/build.sh (never pulled).
+  # Reached only through the web container's /editor/, behind the KNOTS session (platform
+  # admins). Its one network, "editor", is internal and holds only the web container: no
+  # route to PostgreSQL, the API or the worker (the broker), the mock world (the TEST
+  # tenant), Keycloak or anywhere outside. No port, no secret, no repository mount; the
+  # drafts live in their own volume (NB-074 fills it). Idle for 15 minutes, code-server
+  # stops and the container starts afresh (its kernels end with it).
+  editor:
+    profiles: ["editor"]
+    restart: unless-stopped
+    image: ${KNOTS_EDITOR_IMAGE:-vibesoar-editor:dev}
+    pull_policy: never
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m
+    mem_limit: 2g
+    pids_limit: 512
+    environment:
+      KNOTS_EDITOR_IDLE_MINUTES: ${KNOTS_EDITOR_IDLE_MINUTES:-15}
+      KNOTS_EDITOR_AI_ASSISTANT: "off" # ADR 0022 E5: NB-075's switch turns it on
+    volumes:
+      - editor-home:/home/knots
+      - editor-drafts:/home/knots/drafts
+    networks: [editor]
+    healthcheck:
+      test:
+        - CMD
+        - /opt/knots/venv/bin/python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+networks:
+  # NB-073: the editor's network, internal (no route out of it); its members are the editor
+  # and the web container only.
+  editor:
+    internal: true
+
+volumes:
+  pgdata:
+  dev-secrets:
+  mock-world-admin:
+  scenario-db-secrets:
+  editor-home:
+  editor-drafts:
+  content-repo: # NB-076: the bare content repository the API writes
+  # FT-060 step 2 (KNOTS_OPENBAO): OpenBao's storage, its seal key and the bootstrap role's
+  # secret id (openbao and openbao-bootstrap only), and the worker's AppRole files.
+  openbao-data:
+  openbao-seal:
+  openbao-seeder:
+  openbao-approle:

@@ -1,0 +1,413 @@
+{
+  "accessSessionRequirement": [
+    {
+      "roles": ["approver"],
+      "scope": "any"
+    }
+  ],
+  "actionRequirements": {
+    "critical": [
+      {
+        "roles": ["approver", "incident_responder"],
+        "scope": "any"
+      },
+      {
+        "roles": ["approver"],
+        "scope": "any"
+      }
+    ],
+    "high": [
+      {
+        "roles": ["approver", "incident_responder"],
+        "scope": "any"
+      }
+    ],
+    "low": [],
+    "medium": [
+      {
+        "roles": ["analyst_l2", "approver", "incident_responder", "soc_lead"],
+        "scope": "any"
+      }
+    ]
+  },
+  "autoApprovePriorities": ["critical", "high"],
+  "autoApproveRoles": ["edr_live_response", "workstation_admin"],
+  "blastRadiusStep": {
+    "roles": ["approver", "incident_responder"],
+    "scope": "any"
+  },
+  "conflictMatrix": [
+    {
+      "excludes": [
+        "analyst_l1",
+        "analyst_l2",
+        "approver",
+        "incident_responder",
+        "platform_admin",
+        "soc_lead"
+      ],
+      "role": "auditor",
+      "rule": "auditor_alone"
+    },
+    {
+      "excludes": ["analyst_l1", "analyst_l2", "approver", "incident_responder", "soc_lead"],
+      "role": "platform_admin",
+      "rule": "platform_admin_separate"
+    }
+  ],
+  "maxDurationSeconds": {
+    "analyst_l1": 28800,
+    "analyst_l2": 28800,
+    "approver": 28800,
+    "auditor": 28800,
+    "employee": 28800,
+    "incident_responder": 28800,
+    "platform_admin": 14400,
+    "soc_lead": 28800
+  },
+  "openIncidentStates": ["contained", "eradication", "in_progress", "new", "recovery"],
+  "platformRequirement": [
+    {
+      "roles": ["platform_admin"],
+      "scope": "any"
+    }
+  ],
+  "portalTypes": ["access_request", "firewall_request", "security_report"],
+  "reclassifyDowngradeRequirement": [
+    {
+      "roles": ["approver"],
+      "scope": "data_owner"
+    }
+  ],
+  "requestRequirements": {
+    "access_request": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      },
+      {
+        "roles": ["approver"],
+        "scope": "any"
+      }
+    ],
+    "access_review": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      }
+    ],
+    "firewall_change": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      },
+      {
+        "roles": ["approver"],
+        "scope": "assignment_group"
+      }
+    ],
+    "firewall_request": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      },
+      {
+        "roles": ["approver"],
+        "scope": "assignment_group"
+      }
+    ],
+    "joiner": [
+      {
+        "roles": ["approver"],
+        "scope": "any"
+      }
+    ],
+    "leaver": [],
+    "mover": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      }
+    ],
+    "rule_recertification": [
+      {
+        "roles": ["approver"],
+        "scope": "data_owner"
+      }
+    ],
+    "security_exception": [
+      {
+        "roles": ["approver"],
+        "scope": "any"
+      }
+    ],
+    "service_request": [
+      {
+        "roles": ["approver"],
+        "scope": "any"
+      }
+    ]
+  },
+  "roleMaxRisk": {
+    "analyst_l1": "medium",
+    "analyst_l2": "high",
+    "incident_responder": "critical",
+    "soc_lead": "high"
+  },
+  "roleOrder": [
+    "employee",
+    "analyst_l1",
+    "analyst_l2",
+    "incident_responder",
+    "approver",
+    "soc_lead",
+    "auditor",
+    "platform_admin"
+  ],
+  "rolesWithNeedToKnow": ["analyst_l1", "analyst_l2", "approver", "incident_responder", "soc_lead"],
+  "routedRequirements": {
+    "access_request": [
+      {
+        "roles": ["approver", "employee"],
+        "scope": "assigned"
+      },
+      {
+        "roles": ["approver", "employee"],
+        "scope": "assigned"
+      }
+    ]
+  },
+  "rules": {
+    "analyst_l1": {
+      "action_run.request": "work",
+      "cid.reveal": "work",
+      "inventory.read": "global",
+      "shift_handover.acknowledge": "work",
+      "shift_handover.create": "work",
+      "shift_handover.read": "work",
+      "signal.read": "global",
+      "suppression.create": "work",
+      "suppression.end": "work",
+      "suppression.flag_match": "involved",
+      "suppression.read": "involved",
+      "suppression.renew": "work",
+      "tag.read": "global",
+      "ticket.assign": "work",
+      "ticket.comment": "involved",
+      "ticket.create": "global",
+      "ticket.read": "provenance",
+      "ticket.reclassify": "work",
+      "ticket.transition": "work",
+      "ticket.update": "work",
+      "ticket.watch": "provenance"
+    },
+    "analyst_l2": {
+      "access_session.request": "work",
+      "action_run.decide": "global",
+      "action_run.request": "work",
+      "bronze.raw_read": "global",
+      "cid.reveal": "work",
+      "inventory.read": "global",
+      "shift_handover.acknowledge": "work",
+      "shift_handover.create": "work",
+      "shift_handover.read": "work",
+      "signal.read": "global",
+      "suppression.approve": "global",
+      "suppression.create": "work",
+      "suppression.end": "work",
+      "suppression.flag_match": "involved",
+      "suppression.read": "involved",
+      "suppression.renew": "work",
+      "tag.read": "global",
+      "ticket.assign": "work",
+      "ticket.comment": "involved",
+      "ticket.create": "global",
+      "ticket.read": "provenance",
+      "ticket.reclassify": "work",
+      "ticket.transition": "work",
+      "ticket.update": "work",
+      "ticket.watch": "provenance"
+    },
+    "approver": {
+      "access_session.decide": "global",
+      "action_run.decide": "global",
+      "cid.reveal": "involved",
+      "connector.approve_owner": "global",
+      "inventory.read": "global",
+      "layers.backend_approve_owner": "global",
+      "notebook.approve_owner": "global",
+      "signal.read": "linked",
+      "tag.read": "global",
+      "ticket.comment": "approval",
+      "ticket.create": "global",
+      "ticket.decide": "global",
+      "ticket.read": "approval",
+      "ticket.reclassify_decide": "global",
+      "ticket.watch": "approval"
+    },
+    "auditor": {
+      "audit.export": "global",
+      "audit.read": "global",
+      "automation.read": "global",
+      "canary.read": "global",
+      "capability.read": "global",
+      "connector.evidence_read": "global",
+      "connector.read": "global",
+      "flow.read": "global",
+      "inventory.read": "global",
+      "layers.read": "global",
+      "notebook.evidence_read": "global",
+      "notebook.read": "global",
+      "shift_handover.read": "global",
+      "signal.read": "linked",
+      "suppression.evidence_read": "global",
+      "suppression.read": "global",
+      "tag.read": "global",
+      "ticket.read": "global"
+    },
+    "employee": {
+      "portal.create": "global",
+      "ticket.comment": "raised",
+      "ticket.decide": "global",
+      "ticket.read": "named",
+      "ticket.watch": "named"
+    },
+    "incident_responder": {
+      "access_session.request": "work",
+      "action_run.decide": "global",
+      "action_run.request": "work",
+      "bronze.raw_read": "global",
+      "cid.reveal": "work",
+      "inventory.read": "global",
+      "shift_handover.acknowledge": "work",
+      "shift_handover.create": "work",
+      "shift_handover.read": "work",
+      "signal.read": "global",
+      "suppression.create": "work",
+      "suppression.end": "work",
+      "suppression.flag_match": "involved",
+      "suppression.read": "involved",
+      "suppression.renew": "work",
+      "tag.read": "global",
+      "ticket.assign": "work",
+      "ticket.comment": "involved",
+      "ticket.create": "global",
+      "ticket.read": "provenance",
+      "ticket.reclassify": "work",
+      "ticket.transition": "work",
+      "ticket.update": "work",
+      "ticket.watch": "provenance"
+    },
+    "platform_admin": {
+      "automation.read": "global",
+      "canary.read": "global",
+      "capability.connection_read": "global",
+      "capability.equivalence_run": "global",
+      "capability.read": "global",
+      "capability.switch": "global",
+      "connector.deploy": "global",
+      "connector.emergency_stop": "global",
+      "connector.evidence_read": "global",
+      "connector.mark_degraded": "global",
+      "connector.promote": "global",
+      "connector.read": "global",
+      "connector.rollback": "global",
+      "connector.sync": "global",
+      "connector.test_run": "global",
+      "flow.deploy": "global",
+      "flow.promote": "global",
+      "flow.read": "global",
+      "flow.reprocess_request": "global",
+      "flow.rollback": "global",
+      "flow.sync": "global",
+      "flow.test_run": "global",
+      "flow.toggle": "global",
+      "layers.backend_activate": "global",
+      "layers.backend_deactivate": "global",
+      "layers.conformance_upload": "global",
+      "layers.read": "global",
+      "notebook.deploy": "global",
+      "notebook.evidence_read": "global",
+      "notebook.mark_degraded": "global",
+      "notebook.promote": "global",
+      "notebook.read": "global",
+      "notebook.rollback": "global",
+      "notebook.source_stop": "global",
+      "notebook.sync": "global",
+      "platform.apply": "global",
+      "platform.configure": "global",
+      "platform.decide": "global",
+      "platform.read": "global",
+      "source_stats.read": "global"
+    },
+    "soc_lead": {
+      "access_session.request": "work",
+      "action_run.decide": "global",
+      "action_run.request": "work",
+      "automation.disable": "global",
+      "automation.enable": "global",
+      "automation.read": "global",
+      "automation.test_run": "global",
+      "canary.read": "global",
+      "capability.read": "global",
+      "cid.reveal": "work",
+      "connector.emergency_stop": "global",
+      "connector.mark_degraded": "global",
+      "connector.read": "global",
+      "flow.read": "global",
+      "flow.reprocess_approve": "global",
+      "inventory.read": "global",
+      "layers.read": "global",
+      "notebook.mark_degraded": "global",
+      "notebook.read": "global",
+      "notebook.source_stop": "global",
+      "shift_handover.acknowledge": "global",
+      "shift_handover.create": "global",
+      "shift_handover.read": "global",
+      "signal.read": "global",
+      "source_stats.read": "global",
+      "suppression.approve": "global",
+      "suppression.create": "work",
+      "suppression.end": "global",
+      "suppression.evidence_read": "global",
+      "suppression.flag_match": "global",
+      "suppression.read": "global",
+      "suppression.renew": "work",
+      "suppression.review": "global",
+      "tag.manage": "global",
+      "tag.read": "global",
+      "ticket.assign": "work",
+      "ticket.comment": "involved",
+      "ticket.create": "global",
+      "ticket.read": "provenance",
+      "ticket.reclassify": "work",
+      "ticket.transition": "work",
+      "ticket.update": "work",
+      "ticket.watch": "provenance"
+    }
+  },
+  "standingRolesMaxUnconfirmedSeconds": 2592000,
+  "stepUpRoles": ["approver", "auditor", "incident_responder", "platform_admin", "soc_lead"],
+  "typeReadRules": {
+    "analyst_l1": {
+      "firewall_change": "global",
+      "firewall_request": "global",
+      "rule_recertification": "global"
+    },
+    "analyst_l2": {
+      "firewall_change": "global",
+      "firewall_request": "global",
+      "rule_recertification": "global"
+    },
+    "incident_responder": {
+      "firewall_change": "global",
+      "firewall_request": "global",
+      "rule_recertification": "global"
+    },
+    "soc_lead": {
+      "firewall_change": "global",
+      "firewall_request": "global",
+      "rule_recertification": "global"
+    }
+  }
+}

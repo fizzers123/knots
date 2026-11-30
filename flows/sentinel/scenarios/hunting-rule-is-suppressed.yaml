@@ -1,0 +1,25 @@
+name: An informational hunting rule is suppressed, broken entities are rejected
+description: >-
+  Informational Sentinel analytics feed hunts, not the queue (suppression
+  sentinel-hunting-rules): the signal is stored but opens no incident. A row whose
+  Entities string is not JSON is rejected by the flow.
+inputs:
+  - product: sentinel
+    kind: alert
+    payloadRef: payloads/hunting-rule.json
+    offsetSeconds: 30
+  - product: sentinel
+    kind: alert
+    payloadRef: payloads/broken-entities.json
+    offsetSeconds: 90
+expect:
+  signals:
+    - id: hunting-signal
+      kind: alert
+      severity: informational
+      entityRefs: [device:laptop-zh-0412]
+    - id: nothing-from-the-broken-row
+      kind: alert
+      titlePattern: "^Entities field"
+      count: 0
+  workItem: { id: no-incident, none: true }

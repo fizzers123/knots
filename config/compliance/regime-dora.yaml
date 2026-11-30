@@ -1,0 +1,76 @@
+# DORA major ICT-related incident reporting for the EU subsidiary
+# (demo data, NOT validated by compliance).
+# Decision support, not legal advice. Compliance must review this file before production use.
+schemaVersion: 1
+validated: false
+source: "Regulation (EU) 2022/2554 (DORA) Art. 19, with the RTS on classification and the RTS/ITS on reporting of major ICT-related incidents"
+channel: "the reporting channel of the EU subsidiary's competent authority"
+ticketTypes: [incident]
+calendar:
+  # Business days of the subsidiary's member state. Holidays are an example list.
+  timezone: Europe/Berlin
+  weekendDays: [6, 7]
+  holidays: [2026-12-25, 2026-12-26, 2027-01-01]
+  extendUntil: "12:00"
+notes:
+  initial: "4 hours after classification as major, no later than 24 hours after becoming aware."
+  intermediate: "72 hours after the initial notification; on a weekend or holiday by noon of the next working day."
+  final: "One month after the latest intermediate report; on a weekend or holiday by noon of the next working day."
+criteriaSignals:
+  critical-services:
+    anyOf: [critical_asset_affected]
+  data-losses:
+    anyOf: [credential_theft, cid_affected]
+  clients-affected:
+    anyOf: [cid_affected]
+  geographical-spread:
+    allOf: [eu_entity_affected]
+# Simplified RTS logic: critical services affected and at least one further criterion.
+suggestApplies:
+  allOf: [critical-services]
+  atLeast:
+    count: 1
+    of:
+      [
+        data-losses,
+        clients-affected,
+        reputational-impact,
+        duration,
+        geographical-spread,
+        economic-impact,
+      ]
+regime:
+  id: dora
+  name: "DORA major ICT-related incident"
+  authority: "Competent authority of the EU subsidiary"
+  criteria:
+    - id: critical-services
+      description: "Critical or important functions or services affected."
+    - id: data-losses
+      description: "Losses of availability, authenticity, integrity or confidentiality of data."
+    - id: clients-affected
+      description: "Clients, financial counterparts or transactions affected above the RTS thresholds."
+    - id: reputational-impact
+      description: "Reputational impact, for example media coverage or complaints."
+    - id: duration
+      description: "Duration or service downtime above the RTS thresholds."
+    - id: geographical-spread
+      description: "Impact in two or more member states."
+    - id: economic-impact
+      description: "Direct and indirect costs and losses above the RTS threshold."
+  deadlines:
+    - id: initial
+      name: "Initial notification"
+      offsets:
+        - { anchor: classified, amount: 4, unit: hours }
+        - { anchor: discovered, amount: 24, unit: hours }
+    - id: intermediate
+      name: "Intermediate report"
+      extendOverWeekends: true
+      offsets:
+        - { anchor: previous_submission, amount: 72, unit: hours, submissionRef: initial }
+    - id: final
+      name: "Final report"
+      extendOverWeekends: true
+      offsets:
+        - { anchor: previous_submission, amount: 1, unit: months, submissionRef: intermediate }

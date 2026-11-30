@@ -1,0 +1,14 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown user is refused, a user without sessions has none
+description: >-
+  Why: logging off a login that does not exist must fail as refused, never log off
+  somebody else; a user without a session simply has none.
+steps:
+  - id: log-off-unknown-user
+    action: citrix.logoff_session
+    params: { userIds: [nobody], reason: "SEC-INC-48213: wrong login" }
+    expect: { status: refused, worldChanged: false }
+  - id: user-without-sessions
+    query: sessions
+    params: { userId: rhuber }
+    expect: { status: ok, count: 0, worldChanged: false }

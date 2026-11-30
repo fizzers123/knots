@@ -1,0 +1,20 @@
+{
+  "id": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+  "computerDnsName": "laptop-zh-0412.corp.privatbank.example",
+  "osPlatform": "Windows11",
+  "healthStatus": "Active",
+  "riskScore": "High",
+  "isolationState": "Isolated",
+  "lastIpAddress": "192.0.2.45",
+  "loggedOnUsers": [
+    {
+      "accountName": "jmeier",
+      "domainName": "PRIVATBANK"
+    }
+  ],
+  "@knots.entity": {
+    "entityId": "device:laptop-zh-0412",
+    "kind": "device",
+    "displayName": "LAPTOP-ZH-0412"
+  }
+}

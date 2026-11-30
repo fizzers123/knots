@@ -1,0 +1,17 @@
+{
+  "why": "One page of the 'Report phishing' mailbox: the invoice mail of SEC-INC-48213 reported by a colleague. The replay test maps it to an event; synthetic data only.",
+  "messages": [
+    {
+      "@knots.event": {
+        "id": "rph-fx-0001",
+        "kind": "reported_mail",
+        "occurredAt": "2026-10-28T07:55:00Z",
+        "entityIds": ["user:rhuber", "domain:invoices-portal.example"]
+      },
+      "verdictHint": "phish",
+      "original": {
+        "subject": "Outstanding invoice (synthetic)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+id: ioc-block
+version: 1
+title: IOC block
+description: >-
+  Block IP addresses on the firewall, add a domain to the blocklist group if given, and
+  ask the SOC to hunt for other hosts that contacted the indicators.
+appliesTo: [incident, threat_hunt]
+inputs:
+  - name: ipAddresses
+    title: IP addresses
+    type: string_list
+  - name: domain
+    title: Domain
+    type: string
+    required: false
+configuration:
+  schema:
+    type: object
+    additionalProperties: false
+    required: [blockedAddressesLimit, approvalFromRisk]
+    properties:
+      blockedAddressesLimit: { type: integer, minimum: 1, maximum: 20 }
+      approvalFromRisk: { enum: [medium, high, critical] }
+steps:
+  - id: block-ips
+    type: action
+    title: Block the IP addresses on the firewall
+    actionId: firewall.block_ip
+    blastRadius: "{{ config.blockedAddressesLimit }}"
+    params:
+      ipAddresses: "{{ inputs.ipAddresses }}"
+      comment: "{{ ticket.id }}: IOC block"
+  - id: has-domain
+    type: condition
+    title: A domain is given
+    when:
+      var: inputs.domain
+      op: not_empty
+    then:
+      - id: block-domain
+        type: action
+        title: Add the domain to the blocklist
+        actionId: firewall.push_object
+        params:
+          name: "VS-Block-{{ ticket.id }}"
+          type: fqdn
+          value: "{{ inputs.domain }}"
+          addressGroup: VS-Blocklist
+          comment: "{{ ticket.id }}: IOC block"
+  - id: hunt-task
+    type: child_task
+    title: Ask the SOC to hunt for further hits
+    ticketType: threat_hunt
+    assignmentGroupId: soc-l2
+    priority: high
+    taskTitle: "Hunt for hosts that contacted the indicators of {{ ticket.id }}"

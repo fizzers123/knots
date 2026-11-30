@@ -1,0 +1,16 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Detection reads the national CERT's TAXII collection at the instance's API root
+description: >-
+  Why: the version is root-relative (AN-038): the API root is the instance's endpoint URL
+  and the collection is the instance's readCollections, never content. TEST runs it at the
+  mock world's OpenCTI-like API root (/taxii/opencti/taxii2/root/) with that server's
+  knots-cti collection as the instance's readCollections, so this read only succeeds if
+  the path takes the collection from the instance. The fictional national CERT shares the
+  indicators of the 7-Zip invoice campaign behind SEC-INC-48213 and its report; the
+  OpenCTI-like server hides TLP:RED from the reader's group (Silver refuses it anyway),
+  pages with an empty last page and rewrites the ids. A read never changes the server.
+steps:
+  - id: the-feed
+    fetch: events
+    since: "2026-01-01T00:00:00Z"
+    expect: { count: 18, worldChanged: false }

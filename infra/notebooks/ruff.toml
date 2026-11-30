@@ -1,0 +1,10 @@
+# The authoring container's files, the template flow and the template capability are linted like the rest of the
+# code; flow tests are pytest files, so plain asserts are fine there.
+extend = "../../pyproject.toml"
+
+[lint.per-file-ignores]
+"template/*/test_flow.py" = ["S101"]
+# NB-060: the template capability folder's tests (capabilities/ruff.toml's rule).
+"template/*/tests/test_*.py" = ["S101"]
+# Jupyter and IPython config files get their `c` from the loader.
+"*_config.py" = ["F821"]

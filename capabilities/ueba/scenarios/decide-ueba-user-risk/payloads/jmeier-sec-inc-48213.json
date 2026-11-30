@@ -1,0 +1,30 @@
+{
+  "today": "2026-10-27",
+  "windowDays": 30,
+  "office": "Zurich",
+  "peerGroup": {
+    "id": "finance-zh-zurich",
+    "label": "Finance ZH, Zurich",
+    "size": 2
+  },
+  "sources": {
+    "signIns": true,
+    "fileActivity": false,
+    "hr": false,
+    "endpoint": true
+  },
+  "signInDays": [],
+  "signInPlaces": [],
+  "peerSignInDays": [[]],
+  "peerPlaces": [],
+  "fileActivity": [],
+  "peerFileReads": [],
+  "hrSignals": [],
+  "malwareAlerts": [
+    {
+      "day": "2026-10-27",
+      "device": "LAPTOP-ZH-0412",
+      "threat": "VaultLeech"
+    }
+  ]
+}

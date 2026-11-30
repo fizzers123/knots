@@ -1,0 +1,12 @@
+{
+  "sourceId": "servicenow-cmdb",
+  "serviceId": "AA-1107",
+  "entityId": "service:aa-1107",
+  "name": "Finance File Services",
+  "description": "File shares of Finance.",
+  "criticality": "tier1",
+  "dataClassification": "confidential",
+  "ownerId": "rhuber",
+  "ownerName": "R. Huber",
+  "businessUnit": "Finance"
+}

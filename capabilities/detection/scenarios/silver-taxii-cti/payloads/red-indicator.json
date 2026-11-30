@@ -1,0 +1,15 @@
+{
+  "type": "indicator",
+  "spec_version": "2.1",
+  "id": "indicator--6aaa4935-f6ae-56df-a719-eb80f85e4354",
+  "created": "2026-10-28T06:00:00.000Z",
+  "modified": "2026-10-28T06:00:00.000Z",
+  "created_by_ref": "identity--2f69fe09-5158-5275-8f19-417b650c9008",
+  "name": "Restricted 203.0.113.23",
+  "indicator_types": ["malicious-activity"],
+  "pattern": "[ipv4-addr:value = '203.0.113.23']",
+  "pattern_type": "stix",
+  "valid_from": "2026-10-28T06:00:00.000Z",
+  "confidence": 85,
+  "object_marking_refs": ["marking-definition--5e57c739-391a-4eb3-b6be-7d15ca92d5ed"]
+}

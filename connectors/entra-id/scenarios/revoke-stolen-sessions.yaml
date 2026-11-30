@@ -1,0 +1,28 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Revoke the sessions of a compromised cloud account
+description: >-
+  Why: the attacker of SEC-INC-48213 signed in to Entra ID with jmeier's password. The
+  analyst checks the user and its risk, revokes every session and requires a new MFA
+  registration; only jmeier changes.
+steps:
+  - id: look-up-user
+    query: user
+    params: { userId: jmeier }
+    expect: { count: 1, worldChanged: false }
+  - id: check-risk
+    query: risky_user
+    params: { userId: jmeier }
+    expect: { count: 1, worldChanged: false }
+  - id: preview-revoke
+    action: entra.revoke_sessions
+    params: { userIds: [jmeier], reason: "SEC-INC-48213: stolen credentials" }
+    dryRun: true
+    expect: { status: ok, ids: [user:jmeier], worldChanged: false }
+  - id: revoke
+    action: entra.revoke_sessions
+    params: { userIds: [jmeier], reason: "SEC-INC-48213: stolen credentials" }
+    expect: { status: ok, count: 1, changed: [user:jmeier] }
+  - id: require-mfa-reregistration
+    action: entra.require_mfa_reregistration
+    params: { userIds: [jmeier], reason: "SEC-INC-48213: stolen credentials" }
+    expect: { status: ok, changed: [user:jmeier] }

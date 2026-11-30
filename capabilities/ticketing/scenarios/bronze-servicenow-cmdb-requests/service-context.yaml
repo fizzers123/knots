@@ -1,0 +1,19 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: The CMDB names the service and its instances
+description: >-
+  Why: the enrichment flow shows which business service a host supports and who owns it,
+  so the analyst knows the impact before acting. Every lookup is a read and changes
+  nothing in the CMDB.
+steps:
+  - id: host-by-name
+    query: hosts
+    params: { name: LAPTOP-ZH-0412 }
+    expect: { count: 1, worldChanged: false }
+  - id: service-by-number
+    query: services
+    params: { number: AA-1107 }
+    expect: { count: 1, worldChanged: false }
+  - id: instances-of-service
+    query: service_instances
+    params: { service: AA-1042 }
+    expect: { count: 3, worldChanged: false }

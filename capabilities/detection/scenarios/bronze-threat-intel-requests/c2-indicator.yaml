@@ -1,0 +1,14 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Threat intelligence knows the C2 address and domain
+description: >-
+  Why: enrichment of SEC-INC-48213 shows the verdict of the threat intelligence platform
+  for the C2 address and its domain. A lookup is a read and never changes the platform.
+steps:
+  - id: c2-address
+    query: indicator
+    params: { value: 203.0.113.47 }
+    expect: { count: 1, worldChanged: false }
+  - id: c2-domain
+    query: indicator
+    params: { value: update-check.example }
+    expect: { count: 1, worldChanged: false }

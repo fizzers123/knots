@@ -1,0 +1,18 @@
+{
+  "alertid": "20261028-900002",
+  "alerttime": 1793178030,
+  "itime": 1793178060,
+  "devid": "FGVM00EXAMPLE001",
+  "devname": "fw-zh-01",
+  "vd": "root",
+  "logtype": "traffic",
+  "severity": "info",
+  "attack": "Denied outbound connection",
+  "action": "deny",
+  "srcip": "192.0.2.45",
+  "dstip": "203.0.113.50",
+  "dstport": 443,
+  "proto": 6,
+  "policyid": 40,
+  "user": "rkeller"
+}

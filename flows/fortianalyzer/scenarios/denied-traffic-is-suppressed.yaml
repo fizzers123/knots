@@ -1,0 +1,24 @@
+name: Denied traffic is an event, a log with an impossible time is rejected
+description: >-
+  Perimeter denies are traffic events: stored and suppressed (network-denied-traffic),
+  never an incident; a bare user name without a domain is unverified and names no user.
+  A log whose epoch time is outside 2000 to 2100 is rejected by the flow.
+inputs:
+  - product: fortianalyzer
+    kind: event
+    payloadRef: payloads/denied-traffic.json
+    offsetSeconds: 30
+  - product: fortianalyzer
+    kind: alert
+    payloadRef: payloads/bad-epoch.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: denied-event
+      kind: event
+      severity: informational
+      entityRefs: [ip:192.0.2.45, ip:203.0.113.50]
+    - id: no-alert
+      kind: alert
+      count: 0
+  workItem: { id: no-incident, none: true }

@@ -1,0 +1,13 @@
+name: A joiner gets the birthright entitlements of the role
+description: A Finance Accountant joins in Zurich. The flow proposes the birthright group for every employee and the groups of the role template; nothing is removed and nothing is privileged, so the risk stays low. The approver grants it through the work item.
+decisionInputs:
+  - subject: ticket:ACC-JNR-910001
+    contextRef: payloads/joiner-finance-accountant.json
+expect:
+  decisions:
+    - id: birthright-proposed
+      subject: ticket:ACC-JNR-910001
+      verdict: review
+      riskClass: low
+      findingKinds: [grant_proposed]
+      absentFindingKinds: [removal_proposed, privileged_entitlement]

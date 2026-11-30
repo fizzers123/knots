@@ -1,0 +1,45 @@
+{
+  "sourceId": "fortigate",
+  "entityId": "firewall_rule:fw-zh-01-40",
+  "kind": "firewall_rule",
+  "displayName": "fw-zh-01 #40",
+  "attributes": {
+    "policyid": 40,
+    "name": "Proxy-to-Internet",
+    "srcintf": [
+      {
+        "name": "Office-Clients"
+      }
+    ],
+    "dstintf": [
+      {
+        "name": "Srv-Finance"
+      }
+    ],
+    "srcaddr": [
+      {
+        "name": "Office-Clients-Net"
+      }
+    ],
+    "dstaddr": [
+      {
+        "name": "FS-ZH01"
+      }
+    ],
+    "service": [
+      {
+        "name": "SMB"
+      }
+    ],
+    "action": "accept",
+    "status": "enable",
+    "logtraffic": "all",
+    "comments": "FW-REQ-31402: Finance only. Opened to all clients until FSSO is live.",
+    "provenance": null,
+    "hitCount": 48917,
+    "lastHit": null,
+    "firewall": "fw-zh-01"
+  },
+  "observedAt": "2026-10-28T08:45:00+00:00",
+  "position": 2
+}

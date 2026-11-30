@@ -1,0 +1,189 @@
+/* The create chooser and forms (RD-027: the Workstation look). Tokens only; bevels from
+   the global classes of src/styles, buttons from src/ui. */
+
+/* Positioned, so visually hidden text (a table caption) stays inside the scrolling main
+   instead of lengthening the document on a phone. */
+.page {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-width: 56rem;
+  min-width: 0;
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--space-1) solid var(--color-accent);
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+/* The types as raised links, in contract order. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.choice:hover {
+  color: var(--color-text);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.required {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Sunken fields (bevelSunken). */
+.input,
+.textarea {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Write and Preview as raised tabs (bevelButton); the selected one is pressed in. */
+.tab {
+  min-height: 1.75rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  background: var(--color-raised);
+  font-weight: var(--font-weight-bold);
+}
+
+.preview {
+  min-height: 8rem;
+  padding: var(--space-2);
+  background: var(--color-raised);
+}
+
+.preview[hidden] {
+  display: none;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-bevel-dark);
+  box-shadow: 1px 1px 0 var(--color-bevel-light);
+}
+
+.checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-1) var(--space-4);
+  max-height: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.fieldError,
+.submitError {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.summary {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-left-width: var(--space-1);
+  background: var(--color-well);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}

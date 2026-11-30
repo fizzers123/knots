@@ -1,0 +1,219 @@
+# KNOTS access rules, domain rbac, schema 1. Missing means denied.
+# The demo's analyst version (rbac demo version 3; AN-010, AN-020, AN-026; ADR 0028 PD7,
+# ADR 0029): on top of the shipped version 1 and the demo change C14 (attributes.yaml),
+# the DPO teams work their breaches and read the parent incident, Insider Risk works its
+# cases (with the topic insider in attributes.yaml), HR and Legal read and decide only
+# their own steps, auditors read the breach register, cases pseudonymised and every legal
+# hold; the SOC sees only the stub (code).
+# The compiled table is what is reviewed, never the text: extends copies the actions and
+# the per-type reads of another role of the same kind, maxActionRisk is never inherited.
+schemaVersion: 1
+roles:
+  analyst_l1:
+    kind: business # fixed per role in code; the compiler refuses a different kind
+    maxActionRisk: medium
+    actions:
+      ticket.read: provenance # involved, plus internal requests behind rules your tickets touch
+      ticket.watch: provenance
+      ticket.create: global
+      ticket.update: work
+      ticket.transition: work
+      ticket.assign: work
+      ticket.reclassify: work
+      ticket.comment: involved
+      cid.reveal: work
+      action_run.request: work
+      signal.read: global # detection teams triage unlinked signals (ADR 0013)
+      shift_handover.read: work
+      shift_handover.create: work
+      shift_handover.acknowledge: work
+      inventory.read: global
+      tag.read: global
+      suppression.read: involved # FT-030, ADR 0025 S5: on the creating ticket
+      suppression.create: work # within the role's width in config/detection/guardrails.yaml
+      suppression.renew: work
+      suppression.end: work # the creator only; a SOC lead ends any (global below)
+      suppression.flag_match: involved
+    readByTicketType: # widens ticket.read (and so ticket.watch) for these types only
+      firewall_request: global # GP-009, decision of the user 2026-11-01
+      firewall_change: global
+      rule_recertification: global
+  analyst_l2:
+    kind: business
+    extends: analyst_l1
+    maxActionRisk: high
+    actions:
+      access_session.request: work
+      action_run.decide: global
+      bronze.raw_read: global # the raw item of a linked signal (LY-001, LAYERS L7)
+      suppression.approve: global # the peer step (ADR 0025 Q2: an L2 analyst or a SOC lead)
+    workByTicketType: # ADR 0029 IR3: the owning team, and only with the topic insider (code)
+      insider_case: work # read, watch, comment, update, transition, assign, insider.* requests
+  incident_responder:
+    kind: business
+    extends: analyst_l1 # analyst_l2's rows without suppression.approve (ADR 0025 Q2)
+    maxActionRisk: critical
+    actions:
+      access_session.request: work
+      action_run.decide: global
+      bronze.raw_read: global
+    workByTicketType:
+      insider_case: work
+  soc_lead:
+    kind: business
+    extends: analyst_l1 # not analyst_l2: a SOC lead never reads raw items (LAYERS L7)
+    maxActionRisk: high
+    actions:
+      access_session.request: work
+      action_run.decide: global
+      automation.read: global
+      automation.enable: global
+      automation.disable: global
+      automation.test_run: global
+      shift_handover.read: global
+      shift_handover.create: global
+      shift_handover.acknowledge: global
+      flow.read: global
+      flow.reprocess_approve: global # never the requester (layers.reprocess_allowed)
+      source_stats.read: global
+      canary.read: global
+      tag.manage: global
+      connector.read: global # CN-001, K17, K18: read, mark degraded, stop at once
+      connector.mark_degraded: global
+      connector.emergency_stop: global
+      layers.read: global
+      notebook.read: global # NB-002: read, mark degraded, stop a source at once (K18)
+      notebook.mark_degraded: global
+      notebook.source_stop: global
+      capability.read: global
+      suppression.read: global # FT-030, ADR 0025 S5: approve, end, review, suspend all
+      suppression.approve: global
+      suppression.end: global
+      suppression.review: global
+      suppression.flag_match: global
+      suppression.evidence_read: global
+    workByTicketType:
+      insider_case: work
+  approver:
+    kind: business
+    actions:
+      ticket.read: approval
+      ticket.watch: approval
+      ticket.create: global
+      ticket.comment: approval
+      signal.read: linked
+      cid.reveal: involved
+      ticket.decide: global
+      ticket.reclassify_decide: global
+      action_run.decide: global
+      access_session.decide: global
+      inventory.read: global
+      tag.read: global
+      connector.approve_owner: global # the owner team's approval (CN-001, K5)
+      layers.backend_approve_owner: global # the owner group's approval (LY-001, LG11)
+      notebook.approve_owner: global # the owner team's approval of a notebook (NB-002, K5)
+    workByTicketType: # ADR 0028 PD7: the DPO teams work the breaches of their own team only
+      data_breach: work # read, watch, comment, update, transition, assign, breach.*; never wider
+    readByTicketType:
+      incident: breach_parent # the parent incident of a breach they work: read only, CID masked
+    revealByTicketType: # AN-046: the controller's DPO team reveals CID on its own breaches
+      data_breach: work # only with cid clearance (code: an approver only in a bound group)
+  auditor:
+    kind: auditor # read only: the compiler refuses every mutating action (G7)
+    actions:
+      ticket.read: global # across all queues; classification and CID masking still apply
+      audit.read: global
+      audit.export: global
+      signal.read: linked
+      flow.read: global
+      automation.read: global
+      shift_handover.read: global
+      inventory.read: global
+      canary.read: global
+      tag.read: global
+      connector.read: global
+      connector.evidence_read: global
+      layers.read: global
+      notebook.read: global
+      notebook.evidence_read: global
+      capability.read: global
+      suppression.read: global
+      suppression.evidence_read: global
+      breach.register_read: global # ADR 0028 PD4: internal audit reads the register, CID masked
+      breach.register_export: global
+      legal_hold.read: global # ADR 0029 IR7: every hold, its tasks and its release
+    readByTicketType:
+      data_breach: global # read only (G7); every read of a breach is audited
+      insider_case: global # ADR 0029 IR3: pseudonymised, read only, never the identity or evidence
+  platform_admin:
+    kind: admin # no business data: the compiler refuses every ticket, signal, handover and inventory action (G6)
+    actions:
+      platform.read: global
+      platform.configure: global
+      platform.decide: global
+      platform.apply: global
+      source_stats.read: global
+      flow.read: global
+      flow.sync: global
+      flow.deploy: global
+      flow.promote: global
+      flow.toggle: global
+      flow.test_run: global
+      flow.rollback: global
+      flow.reprocess_request: global
+      automation.read: global
+      canary.read: global
+      connector.read: global
+      connector.sync: global
+      connector.deploy: global
+      connector.test_run: global
+      connector.promote: global
+      connector.rollback: global
+      connector.mark_degraded: global
+      connector.emergency_stop: global
+      connector.evidence_read: global
+      layers.read: global
+      layers.conformance_upload: global
+      layers.backend_activate: global
+      layers.backend_deactivate: global
+      notebook.read: global # NB-002, ADR 0021: the notebook life cycle and the capability switch
+      notebook.sync: global
+      notebook.deploy: global
+      notebook.promote: global
+      notebook.rollback: global
+      notebook.mark_degraded: global
+      notebook.source_stop: global
+      notebook.evidence_read: global
+      capability.read: global
+      capability.connection_read: global
+      capability.equivalence_run: global
+      capability.switch: global
+  hr_case_officer: # ADR 0029 IR3: HR's case officer, nothing beyond the ceiling in code
+    kind: case
+    actions:
+      insider.open: global # an HR referral (IR2); the case belongs to the owning team
+      insider.case_read: involved # named on a case or an HR step pending (code); pseudonymised
+      insider.reveal_decide: involved # the HR step of a reveal, never the requester or a reader
+  legal_counsel: # ADR 0029 IR3, IR7: Legal's counsel
+    kind: case
+    actions:
+      insider.open: global # a Legal request (IR2)
+      insider.case_read: involved
+      insider.reveal_decide: involved # the Legal step of a reveal
+      insider.collection_decide: involved # IRG6: a past window within the configured maximum
+      insider.extension_decide: involved # IR6: the review date, within the ceilings
+      insider.start_decide: involved # IR2: a whistleblowing case leaves open (AN-044)
+      legal_hold.order: global # any ticket, with Legal's reference and a reason
+      legal_hold.read: global
+      legal_hold.task: global # external holds done in the product (Q8 A)
+      legal_hold.release_request: global
+      legal_hold.release_decide: global # the release step below: never the requester or orderer
+  employee:
+    kind: portal # requester view only; never a business role (G9)
+    portalTypes: [security_report, access_request, firewall_request]
+    actions:
+      portal.create: global
+      ticket.read: named
+      ticket.watch: named
+      ticket.comment: raised
+      ticket.decide: global # only steps routing assigned to them (approvals.yaml, routed)

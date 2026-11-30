@@ -1,0 +1,24 @@
+# The steps of firewall.push_object of connectors/fortigate/scenarios/block-c2-at-the-perimeter.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: preview-block, block, retry-acts-once.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Block the command and control server at the perimeter
+description: >-
+  Why: the stealer of SEC-INC-48213 reached 203.0.113.47 through the proxy. Network
+  Security blocks the address and pushes the C2 domain into the blocklist group; a retry
+  with the same idempotency key adds nothing.
+steps:
+  - id: list-address-objects
+    query: address_objects
+    params: {}
+    expect: { count: 5, worldChanged: false }
+  - id: push-c2-domain
+    action: firewall.push_object
+    params:
+      name: VS-C2-update-check
+      type: fqdn
+      value: update-check.example
+      addressGroup: VS-Blocklist
+      comment: SEC-INC-48213
+    expect: { status: ok, changed: [domain:update-check.example] }

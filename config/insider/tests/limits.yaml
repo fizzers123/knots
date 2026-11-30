@@ -1,0 +1,43 @@
+suite: limits
+why: >-
+  The reveal's duration and readers (IR5), the collection window (IRG3, IRG6) and the
+  review date with Legal's extensions (IR1, IR6).
+cases:
+  - id: reveal-of-the-default-duration
+    pinned: true
+    reveal: { days: 14, readers: 2 }
+  - id: reveal-of-thirty-days-and-four-readers
+    reveal: { days: 30, readers: 4 }
+  - id: no-reveal-beyond-thirty-days
+    pinned: true
+    reveal: { days: 31, readers: 1, refused: reveal_too_long }
+  - id: no-fifth-named-reader
+    pinned: true
+    reveal: { days: 14, readers: 5, refused: too_many_readers }
+  - id: collection-of-ninety-days-back
+    pinned: true
+    collection: { fromDaysAgo: 90, toDaysAgo: 1 }
+  - id: no-collection-beyond-ninety-days
+    pinned: true
+    collection: { fromDaysAgo: 91, toDaysAgo: 30, refused: collection_window_too_long }
+  - id: collection-up-to-now
+    collection: { fromDaysAgo: 10, toDaysAgo: 0 }
+  - id: no-collection-into-the-future-is-a-watch
+    why: IRG3, a window that runs on past the request follows the person.
+    pinned: true
+    collection: { fromDaysAgo: 10, toDaysAgo: -7, refused: watchlist_not_allowed }
+  - id: review-thirty-days-after-opening
+    pinned: true
+    review: { openedAt: "2026-11-16T09:00:00+01:00", reviewAt: "2026-12-16T09:00:00+01:00" }
+  - id: extension-of-the-review-period
+    review:
+      openedAt: "2026-11-16T09:00:00+01:00"
+      reviewAt: "2026-12-16T09:00:00+01:00"
+      extensionDays: 30
+  - id: no-extension-beyond-the-review-period
+    pinned: true
+    review:
+      openedAt: "2026-11-16T09:00:00+01:00"
+      reviewAt: "2026-12-16T09:00:00+01:00"
+      extensionDays: 31
+      refused: extension_too_long

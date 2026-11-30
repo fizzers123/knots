@@ -1,0 +1,14 @@
+# Silver scenario (NB-036), synthetic data only.
+name: The C2 address becomes an indicator with its reputation
+description: >-
+  Why: detection reads the platform's indicators with their confidence and TLP label.
+silverInputs:
+  - { request: indicators, payloadRef: payloads/c2-address.json }
+expect:
+  records:
+    - id: the-indicator
+      dataset: silver.intel_indicators
+      fields: { entityId: "ip:203.0.113.47", indicatorType: ip, confidence: 90, tlp: amber }
+    - id: the-inventory-item
+      dataset: silver.inventory
+      fields: { entityId: "ip:203.0.113.47" }

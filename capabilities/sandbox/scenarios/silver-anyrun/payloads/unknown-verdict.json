@@ -1,0 +1,13 @@
+{
+  "taskId": "0b1c2d3e-0000-4000-8000-000000000036",
+  "mainObject": {
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "verdict": "unknown",
+  "@knots.event": {
+    "id": "anyrun-scn-0002",
+    "kind": "analysis.completed",
+    "occurredAt": "2026-10-28T08:55:00Z",
+    "entityIds": []
+  }
+}

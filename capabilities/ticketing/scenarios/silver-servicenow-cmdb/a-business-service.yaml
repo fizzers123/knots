@@ -1,0 +1,21 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A business service becomes a CMDB service with its criticality and owner
+description: >-
+  Why: enrichment and the vulnerability priority read the service's criticality and data
+  classification from ServiceNow's choice labels, and its owner.
+silverInputs:
+  - { request: table_cmdb_ci, payloadRef: payloads/finance-file-services.json }
+expect:
+  records:
+    - id: the-service
+      dataset: silver.cmdb_services
+      fields:
+        {
+          serviceId: AA-1107,
+          criticality: tier1,
+          dataClassification: confidential,
+          ownerId: rhuber,
+        }
+    - id: the-inventory-item
+      dataset: silver.inventory
+      fields: { entityId: "service:aa-1107" }

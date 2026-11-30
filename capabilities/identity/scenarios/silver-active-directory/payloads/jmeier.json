@@ -1,0 +1,16 @@
+{
+  "sAMAccountName": "jmeier",
+  "userPrincipalName": "jmeier@privatbank.example",
+  "displayName": "Jana Meier",
+  "department": "Finance ZH",
+  "title": "Accountant",
+  "office": "Zurich",
+  "enabled": true,
+  "pwdLastSet": "2026-09-02T06:15:00Z",
+  "mustChangePasswordAtNextLogon": false,
+  "@knots.entity": {
+    "entityId": "user:jmeier",
+    "kind": "user",
+    "displayName": "Jana Meier"
+  }
+}

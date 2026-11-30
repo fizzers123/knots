@@ -1,0 +1,117 @@
+{
+  "rulebase": {
+    "device:fw-zh-01": [
+      {
+        "id": "firewall_rule:fw-zh-01-2",
+        "displayName": "Rule #2 Block-VS-Blocklist",
+        "policy": {
+          "policyId": 2,
+          "name": "Block-VS-Blocklist",
+          "sourceZoneId": null,
+          "destinationZoneId": null,
+          "sourceAddresses": [
+            {
+              "name": "all",
+              "network": "0.0.0.0/0"
+            }
+          ],
+          "destinationAddresses": [],
+          "services": ["ALL"],
+          "ports": null,
+          "action": "deny",
+          "enabled": true
+        },
+        "requestTicketId": null,
+        "businessOwnerId": null,
+        "nextReviewAt": null
+      },
+      {
+        "id": "firewall_rule:fw-zh-01-12",
+        "displayName": "Rule #12 Office-Clients to Proxy",
+        "policy": {
+          "policyId": 12,
+          "name": "Office-Clients-to-Proxy",
+          "sourceZoneId": "zone:office-clients",
+          "destinationZoneId": "zone:dmz-proxy",
+          "sourceAddresses": [
+            {
+              "name": "Office-Clients-Net",
+              "network": "192.0.2.0/24"
+            }
+          ],
+          "destinationAddresses": [
+            {
+              "name": "Proxy-ZH",
+              "network": "198.51.100.10/32"
+            }
+          ],
+          "services": ["PROXY"],
+          "ports": [8080],
+          "action": "accept",
+          "enabled": true
+        },
+        "requestTicketId": null,
+        "businessOwnerId": null,
+        "nextReviewAt": "2027-03-14T09:12:00+00:00"
+      },
+      {
+        "id": "firewall_rule:fw-zh-01-40",
+        "displayName": "Rule #40 Proxy to Internet",
+        "policy": {
+          "policyId": 40,
+          "name": "Proxy-to-Internet",
+          "sourceZoneId": "zone:dmz-proxy",
+          "destinationZoneId": "zone:internet",
+          "sourceAddresses": [
+            {
+              "name": "Proxy-ZH",
+              "network": "198.51.100.10/32"
+            }
+          ],
+          "destinationAddresses": [
+            {
+              "name": "all",
+              "network": "0.0.0.0/0"
+            }
+          ],
+          "services": ["HTTP", "HTTPS"],
+          "ports": [80, 443],
+          "action": "accept",
+          "enabled": true
+        },
+        "requestTicketId": null,
+        "businessOwnerId": null,
+        "nextReviewAt": "2027-03-14T09:12:00+00:00"
+      },
+      {
+        "id": "firewall_rule:fw-zh-01-88",
+        "displayName": "Rule #88 Office-Clients to Srv-Finance SMB",
+        "policy": {
+          "policyId": 88,
+          "name": "Office-Clients-to-Srv-Finance-SMB",
+          "sourceZoneId": "zone:office-clients",
+          "destinationZoneId": "zone:srv-finance",
+          "sourceAddresses": [
+            {
+              "name": "Finance-Clients-Net",
+              "network": "192.0.2.128/28"
+            }
+          ],
+          "destinationAddresses": [
+            {
+              "name": "FS-ZH01",
+              "network": "198.51.100.20/32"
+            }
+          ],
+          "services": ["SMB"],
+          "ports": [445],
+          "action": "accept",
+          "enabled": true
+        },
+        "requestTicketId": "FW-REQ-31402",
+        "businessOwnerId": "rhuber",
+        "nextReviewAt": "2026-12-31T00:00:00+00:00"
+      }
+    ]
+  }
+}

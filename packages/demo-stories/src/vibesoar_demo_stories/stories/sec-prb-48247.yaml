@@ -1,0 +1,38 @@
+# SEC-PRB-48247: Purge the whole phishing campaign in the credential-stealer playbook
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-prb-48247
+summary: "Problem: the credential-stealer playbook purges only the reporter's mailbox, not the whole
+  campaign."
+ticket:
+  id: SEC-PRB-48247
+  type: problem
+  title: Purge the whole phishing campaign in the credential-stealer playbook
+  priority: low
+  classification: internal
+  team: soc-leads
+  assignee: pfrei
+  requester: pfrei
+creation:
+  by: operator
+  actor: pfrei
+stage: open
+requires:
+  - sec-inc-48213
+sections:
+  - email
+steps:
+  - action: create
+    actor: pfrei
+    type: problem
+    title: Purge the whole phishing campaign in the credential-stealer playbook
+    priority: low
+    classification: internal
+    team: soc-leads
+    requester: pfrei
+    descriptionMd: "- **Entities:** `mail:7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13`"
+    entityRef: mail:7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13
+  - action: assign
+    actor: pfrei
+    assignee: pfrei
+    after: 1m

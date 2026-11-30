@@ -1,0 +1,18 @@
+# Gold scenario (NB-043), synthetic data only.
+name: Each file keeps its own verdict, a clean one included
+description: >-
+  Why: a verdict is per file; a clean analysis is a verdict too and must not be dropped or
+  mixed with another file's.
+goldInputs:
+  - {
+      dataset: silver.sandbox_analyses,
+      source: anyrun,
+      payloadRef: payloads/credential-stealer-archive.json,
+    }
+  - { dataset: silver.sandbox_analyses, source: anyrun, payloadRef: payloads/clean-installer.json }
+expect:
+  goldRecords:
+    - { id: two-verdicts, dataset: gold.sandbox.sample_verdicts, count: 2 }
+    - id: the-clean-one
+      dataset: gold.sandbox.sample_verdicts
+      fields: { verdict: no_threats, score: 0, reportRef: anyrun-report-nb043-clean }

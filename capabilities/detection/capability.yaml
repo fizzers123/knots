@@ -1,0 +1,124 @@
+# KNOTS capability folder (ADR 0021 section 2, ND1): the home sources of this
+# capability. Each source is its connector definition without requests, actions and
+# queries (connectors/<id>/connector.yaml, version 1); its notebooks declare the
+# requests. Written once by scripts/capabilities_baseline.py (NB-020); from now on
+# content: a change is a new version through the life cycle (NB-015).
+schemaVersion: 1
+capability: detection
+ownerGroupId: ciso-office
+datasets: [alerts, detection_events, indicators]
+sources:
+  defender-endpoint:
+    product: "Microsoft Defender for Endpoint"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /mde/api, connector: /mde/api }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+    rateLimits:
+      list-alerts:
+        windows: [{ calls: 100, seconds: 60 }, { calls: 1500, seconds: 3600 }]
+        requests: [alerts]
+        queryKinds: [alerts]
+      list-machines:
+        windows: [{ calls: 100, seconds: 60 }, { calls: 1500, seconds: 3600 }]
+        requests: [machines]
+  defender-office:
+    product: "Microsoft Defender for Office 365"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /o365/api/v1.0/activity/feed, connector: /mdo/api }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+    rateLimits:
+      activity-feed:
+        windows: [{ calls: 2000, seconds: 60 }]
+        requests: [subscriptions_content]
+  defender-xdr:
+    product: "Microsoft Defender XDR"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /graph/defender-xdr/v1.0/security }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+    rateLimits:
+      security-alerts:
+        windows: [{ calls: 150, seconds: 60 }]
+        requests: [alerts_v2]
+  dlp-gateway:
+    product: "DLP gateway"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /dlp/api/v1 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+  entra-id-protection:
+    product: "Microsoft Entra ID Protection"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /graph/entra-id-protection/v1.0/identityProtection }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+    rateLimits:
+      identity-protection:
+        windows: [{ calls: 1, seconds: 1 }]
+        requests: [risk_detections]
+  fortianalyzer:
+    product: FortiAnalyzer
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /fortianalyzer/api/v2 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+  report-phishing:
+    product: '"Report phishing" mailbox'
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /report-phishing/api/v1 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+  sentinel:
+    product: "Microsoft Sentinel"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /sentinel/v1 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+    rateLimits:
+      log-analytics-query:
+        windows: [{ calls: 200, seconds: 30 }]
+        requests: [security_alert]
+  taxii-cti:
+    product: "TAXII 2.1 server (STIX 2.1 threat intelligence)"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /taxii/api1, connector: /taxii/api1 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }
+  threat-intel:
+    product: "Threat Intelligence Platform"
+    capabilities: [detection]
+    auth: { scheme: bearer, slot: api-token }
+    headers:
+      X-Mock-World-Tenant: "{{ instance.tenant }}"
+    basePaths: { source: /ti/api/v1, connector: /ti/api/v1 }
+    health: health
+    limits: { pageSize: 500, maxPages: 200 }

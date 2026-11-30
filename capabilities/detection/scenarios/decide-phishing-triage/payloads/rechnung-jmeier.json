@@ -1,0 +1,16 @@
+{
+  "mail": "mail:7f3c2a91.4b6e@invoices-portal.example",
+  "reportedBy": "user:jmeier",
+  "sender": "domain:invoices-portal.example",
+  "senderReputation": { "labels": ["phishing"], "confidence": 75 },
+  "authResults": { "spf": "fail", "dkim": "none", "dmarc": "fail" },
+  "urls": [],
+  "attachments": [
+    {
+      "file": "file:9e2b7c41d8a35f60b1e4c7a92d5f8036b9c1e7a4d2f5b8c0e3a6d9f1b4c7e2a5",
+      "extension": "zip",
+      "sandboxVerdict": "malicious"
+    }
+  ],
+  "campaign": { "otherReports": 1, "otherReporters": 1 }
+}

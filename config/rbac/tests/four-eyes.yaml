@@ -1,0 +1,227 @@
+# Four-eyes on every path: requests, action runs and the blast radius (NFR-05, NFR-16, G4).
+suite: four-eyes
+why: nobody approves their own request, one person fills one step, and risk decides the steps
+people: # synthetic subjects, never real users
+  requester: { roles: [employee] }
+  data-owner: { roles: [approver], clearance: confidential }
+  netsec: { roles: [approver], teams: [network-security], clearance: confidential }
+  other-approver: { roles: [approver], clearance: confidential }
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+  l2: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  responder: { roles: [incident_responder], teams: [soc-l2], clearance: confidential }
+  other-l2: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  netsec-filer: { roles: [approver], teams: [network-security], clearance: confidential }
+resources:
+  fw-request:
+    {
+      kind: ticket,
+      type: firewall_request,
+      state: waiting_for_approval,
+      team: network-security,
+      requester: requester,
+      creator: requester,
+      dataOwner: data-owner,
+    }
+  fw-owner-approved: { like: fw-request, approvals: [{ step: 1, by: data-owner }] }
+  fw-owner-rejected: { like: fw-request, approvals: [{ step: 1, by: data-owner, approved: false }] }
+  fw-filed-by-netsec: { like: fw-request, creator: netsec-filer }
+  fw-not-waiting: { like: fw-request, state: open }
+  access-request:
+    {
+      kind: ticket,
+      type: access_request,
+      state: waiting_for_approval,
+      team: iam,
+      requester: requester,
+      creator: requester,
+      dataOwner: data-owner,
+    }
+  access-owner-approved: { like: access-request, approvals: [{ step: 1, by: data-owner }] }
+  service-request:
+    {
+      kind: ticket,
+      type: service_request,
+      state: waiting_for_approval,
+      team: service-desk,
+      requester: requester,
+      creator: requester,
+    }
+  run-medium:
+    {
+      kind: action_run,
+      state: waiting_for_approval,
+      team: soc-l2,
+      requester: l1,
+      riskClass: medium,
+    }
+  run-high: { like: run-medium, riskClass: high, requester: other-l2 }
+  run-critical: { like: run-medium, riskClass: critical, requester: other-l2 }
+  run-critical-first-step: { like: run-critical, approvals: [{ step: 1, by: responder }] }
+  run-over-the-blast-radius:
+    {
+      like: run-medium,
+      requester: l2,
+      riskClass: low,
+      destructive: true,
+      targetCount: 8,
+      blastRadiusLimit: 5,
+    }
+  new-run-high:
+    { like: run-medium, state: requested, team: soc-l1, riskClass: high, requester: null }
+cases:
+  - id: data-owner-approves-the-fw-request-first
+    who: data-owner
+    do: ticket.decide
+    on: fw-request
+    expect: allow
+    why: the business owner of the destination decides first
+  - id: network-security-waits-for-the-data-owner
+    who: netsec
+    do: ticket.decide
+    on: fw-request
+    expect: deny
+    reason: not_eligible_approver
+    why: steps run in order
+  - id: network-security-approves-second
+    who: netsec
+    do: ticket.decide
+    on: fw-owner-approved
+    expect: allow
+    why: the second step belongs to the team that implements the rule
+  - id: an-approver-outside-the-team-never-fills-the-team-step
+    who: other-approver
+    do: ticket.decide
+    on: fw-owner-approved
+    expect: deny
+    reason: not_eligible_approver
+    why: the team step is scoped to the assignment group
+  - id: one-person-fills-one-step
+    who: data-owner
+    do: ticket.decide
+    on: fw-owner-approved
+    expect: deny
+    reason: same_approver_twice
+    pinned: true
+    why: four-eyes means two different people (G4)
+  - id: one-rejection-ends-the-request
+    who: netsec
+    do: ticket.decide
+    on: fw-owner-rejected
+    expect: deny
+    reason: already_decided
+    why: a rejected request is not approved by the next step
+  - id: requester-never-approves-own-request
+    who: requester
+    do: ticket.decide
+    on: fw-request
+    expect: deny
+    reason: self_approval
+    pinned: true
+    why: requester is never approver (NFR-05)
+  - id: whoever-filed-the-request-never-approves-it
+    who: netsec-filer
+    do: ticket.decide
+    on: fw-filed-by-netsec
+    expect: deny
+    reason: self_approval
+    pinned: true
+    why: the creator of a request is never its approver (G4)
+  - id: nothing-to-decide-before-the-request-waits
+    who: data-owner
+    do: ticket.decide
+    on: fw-not-waiting
+    expect: deny
+    reason: not_waiting_for_approval
+    why: approvals start when the request is submitted
+  - id: data-owner-approves-the-access-request-first
+    who: data-owner
+    do: ticket.decide
+    on: access-request
+    expect: allow
+    why: the owner of the entitlement decides first
+  - id: any-other-approver-approves-access-second
+    who: other-approver
+    do: ticket.decide
+    on: access-owner-approved
+    expect: allow
+    why: access requests need two people, the second any approver
+  - id: a-service-request-needs-an-approver
+    who: other-approver
+    do: ticket.decide
+    on: service-request
+    expect: allow
+    why: one approval step for a service request
+  - id: an-analyst-never-approves-a-request
+    who: l2
+    do: ticket.decide
+    on: service-request
+    expect: deny
+    reason: no_rule
+    why: deciding requests is the approver's role
+  - id: l2-approves-a-medium-action
+    who: l2
+    do: action_run.decide
+    on: run-medium
+    expect: allow
+    why: a medium action needs one senior analyst
+  - id: l1-never-approves-an-action
+    who: l1
+    do: action_run.decide
+    on: run-medium
+    expect: deny
+    reason: no_rule
+    why: L1 requests, seniors decide
+  - id: l2-cannot-approve-a-high-action
+    who: l2
+    do: action_run.decide
+    on: run-high
+    expect: deny
+    reason: not_eligible_approver
+    why: a high action needs an incident responder or an approver
+  - id: responder-approves-a-high-action
+    who: responder
+    do: action_run.decide
+    on: run-high
+    expect: allow
+    why: a high action needs an incident responder or an approver
+  - id: critical-starts-with-a-responder
+    who: responder
+    do: action_run.decide
+    on: run-critical
+    expect: allow
+    why: a critical action needs two steps, the first a responder or an approver
+  - id: critical-ends-with-an-approver
+    who: other-approver
+    do: action_run.decide
+    on: run-critical-first-step
+    expect: allow
+    why: the last step of a critical action is an approver
+  - id: critical-never-twice-the-same-person
+    who: responder
+    do: action_run.decide
+    on: run-critical-first-step
+    expect: deny
+    reason: same_approver_twice
+    pinned: true
+    why: one person fills one step (G4)
+  - id: the-requester-never-approves-own-action
+    who: l2
+    do: action_run.decide
+    on: run-over-the-blast-radius
+    expect: deny
+    reason: self_approval
+    pinned: true
+    why: requester is never approver (NFR-05)
+  - id: blast-radius-needs-a-responder
+    who: responder
+    do: action_run.decide
+    on: run-over-the-blast-radius
+    expect: allow
+    why: over the blast-radius limit a responder or an approver decides (NFR-16)
+  - id: l1-cannot-request-a-high-action
+    who: l1
+    do: action_run.request
+    on: new-run-high
+    expect: deny
+    reason: risk_too_high
+    why: L1 requests actions up to medium risk

@@ -1,0 +1,88 @@
+suite: matching
+why: An active suppression hides what its scope names, and never a severe signal or a canary.
+cases:
+  - id: the-printer-sweep-is-suppressed
+    pinned: true
+    suppression:
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+    signal:
+      sourceId: fortianalyzer
+      kind: alert
+      severity: medium
+      title: tcp_port_scan from 198.51.100.110
+      category: network-anomaly
+      entityIds: ["ip:198.51.100.110"]
+    operational: suppressed
+  - id: a-high-alert-on-the-printer-is-never-suppressed
+    pinned: true
+    suppression:
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+    signal:
+      sourceId: fortianalyzer
+      kind: alert
+      severity: high
+      title: tcp_port_scan from 198.51.100.110
+      category: network-anomaly
+      entityIds: ["ip:198.51.100.110"]
+    operational: none
+  - id: another-host-is-not-suppressed
+    suppression:
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+    signal:
+      sourceId: fortianalyzer
+      kind: alert
+      severity: medium
+      title: tcp_port_scan from 198.51.100.120
+      category: network-anomaly
+      entityIds: ["ip:198.51.100.120"]
+    operational: none
+  - id: a-canary-always-gets-its-item
+    pinned: true
+    suppression:
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+    signal:
+      sourceId: fortianalyzer
+      kind: alert
+      severity: medium
+      title: tcp_port_scan from 198.51.100.110
+      category: network-anomaly
+      entityIds: ["ip:198.51.100.110"]
+      testing: true
+    operational: canary_not_suppressed
+  - id: a-medium-sweep-is-downgraded
+    suppression:
+      scope:
+        sourceId: fortianalyzer
+        kinds: [alert]
+        severities: [medium]
+        detection: { category: network-anomaly, titlePrefix: tcp_port_scan }
+        entities: ["ip:198.51.100.110", "device:prt-zh-01"]
+      outcome: downgrade
+    signal:
+      sourceId: fortianalyzer
+      kind: alert
+      severity: medium
+      title: tcp_port_scan from 198.51.100.110
+      category: network-anomaly
+      entityIds: ["ip:198.51.100.110"]
+    operational: downgraded

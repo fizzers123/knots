@@ -1,0 +1,21 @@
+{
+  "hosts": {
+    "device:vpn-zh-01": {
+      "hostId": "device:vpn-zh-01",
+      "serviceId": "AA-1520",
+      "serviceName": "Remote Access VPN",
+      "environment": "PROD",
+      "criticality": "tier1"
+    },
+    "device:vpn-zh-02": {
+      "hostId": "device:vpn-zh-02",
+      "serviceId": "AA-1520",
+      "serviceName": "Remote Access VPN",
+      "environment": "PROD",
+      "criticality": "tier1"
+    }
+  },
+  "services": {
+    "AA-1520": { "id": "AA-1520", "name": "Remote Access VPN", "criticality": "tier1" }
+  }
+}

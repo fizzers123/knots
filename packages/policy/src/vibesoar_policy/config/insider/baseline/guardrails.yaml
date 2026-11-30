@@ -1,0 +1,64 @@
+# Insider risk case guardrails (ADR 0029 IR8), version 1: the shipped baseline.
+# Decision support, not legal advice. Demo values (validated: false): the bank's DPO and
+# Legal, and under SECO's guidance the employee representatives, decide the bank's values.
+# The floors IRG1 to IRG8 and the ceilings of IR5 and IR6 are code; this document only sets
+# values below them.
+schemaVersion: 1
+validated: false
+notes: >-
+  Demo data of Example Privatbank AG and its EU subsidiary (ADR 0029). ADR 0029 IR6: "The
+  values are the bank's choice; ours are demo values, validated: false."
+
+# IR8: "a version without a dpiaReference (FADP Art. 22) or an employeeNoticeReference
+# (SECO and Art. 5 and 6 ArGV 3: employees informed and consulted in advance) is refused".
+dpiaReference: DPIA-2026-007 (demo)
+employeeNoticeReference: MON-REG-2026-02 (demo)
+
+# IR2: a case opens only from a specific trigger, and records it. Never from UEBA (IRG1).
+triggerKinds:
+  dlp_incident: { enabled: true }
+  security_incident: { enabled: true }
+  hr_referral: { enabled: true }
+  whistleblowing_report: { enabled: true }
+  legal_request: { enabled: true }
+
+# IRG8: the subject's legal entity must be listed. ADR 0029 Q5 (decided B): both under the
+# Swiss rules.
+legalEntities:
+  example-privatbank-ag:
+    name: Example Privatbank AG
+    country: CH
+    rules: CH
+  eu-subsidiary:
+    name: Example Privatbank (Europe) S.A.
+    country: LU
+    rules: CH
+    notes: >-
+      ADR 0029 IR8: "a production use for an EU subsidiary needs that country's check
+      first, under the GDPR Art. 88 national rules (in Germany, for example, a works
+      agreement under §87(1) Nr. 6 BetrVG). The demo applies the Swiss rules to LU by the
+      user's decision; the Luxembourg rules are not verified."
+
+# IR6: "review period | 30 days | 90 days"; "extension | by legal_counsel, with a reason,
+# each up to the review period | the total case duration is at most 365 days".
+review:
+  periodDays: 30
+  maxExtensionDays: 30
+  maxCaseDays: 365
+
+# IR6 and IRG6: "collection window | 90 days back | 365 days".
+collection:
+  maxWindowDays: 90
+
+# IR6: "retention after no_finding | 30 days ... | 90 days"; "retention after referred_hr |
+# 2 years | 10 years"; after referred_legal "until Legal releases its hold (IR7)" (code).
+retention:
+  noFindingDays: 30
+  referredHrYears: 2
+
+# IR5: "the requester plus at most 4 named persons ... and a duration (default 14 days, at
+# most 30)".
+reveal:
+  defaultDays: 14
+  maxDays: 30
+  maxReaders: 4

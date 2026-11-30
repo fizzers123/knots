@@ -1,0 +1,12 @@
+name: A mover drops the old role before the new one
+description: A client advisor moves to Finance (the L. Fischer story). The flow proposes the Finance groups and the removal of the client advisory group, so the old access does not stay behind.
+decisionInputs:
+  - subject: ticket:ACC-MVR-910001
+    contextRef: payloads/mover-client-advisory-to-finance.json
+expect:
+  decisions:
+    - id: old-role-removed
+      subject: ticket:ACC-MVR-910001
+      verdict: review
+      riskClass: medium
+      findingKinds: [grant_proposed, removal_proposed]

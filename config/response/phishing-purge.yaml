@@ -1,0 +1,10 @@
+# Version 1 (FT-031): today's literal purge type, the catalog's blast-radius limits and no
+# extra gate (no step of this playbook is critical).
+schemaVersion: 1
+playbookId: phishing-purge
+playbookVersion: 1
+values:
+  purgeType: softDelete
+  purgedMailsLimit: 50
+  revokedUsersLimit: 10
+  approvalFromRisk: critical

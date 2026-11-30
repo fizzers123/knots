@@ -1,0 +1,21 @@
+{
+  "hosts": {
+    "device:ebk-zh-web01": {
+      "hostId": "device:ebk-zh-web01",
+      "serviceId": "AA-1160",
+      "serviceName": "E-Banking Portal",
+      "environment": "PROD",
+      "criticality": "tier0"
+    },
+    "device:ebk-zh-d-app01": {
+      "hostId": "device:ebk-zh-d-app01",
+      "serviceId": "AA-1160",
+      "serviceName": "E-Banking Portal",
+      "environment": "DEV",
+      "criticality": "tier0"
+    }
+  },
+  "services": {
+    "AA-1160": { "id": "AA-1160", "name": "E-Banking Portal", "criticality": "tier0" }
+  }
+}

@@ -1,0 +1,106 @@
+/* The breach pages (AN-014): what the shared KN-026 panel look (findings/shared.module.css)
+   lacks. Tokens only. */
+
+.alert {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.alert > * + * {
+  margin-top: var(--space-2);
+}
+
+.alert ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.plain {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A draft's text: shown as text in a well, never as HTML. */
+.pre {
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  background: var(--color-well);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Checkbox groups of the vocabularies: as many columns as fit, one on a phone. */
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.section > * + * {
+  margin-top: var(--space-2);
+}
+
+.records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records > li + li {
+  margin-top: var(--space-2);
+}
+
+.deadlines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+}
+
+.suggestion {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--space-1) solid var(--color-accent);
+  background: var(--color-well);
+  font-size: var(--font-size-sm);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.filters > label {
+  min-width: min(100%, 10rem);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}

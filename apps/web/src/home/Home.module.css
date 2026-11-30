@@ -1,0 +1,314 @@
+/* Home as windows (RD-012, docs/design/workstation/mockups.html screen 1). The window
+ * chrome comes from src/ui; this module lays out the page and the content of the wells,
+ * with tokens only. */
+.home {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.greeting {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.sub {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.restore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The main column, then the side windows in a 290 px column where there is room. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .withSide {
+    grid-template-columns: minmax(0, 1fr) 18.125rem;
+  }
+}
+
+.column {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  align-content: start;
+}
+
+/* "Needs you now": raised tiles, four in a row where they fit; one tile stays a tile. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  box-shadow: inset -1px -1px 0 var(--color-bevel-dark);
+  background: var(--color-raised);
+}
+
+.tileLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.tileValue {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tile[data-hot="true"] .tileValue {
+  color: var(--color-severity-critical);
+}
+
+.tileDetail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.tileLink {
+  margin-top: auto;
+  padding-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* My queue */
+.queue {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  height: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-dark) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-dark);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.stat:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+}
+
+.statLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stat[data-tone="warning"] .statValue {
+  color: var(--color-severity-high);
+}
+
+.stat[data-tone="danger"] .statValue {
+  color: var(--color-severity-critical);
+}
+
+.views,
+.viewGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.viewsLabel {
+  margin-left: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.idLink {
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+/* Side windows */
+.stack {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.clocks,
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.clock:first-child {
+  padding-top: 0;
+}
+
+.clock > :last-child {
+  grid-column: 1 / -1;
+}
+
+.small {
+  font-size: var(--font-size-xs);
+}
+
+.recent {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The portal start of staff without a business role. */
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-raised);
+}
+
+.entryLink {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Shared */
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.attention {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.more {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.requests,
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.requestTitle {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

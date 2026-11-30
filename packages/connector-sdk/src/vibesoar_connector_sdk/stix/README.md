@@ -1,0 +1,23 @@
+# `vibesoar_connector_sdk.stix`: CTI indicators after Silver (AN-032)
+
+ADR 0030 CT2, CT3, CT9 and Q8. The product-neutral connector `taxii-cti` (`connectors/taxii-cti/`) reads STIX 2.1 objects of a TAXII 2.1 collection; Detection's notebooks refine them:
+
+| Step | Where | What |
+| --- | --- | --- |
+| Bronze | `capabilities/detection/bronze/bronze-taxii-cti.ipynb` | the read collection's objects (`feed`, `match[type]` of the types KNOTS reads), sealed as served |
+| Silver | `capabilities/detection/silver/silver-taxii-cti.ipynb` | `silver.cti_indicators` and `silver.cti_reports`: the STIX subset (Pydantic), the pattern parser, TLP and classification, a platform's rewritten ids |
+| Gold | `capabilities/detection/gold/gold.ipynb` | `gold.detection.indicators` of `taxii-cti`: one record per value of a matchable indicator |
+| Graph, state changes | `vibesoar_worker.cti_indicators` (with this package) | `cti.<instance>` on the entity, one audit record and one activity entry per state change |
+
+**Why the parser is in the notebook.** A notebook imports the SDK, Pydantic and the standard library only (`knots.notebook.ALLOWED_IMPORTS`), so the STIX subset and the pattern parser are the Silver notebook's own code, tested there (`capabilities/detection/tests/test_silver_taxii_cti.py`: every supported comparison, each refusal reason). What KNOTS code does with the Silver rows is here, pure, without a store:
+
+- **`book.py`, the indicator book.** Per instance, from its Silver rows in version order: the key is the id the instance serves, the producer's ids (`originalIds`) are aliases (`merged_by_alias`); the newest version wins, also an un-revoke (Q8: revoked follows the source), an older one is `stale`; a version that differs only by `modified` (and the aliases, or the context Silver reads from the same read: producer name, relationships) is `unchanged` and adds no history row. The state at a time is `active`, `revoked`, `expired`, `pending` or `not_matchable`; only `active` matches. `changes(recorded, now)` gives the changes since KNOTS recorded each indicator's state: `revoked`, `unrevoked`, `expired`, `renewed`. A first state is not a change.
+- **`graph.py`.** The `cti.<instance>` attribute of an entity: the instance's indicators that name it (id and version, `indicatorTypes`, confidence, validity, TLP, producer, collection, state, `active`), active and newest first, and `active` at the top.
+- **`rule.py`.** The KNOTS Simple Detection rule `vs-cti-0001` "traffic or DNS to an active CTI indicator": a FortiGate `traffic` event's `dstip`, a Defender for Endpoint connection or DNS event's `remoteIP` and the host of its `remoteUrl`, as entity ids; a detection when an active indicator names one of them, `high` from confidence 80, else `medium`. Disabled by default (`DEFAULT_RULE`): the `detection` domain's version 1 has no `cti.yaml`. Never an automatic block (the `ioc-block` playbook stays, NFR-16).
+- **`counts.py`.** `cti.ingested`: per instance, collection and read, objects read, accepted, used as context and refused per reason, and the book's outcomes. A read that failed part-way (AN-050) carries `failed`, a code, and what it counted before; `of_read` refuses an unaccounted object of a read that ran through as `unaccounted`. A reason that is not a code, and every reason past the 31st, is `other`. Counts and codes only. The worker writes it (`vibesoar_worker.cti_reads`).
+
+**`sigma.py` or the Decide notebook** (the issue's *To check*): the Sigma subset of `vibesoar_worker.detection.sigma` matches an event's payload against literal values written in the rule, validated once when the rules load. "An active CTI indicator" changes with every TAXII read and with the clock, so it cannot be a Sigma rule. The rule is a decision rule of `detection/decide-detection-rules` (NB-033): it looks the destination up in the entity graph (`knots.lookup_entity`; `cti.<instance>` says `active`) and decides with `rule.detect`'s logic, so a revoked indicator stops matching at once, without a rule change.
+
+**Against the mock** (`packages/connector-sdk/tests/stix/`): both TAXII servers of the mock world in process (`taxii_world.py`), read through the definition and the broker, refined by the Silver notebook. The standard server serves TLP:RED (Silver refuses it, `tlp_red_refused`); the OpenCTI-like one rewrites ids (one indicator), touches `modified` (no history row), serves an expired indicator as revoked (no match) and un-revokes one (it matches again). The golden wire log `golden/wire-taxii-cti-2026-11.jsonl` freezes what the definition sends to both.
+
+Synthetic data only: documentation addresses, `.example` domains, fictional STIX ids.

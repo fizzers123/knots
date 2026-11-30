@@ -1,0 +1,9 @@
+{
+  "roots": ["apps/", "packages/", "scripts/", "e2e/", "infra/", "eslint.config.js"],
+  "excluded": [
+    "packages/contracts-ts/src/generated/",
+    "scripts/demo_capabilities/detection/",
+    "scripts/demo_connectors/*/",
+    "infra/notebooks/template/"
+  ]
+}

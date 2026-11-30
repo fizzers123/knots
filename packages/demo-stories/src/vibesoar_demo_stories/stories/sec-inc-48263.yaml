@@ -1,0 +1,145 @@
+# SEC-INC-48263: E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48263
+summary: Clients receive SMS and mails linking to the lookalike examp1e-privatbank.example, a copy
+  of the e-banking login on 203.0.113.214.
+ticket:
+  id: SEC-INC-48263
+  type: incident
+  title: "E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example"
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: pfrei
+  source: sentinel
+  services:
+    - AA-1160
+  watchers:
+    - kzimmermann
+    - cbaumann
+  descriptionMd:
+    "Clients of the bank received SMS and mails with a link to `examp1e-privatbank.example`
+    (a digit 1 instead of the letter l), a copy of the e-banking login that asks for the contract
+    number, the password and the SMS code.
+
+
+    - **Registered:** 2026-10-29, hosted on `203.0.113.214`
+
+    - **Reports:** 6 clients through the client advisors, 2 through the hotline
+
+    - **Same kit as** the sector advisory SEC-ADV-48232
+
+    - **Affected service:** E-Banking Portal (AA-1160)"
+creation:
+  by: signal
+  actor: vibesoar
+  signal: lookalike
+  routedTeam: soc-l1
+  routedPriority: high
+  title: "E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example
+    on EBK-ZH-WEB01"
+stage: in_progress
+requires:
+  - sec-inc-48243
+sections:
+  - endpoint
+  - network
+  - vulnerabilities
+notes:
+  - The analytics rule names the imitated portal host, so routing puts it in SOC L1; P. Frei moves it
+    to SOC L2 and renames it to the seed's title.
+timeline:
+  - key: proxy-hits
+    at: -20m
+    kind: traffic
+    policy: 40
+    src: 198.51.100.10
+    dst: 203.0.113.214
+    port: 443
+    app: HTTPS
+    sentBytes: 2210
+    repeat: 3
+    every: 4m
+  - key: blocked
+    at: 10m
+    kind: traffic
+    policy: 2
+    src: 198.51.100.10
+    dst: 203.0.113.214
+    port: 443
+    app: HTTPS
+    sentBytes: 0
+    repeat: 2
+    every: 3m
+  - key: lookalike
+    at: 0m
+    kind: sentinel_alert
+    alertName: "E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example"
+    severity: High
+    tactic: InitialAccess
+    techniques:
+      - T1566.002
+      - T1583.001
+    hosts:
+      - EBK-ZH-WEB01
+    ips:
+      - 203.0.113.214
+    compromisedEntity: examp1e-privatbank.example
+    delay: 5m
+    expect:
+      kind: alert
+      severity: high
+      title:
+        "E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example
+        on EBK-ZH-WEB01"
+      entityRefs:
+        - device:ebk-zh-web01
+        - ip:203.0.113.214
+      disposition: creates
+      category: initialaccess
+steps:
+  - action: assign
+    actor: pfrei
+    assignee: pfrei
+    after: 6m
+    team: soc-l2
+  - action: update
+    actor: pfrei
+    title: "E-banking credential phishing against clients: lookalike domain examp1e-privatbank.example"
+    after: 6m
+  - action: transition
+    actor: pfrei
+    state: in_progress
+    after: 8m
+  - action: comment
+    actor: pfrei
+    textMd:
+      "The kit matches SEC-ADV-48232: same page layout and the same SMS-code relay to `203.0.113.214`.
+      Takedown requested with the registrar and the hosting provider through the takedown service (ticket
+      TD-2026-1182)."
+    after: 33m
+    entityRef: domain:examp1e-privatbank.example
+  - action: comment
+    actor: pfrei
+    textMd:
+      Digital Banking (C. Baumann) put a warning banner on the e-banking login and the app. The
+      proxy and the mail gateway block the domain. Client advisors get a call script; affected clients
+      are blocked and called back by the e-banking support desk (list kept by Digital Banking, not in
+      this ticket).
+    after: 58m
+  - action: reporting_decision
+    actor: pfrei
+    regime: dora
+    applies: false
+    criteria: []
+    rationale:
+      Only the Swiss e-banking login is imitated; the EU subsidiary's portal and clients are
+      not targeted.
+    after: 1h33m
+  - action: comment
+    actor: kzimmermann
+    textMd:
+      "FINMA assessment is due: the 24 h clock started at discovery (06:40). @pfrei please decide
+      FINMA and BACS once we know whether logins were misused. DORA is not applicable."
+    after: 1h38m

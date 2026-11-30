@@ -1,0 +1,30 @@
+suite: incident-clocks
+why: The SOC's promises for incidents, as ceilings. A shorter target passes; a longer one fails.
+cases:
+  - id: critical-incident-contained-within-30-minutes
+    why: A critical incident is contained within 30 minutes, around the clock.
+    ticketType: incident
+    priority: critical
+    atMost: { containment: 30, analyst-review: 60, resolution: 1440 }
+    pinned: true
+  - id: high-incident-contained-within-1-hour
+    ticketType: incident
+    priority: high
+    atMost:
+      { containment: 60, analyst-review: 240, resolution: { minutes: 4320, businessHours: true } }
+    pinned: true
+  - id: medium-incident-contained-within-4-hours
+    ticketType: incident
+    priority: medium
+    atMost:
+      { containment: 240, analyst-review: 480, resolution: { minutes: 7200, businessHours: true } }
+  - id: low-incident-contained-within-1-day
+    ticketType: incident
+    priority: low
+    atMost: { containment: 1440, resolution: { minutes: 14400, businessHours: true } }
+  - id: critical-incident-assessed-before-the-regulators-clock
+    why: FINMA, ISG and DORA expect the initial report within 24 h of discovery.
+    ticketType: incident
+    priority: critical
+    atMost: { analyst-review: 1440 }
+    pinned: true

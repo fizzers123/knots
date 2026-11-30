@@ -1,0 +1,2440 @@
+{
+  "actions": [
+    {
+      "id": "citrix.logoff_session",
+      "capability": "identity",
+      "title": "Log off user sessions",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userIds": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Userids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userIds", "reason"],
+        "title": "LogoffParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 10,
+      "connectorId": "citrix"
+    },
+    {
+      "id": "directory.add_group_member",
+      "capability": "identity",
+      "title": "Add group member",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "groupId": {
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+            "title": "Groupid",
+            "type": "string"
+          },
+          "requestTicketId": {
+            "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+            "title": "Requestticketid",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "groupId", "requestTicketId"],
+        "title": "GroupMemberParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "active-directory"
+    },
+    {
+      "id": "directory.disable_account",
+      "capability": "identity",
+      "title": "Disable account",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "reason"],
+        "title": "DisableAccountParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "active-directory"
+    },
+    {
+      "id": "directory.remove_group_member",
+      "capability": "identity",
+      "title": "Remove group member",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "groupId": {
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+            "title": "Groupid",
+            "type": "string"
+          },
+          "requestTicketId": {
+            "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+            "title": "Requestticketid",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "groupId", "requestTicketId"],
+        "title": "GroupMemberParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "active-directory"
+    },
+    {
+      "id": "directory.reset_password",
+      "capability": "identity",
+      "title": "Reset password",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "mustChangeAtNextLogon": {
+            "default": true,
+            "title": "Mustchangeatnextlogon",
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "reason"],
+        "title": "ResetPasswordParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "active-directory"
+    },
+    {
+      "id": "endpoint.block_ioc",
+      "capability": "detection",
+      "title": "Block indicator",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "indicatorType": {
+            "enum": ["IpAddress", "DomainName", "FileSha256"],
+            "title": "Indicatortype",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 253,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "expirationDays": {
+            "default": 30,
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Expirationdays",
+            "type": "integer"
+          }
+        },
+        "required": ["indicatorType", "value", "title"],
+        "title": "BlockIocParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "defender-endpoint"
+    },
+    {
+      "id": "endpoint.isolate",
+      "capability": "detection",
+      "title": "Isolate device",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deviceids",
+            "type": "array"
+          },
+          "isolationType": {
+            "default": "Full",
+            "enum": ["Full", "Selective"],
+            "title": "Isolationtype",
+            "type": "string"
+          },
+          "comment": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["deviceIds", "comment"],
+        "title": "IsolateParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 5,
+      "connectorId": "defender-endpoint"
+    },
+    {
+      "id": "endpoint.live_response",
+      "capability": "detection",
+      "title": "Run live response commands",
+      "riskClass": "high",
+      "paramsSchema": {
+        "$defs": {
+          "LiveResponseCommand": {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "enum": ["RunScript", "GetFile"],
+                "title": "Type",
+                "type": "string"
+              },
+              "argument": {
+                "maxLength": 260,
+                "minLength": 1,
+                "pattern": "^[^\\r\\n;&|]+$",
+                "title": "Argument",
+                "type": "string"
+              }
+            },
+            "required": ["type", "argument"],
+            "title": "LiveResponseCommand",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "title": "Deviceid",
+            "type": "string"
+          },
+          "commands": {
+            "items": {
+              "$ref": "#/$defs/LiveResponseCommand"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Commands",
+            "type": "array"
+          },
+          "comment": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["deviceId", "commands", "comment"],
+        "title": "LiveResponseParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 1,
+      "connectorId": "defender-endpoint"
+    },
+    {
+      "id": "endpoint.release_isolation",
+      "capability": "detection",
+      "title": "Release device from isolation",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deviceids",
+            "type": "array"
+          },
+          "comment": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["deviceIds", "comment"],
+        "title": "ReleaseParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 5,
+      "connectorId": "defender-endpoint"
+    },
+    {
+      "id": "entra.add_group_member",
+      "capability": "identity",
+      "title": "Add cloud group member",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "groupId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Groupid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "groupId", "reason"],
+        "title": "CloudGroupMemberParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "entra-id"
+    },
+    {
+      "id": "entra.confirm_compromised",
+      "capability": "ueba",
+      "title": "Confirm user compromised",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userIds": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Userids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userIds", "reason"],
+        "title": "UsersParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 10,
+      "connectorId": "entra-id"
+    },
+    {
+      "id": "entra.remove_group_member",
+      "capability": "identity",
+      "title": "Remove cloud group member",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "groupId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Groupid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userId", "groupId", "reason"],
+        "title": "CloudGroupMemberParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "entra-id"
+    },
+    {
+      "id": "entra.require_mfa_reregistration",
+      "capability": "identity",
+      "title": "Require MFA re-registration",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userIds": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Userids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userIds", "reason"],
+        "title": "UsersParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 10,
+      "connectorId": "entra-id"
+    },
+    {
+      "id": "entra.revoke_sessions",
+      "capability": "identity",
+      "title": "Revoke sign-in sessions",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userIds": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Userids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["userIds", "reason"],
+        "title": "UsersParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 10,
+      "connectorId": "entra-id"
+    },
+    {
+      "id": "firewall.block_ip",
+      "capability": "firewall_policy",
+      "title": "Block IP addresses",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ipAddresses": {
+            "items": {
+              "format": "ipvanyaddress",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Ipaddresses",
+            "type": "array"
+          },
+          "comment": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["ipAddresses", "comment"],
+        "title": "BlockIpParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 20,
+      "connectorId": "fortigate"
+    },
+    {
+      "id": "firewall.push_object",
+      "capability": "firewall_policy",
+      "title": "Push firewall address object",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 79,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "enum": ["ipmask", "fqdn"],
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 253,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "addressGroup": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Addressgroup"
+          },
+          "comment": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["name", "type", "value", "comment"],
+        "title": "PushObjectParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "fortigate"
+    },
+    {
+      "id": "firewall.update_policy",
+      "capability": "firewall_policy",
+      "title": "Update firewall policy",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "description": "Change sources, destinations, services or the status of one policy (VS-023).",
+        "properties": {
+          "policyId": {
+            "maximum": 999999,
+            "minimum": 0,
+            "title": "Policyid",
+            "type": "integer"
+          },
+          "srcaddr": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Srcaddr"
+          },
+          "dstaddr": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dstaddr"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": ["enable", "disable"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "comment": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": ["policyId", "comment"],
+        "title": "UpdatePolicyParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "fortigate"
+    },
+    {
+      "id": "mail.block_sender",
+      "capability": "detection",
+      "title": "Block sender",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sender": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^([a-z0-9._%+-]+@)?([a-z0-9-]+\\.)+[a-z]{2,63}$",
+            "title": "Sender",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": ["sender", "note"],
+        "title": "BlockSenderParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "defender-office"
+    },
+    {
+      "id": "mail.purge",
+      "capability": "detection",
+      "title": "Purge mail from mailboxes",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "messageIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Messageids",
+            "type": "array"
+          },
+          "purgeType": {
+            "default": "softDelete",
+            "enum": ["softDelete", "hardDelete"],
+            "title": "Purgetype",
+            "type": "string"
+          }
+        },
+        "required": ["messageIds"],
+        "title": "PurgeParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 50,
+      "connectorId": "defender-office"
+    },
+    {
+      "id": "nac.quarantine",
+      "capability": "firewall_policy",
+      "title": "Move device to the quarantine VLAN",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deviceids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["deviceIds", "reason"],
+        "title": "NacDeviceParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 5,
+      "connectorId": "fortinac"
+    },
+    {
+      "id": "nac.release",
+      "capability": "firewall_policy",
+      "title": "Release device from quarantine",
+      "riskClass": "medium",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deviceids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["deviceIds", "reason"],
+        "title": "NacDeviceParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 5,
+      "connectorId": "fortinac"
+    },
+    {
+      "id": "pam.checkin_account",
+      "capability": "identity",
+      "title": "Check in account",
+      "riskClass": "low",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "pattern": "^[0-9]{1,4}_[0-9]{1,4}$",
+            "title": "Accountid",
+            "type": "string"
+          },
+          "requestedBy": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Requestedby",
+            "type": "string"
+          }
+        },
+        "required": ["accountId", "requestedBy"],
+        "title": "CheckinParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "cyberark"
+    },
+    {
+      "id": "pam.checkout_account",
+      "capability": "identity",
+      "title": "Check out privileged account",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "pattern": "^[0-9]{1,4}_[0-9]{1,4}$",
+            "title": "Accountid",
+            "type": "string"
+          },
+          "requestedBy": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Requestedby",
+            "type": "string"
+          },
+          "ticketId": {
+            "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+            "title": "Ticketid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "durationMinutes": {
+            "default": 60,
+            "maximum": 480,
+            "minimum": 5,
+            "title": "Durationminutes",
+            "type": "integer"
+          }
+        },
+        "required": ["accountId", "requestedBy", "ticketId", "reason"],
+        "title": "CheckoutParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "cyberark"
+    },
+    {
+      "id": "pam.start_recorded_session",
+      "capability": "identity",
+      "title": "Start recorded PSM session",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "pattern": "^[0-9]{1,4}_[0-9]{1,4}$",
+            "title": "Accountid",
+            "type": "string"
+          },
+          "targetDeviceId": {
+            "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+            "title": "Targetdeviceid",
+            "type": "string"
+          },
+          "connectionComponent": {
+            "enum": ["PSM-RDP", "PSM-SSH"],
+            "title": "Connectioncomponent",
+            "type": "string"
+          },
+          "requestedBy": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Requestedby",
+            "type": "string"
+          },
+          "ticketId": {
+            "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+            "title": "Ticketid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "targetDeviceId",
+          "connectionComponent",
+          "requestedBy",
+          "ticketId",
+          "reason"
+        ],
+        "title": "StartSessionParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 1,
+      "connectorId": "cyberark"
+    },
+    {
+      "id": "pam.terminate_session",
+      "capability": "identity",
+      "title": "Terminate PSM session",
+      "riskClass": "low",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "pattern": "^psm-[0-9]{4}$",
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "reason"],
+        "title": "TerminateSessionParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "cyberark"
+    },
+    {
+      "id": "pim.activate_role",
+      "capability": "identity",
+      "title": "Activate eligible role",
+      "riskClass": "high",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "role": {
+            "pattern": "^[a-z][a-z-]{2,63}$",
+            "title": "Role",
+            "type": "string"
+          },
+          "ticketId": {
+            "pattern": "^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$",
+            "title": "Ticketid",
+            "type": "string"
+          },
+          "justification": {
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Justification",
+            "type": "string"
+          },
+          "durationMinutes": {
+            "default": 60,
+            "maximum": 480,
+            "minimum": 15,
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "directoryScopeId": {
+            "anyOf": [
+              {
+                "pattern": "^/(devices/[A-Za-z0-9-]{1,64})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Directoryscopeid"
+          }
+        },
+        "required": ["userId", "role", "ticketId", "justification"],
+        "title": "ActivateRoleParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "entra-pim"
+    },
+    {
+      "id": "pim.deactivate_role",
+      "capability": "identity",
+      "title": "Deactivate role",
+      "riskClass": "low",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "title": "Userid",
+            "type": "string"
+          },
+          "role": {
+            "pattern": "^[a-z][a-z-]{2,63}$",
+            "title": "Role",
+            "type": "string"
+          },
+          "directoryScopeId": {
+            "anyOf": [
+              {
+                "pattern": "^/(devices/[A-Za-z0-9-]{1,64})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Directoryscopeid"
+          }
+        },
+        "required": ["userId", "role"],
+        "title": "DeactivateRoleParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "entra-pim"
+    },
+    {
+      "id": "sandbox.submit_file",
+      "capability": "sandbox",
+      "title": "Detonate file in sandbox",
+      "riskClass": "low",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[^\\\\/:*?\\\"<>|]+$",
+            "title": "Filename",
+            "type": "string"
+          },
+          "environment": {
+            "default": "win11-x64",
+            "enum": ["win10-x64", "win11-x64"],
+            "title": "Environment",
+            "type": "string"
+          },
+          "network": {
+            "default": "vpn-isolated",
+            "enum": ["vpn-isolated", "no-network"],
+            "title": "Network",
+            "type": "string"
+          }
+        },
+        "required": ["sha256", "fileName"],
+        "title": "SubmitFileParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": null,
+      "connectorId": "anyrun"
+    },
+    {
+      "id": "vuln.start_scan",
+      "capability": "detection",
+      "title": "Start vulnerability scan",
+      "riskClass": "low",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceIds": {
+            "items": {
+              "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Deviceids",
+            "type": "array"
+          },
+          "template": {
+            "default": "credentialed_patch_audit",
+            "enum": ["basic", "credentialed_patch_audit"],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": ["deviceIds"],
+        "title": "StartScanParams",
+        "type": "object"
+      },
+      "supportsDryRun": true,
+      "blastRadiusLimit": 50,
+      "connectorId": "tenable"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "defender-endpoint",
+      "product": "Microsoft Defender for Endpoint",
+      "capabilities": ["detection"],
+      "actions": [
+        {
+          "id": "endpoint.block_ioc",
+          "connectorId": "defender-endpoint",
+          "capability": "detection",
+          "title": "Block indicator",
+          "riskClass": "medium",
+          "paramsModel": "BlockIocParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "endpoint.isolate",
+          "connectorId": "defender-endpoint",
+          "capability": "detection",
+          "title": "Isolate device",
+          "riskClass": "high",
+          "paramsModel": "IsolateParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 5,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "endpoint.live_response",
+          "connectorId": "defender-endpoint",
+          "capability": "detection",
+          "title": "Run live response commands",
+          "riskClass": "high",
+          "paramsModel": "LiveResponseParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 1,
+          "timeoutSeconds": 120.0
+        },
+        {
+          "id": "endpoint.release_isolation",
+          "connectorId": "defender-endpoint",
+          "capability": "detection",
+          "title": "Release device from isolation",
+          "riskClass": "medium",
+          "paramsModel": "ReleaseParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 5,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["alerts", "device", "device_timeline", "indicators", "machine_actions"],
+      "queries": {
+        "alerts": {
+          "paramsModel": "OptionalDeviceQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Deviceid"
+              }
+            },
+            "title": "OptionalDeviceQuery",
+            "type": "object"
+          }
+        },
+        "device": {
+          "paramsModel": "DeviceQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                "title": "Deviceid",
+                "type": "string"
+              }
+            },
+            "required": ["deviceId"],
+            "title": "DeviceQuery",
+            "type": "object"
+          }
+        },
+        "device_timeline": {
+          "paramsModel": "TimelineQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                "title": "Deviceid",
+                "type": "string"
+              },
+              "limit": {
+                "default": 100,
+                "maximum": 500,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            "required": ["deviceId"],
+            "title": "TimelineQuery",
+            "type": "object"
+          }
+        },
+        "indicators": {
+          "paramsModel": "NoQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "title": "NoQuery",
+            "type": "object"
+          }
+        },
+        "machine_actions": {
+          "paramsModel": "OptionalDeviceQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Deviceid"
+              }
+            },
+            "title": "OptionalDeviceQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "defender-office",
+      "product": "Microsoft Defender for Office 365",
+      "capabilities": ["detection"],
+      "actions": [
+        {
+          "id": "mail.block_sender",
+          "connectorId": "defender-office",
+          "capability": "detection",
+          "title": "Block sender",
+          "riskClass": "medium",
+          "paramsModel": "BlockSenderParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "mail.purge",
+          "connectorId": "defender-office",
+          "capability": "detection",
+          "title": "Purge mail from mailboxes",
+          "riskClass": "high",
+          "paramsModel": "PurgeParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 50,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["message", "messages_by_recipient", "messages_by_sender"],
+      "queries": {
+        "message": {
+          "paramsModel": "MessageQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "messageId": {
+                "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                "title": "Messageid",
+                "type": "string"
+              }
+            },
+            "required": ["messageId"],
+            "title": "MessageQuery",
+            "type": "object"
+          }
+        },
+        "messages_by_recipient": {
+          "paramsModel": "RecipientQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "recipient": {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^([a-z0-9._%+-]+@)?([a-z0-9-]+\\.)+[a-z]{2,63}$",
+                "title": "Recipient",
+                "type": "string"
+              }
+            },
+            "required": ["recipient"],
+            "title": "RecipientQuery",
+            "type": "object"
+          }
+        },
+        "messages_by_sender": {
+          "paramsModel": "SenderQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "sender": {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^([a-z0-9._%+-]+@)?([a-z0-9-]+\\.)+[a-z]{2,63}$",
+                "title": "Sender",
+                "type": "string"
+              }
+            },
+            "required": ["sender"],
+            "title": "SenderQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "fortigate",
+      "product": "Fortinet FortiGate",
+      "capabilities": ["firewall_policy"],
+      "actions": [
+        {
+          "id": "firewall.block_ip",
+          "connectorId": "fortigate",
+          "capability": "firewall_policy",
+          "title": "Block IP addresses",
+          "riskClass": "high",
+          "paramsModel": "BlockIpParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 20,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "firewall.push_object",
+          "connectorId": "fortigate",
+          "capability": "firewall_policy",
+          "title": "Push firewall address object",
+          "riskClass": "high",
+          "paramsModel": "PushObjectParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "firewall.update_policy",
+          "connectorId": "fortigate",
+          "capability": "firewall_policy",
+          "title": "Update firewall policy",
+          "riskClass": "high",
+          "paramsModel": "UpdatePolicyParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["address_objects", "policies_matching", "policy", "traffic_log"],
+      "queries": {
+        "address_objects": {
+          "paramsModel": "NoQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {},
+            "title": "NoQuery",
+            "type": "object"
+          }
+        },
+        "policies_matching": {
+          "paramsModel": "MatchQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "srcIp": {
+                "format": "ipvanyaddress",
+                "title": "Srcip",
+                "type": "string"
+              },
+              "dstIp": {
+                "format": "ipvanyaddress",
+                "title": "Dstip",
+                "type": "string"
+              },
+              "port": {
+                "anyOf": [
+                  {
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Port"
+              }
+            },
+            "required": ["srcIp", "dstIp"],
+            "title": "MatchQuery",
+            "type": "object"
+          }
+        },
+        "policy": {
+          "paramsModel": "RuleQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "ruleId": {
+                "pattern": "^firewall_rule:fw-zh-01-[0-9]{1,6}$",
+                "title": "Ruleid",
+                "type": "string"
+              }
+            },
+            "required": ["ruleId"],
+            "title": "RuleQuery",
+            "type": "object"
+          }
+        },
+        "traffic_log": {
+          "paramsModel": "TrafficQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "srcIp": {
+                "anyOf": [
+                  {
+                    "format": "ipvanyaddress",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Srcip"
+              },
+              "dstIp": {
+                "anyOf": [
+                  {
+                    "format": "ipvanyaddress",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Dstip"
+              },
+              "limit": {
+                "default": 100,
+                "maximum": 500,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            "title": "TrafficQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "fortinac",
+      "product": "Fortinet FortiNAC",
+      "capabilities": ["firewall_policy"],
+      "actions": [
+        {
+          "id": "nac.quarantine",
+          "connectorId": "fortinac",
+          "capability": "firewall_policy",
+          "title": "Move device to the quarantine VLAN",
+          "riskClass": "high",
+          "paramsModel": "NacDeviceParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 5,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "nac.release",
+          "connectorId": "fortinac",
+          "capability": "firewall_policy",
+          "title": "Release device from quarantine",
+          "riskClass": "medium",
+          "paramsModel": "NacDeviceParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 5,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["host"],
+      "queries": {
+        "host": {
+          "paramsModel": "HostQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Deviceid"
+              },
+              "ip": {
+                "anyOf": [
+                  {
+                    "format": "ipvanyaddress",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Ip"
+              }
+            },
+            "title": "HostQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "active-directory",
+      "product": "Microsoft Active Directory",
+      "capabilities": ["identity"],
+      "actions": [
+        {
+          "id": "directory.add_group_member",
+          "connectorId": "active-directory",
+          "capability": "identity",
+          "title": "Add group member",
+          "riskClass": "medium",
+          "paramsModel": "GroupMemberParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "directory.disable_account",
+          "connectorId": "active-directory",
+          "capability": "identity",
+          "title": "Disable account",
+          "riskClass": "high",
+          "paramsModel": "DisableAccountParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "directory.remove_group_member",
+          "connectorId": "active-directory",
+          "capability": "identity",
+          "title": "Remove group member",
+          "riskClass": "medium",
+          "paramsModel": "GroupMemberParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "directory.reset_password",
+          "connectorId": "active-directory",
+          "capability": "identity",
+          "title": "Reset password",
+          "riskClass": "high",
+          "paramsModel": "ResetPasswordParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["group_members", "user", "user_groups"],
+      "queries": {
+        "group_members": {
+          "paramsModel": "GroupQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "groupId": {
+                "pattern": "^[a-z][a-z0-9_-]{1,63}$",
+                "title": "Groupid",
+                "type": "string"
+              }
+            },
+            "required": ["groupId"],
+            "title": "GroupQuery",
+            "type": "object"
+          }
+        },
+        "user": {
+          "paramsModel": "UserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              }
+            },
+            "required": ["userId"],
+            "title": "UserQuery",
+            "type": "object"
+          }
+        },
+        "user_groups": {
+          "paramsModel": "UserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              }
+            },
+            "required": ["userId"],
+            "title": "UserQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "entra-id",
+      "product": "Microsoft Entra ID",
+      "capabilities": ["identity", "ueba"],
+      "actions": [
+        {
+          "id": "entra.add_group_member",
+          "connectorId": "entra-id",
+          "capability": "identity",
+          "title": "Add cloud group member",
+          "riskClass": "medium",
+          "paramsModel": "CloudGroupMemberParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "entra.confirm_compromised",
+          "connectorId": "entra-id",
+          "capability": "ueba",
+          "title": "Confirm user compromised",
+          "riskClass": "high",
+          "paramsModel": "UsersParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 10,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "entra.remove_group_member",
+          "connectorId": "entra-id",
+          "capability": "identity",
+          "title": "Remove cloud group member",
+          "riskClass": "medium",
+          "paramsModel": "CloudGroupMemberParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "entra.require_mfa_reregistration",
+          "connectorId": "entra-id",
+          "capability": "identity",
+          "title": "Require MFA re-registration",
+          "riskClass": "high",
+          "paramsModel": "UsersParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 10,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "entra.revoke_sessions",
+          "connectorId": "entra-id",
+          "capability": "identity",
+          "title": "Revoke sign-in sessions",
+          "riskClass": "high",
+          "paramsModel": "UsersParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 10,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["risky_user", "sign_ins", "user"],
+      "queries": {
+        "risky_user": {
+          "paramsModel": "UserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              }
+            },
+            "required": ["userId"],
+            "title": "UserQuery",
+            "type": "object"
+          }
+        },
+        "sign_ins": {
+          "paramsModel": "SignInQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              },
+              "limit": {
+                "default": 50,
+                "maximum": 500,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            "required": ["userId"],
+            "title": "SignInQuery",
+            "type": "object"
+          }
+        },
+        "user": {
+          "paramsModel": "UserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              }
+            },
+            "required": ["userId"],
+            "title": "UserQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "entra-pim",
+      "product": "Microsoft Entra Privileged Identity Management",
+      "capabilities": ["identity"],
+      "actions": [
+        {
+          "id": "pim.activate_role",
+          "connectorId": "entra-pim",
+          "capability": "identity",
+          "title": "Activate eligible role",
+          "riskClass": "high",
+          "paramsModel": "ActivateRoleParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "pim.deactivate_role",
+          "connectorId": "entra-pim",
+          "capability": "identity",
+          "title": "Deactivate role",
+          "riskClass": "low",
+          "paramsModel": "DeactivateRoleParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["active_assignments", "eligible_roles"],
+      "queries": {
+        "active_assignments": {
+          "paramsModel": "OptionalUserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Userid"
+              }
+            },
+            "title": "OptionalUserQuery",
+            "type": "object"
+          }
+        },
+        "eligible_roles": {
+          "paramsModel": "UserQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                "title": "Userid",
+                "type": "string"
+              }
+            },
+            "required": ["userId"],
+            "title": "UserQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "cyberark",
+      "product": "CyberArk Privileged Access Manager",
+      "capabilities": ["identity"],
+      "actions": [
+        {
+          "id": "pam.checkin_account",
+          "connectorId": "cyberark",
+          "capability": "identity",
+          "title": "Check in account",
+          "riskClass": "low",
+          "paramsModel": "CheckinParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "pam.checkout_account",
+          "connectorId": "cyberark",
+          "capability": "identity",
+          "title": "Check out privileged account",
+          "riskClass": "high",
+          "paramsModel": "CheckoutParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "pam.start_recorded_session",
+          "connectorId": "cyberark",
+          "capability": "identity",
+          "title": "Start recorded PSM session",
+          "riskClass": "high",
+          "paramsModel": "StartSessionParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 1,
+          "timeoutSeconds": 30.0
+        },
+        {
+          "id": "pam.terminate_session",
+          "connectorId": "cyberark",
+          "capability": "identity",
+          "title": "Terminate PSM session",
+          "riskClass": "low",
+          "paramsModel": "TerminateSessionParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["accounts", "sessions"],
+      "queries": {
+        "accounts": {
+          "paramsModel": "AccountQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "targetDeviceId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Targetdeviceid"
+              }
+            },
+            "title": "AccountQuery",
+            "type": "object"
+          }
+        },
+        "sessions": {
+          "paramsModel": "SessionQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "activeOnly": {
+                "default": true,
+                "title": "Activeonly",
+                "type": "boolean"
+              }
+            },
+            "title": "SessionQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "tenable",
+      "product": "Tenable Vulnerability Management",
+      "capabilities": ["detection"],
+      "actions": [
+        {
+          "id": "vuln.start_scan",
+          "connectorId": "tenable",
+          "capability": "detection",
+          "title": "Start vulnerability scan",
+          "riskClass": "low",
+          "paramsModel": "StartScanParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 50,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["asset_vulnerabilities", "scan"],
+      "queries": {
+        "asset_vulnerabilities": {
+          "paramsModel": "AssetQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "pattern": "^[a-z_]+:[^\\s/]{1,250}$",
+                "title": "Deviceid",
+                "type": "string"
+              }
+            },
+            "required": ["deviceId"],
+            "title": "AssetQuery",
+            "type": "object"
+          }
+        },
+        "scan": {
+          "paramsModel": "ScanQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "scanId": {
+                "minimum": 1,
+                "title": "Scanid",
+                "type": "integer"
+              }
+            },
+            "required": ["scanId"],
+            "title": "ScanQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "anyrun",
+      "product": "ANY.RUN Interactive Sandbox",
+      "capabilities": ["sandbox"],
+      "actions": [
+        {
+          "id": "sandbox.submit_file",
+          "connectorId": "anyrun",
+          "capability": "sandbox",
+          "title": "Detonate file in sandbox",
+          "riskClass": "low",
+          "paramsModel": "SubmitFileParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": null,
+          "timeoutSeconds": 300.0
+        }
+      ],
+      "queryKinds": ["analysis"],
+      "queries": {
+        "analysis": {
+          "paramsModel": "AnalysisQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "sha256": {
+                "anyOf": [
+                  {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sha256"
+              },
+              "taskId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Taskid"
+              }
+            },
+            "title": "AnalysisQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "threat-intel",
+      "product": "Threat Intelligence Platform",
+      "capabilities": ["detection"],
+      "actions": [],
+      "queryKinds": ["indicator"],
+      "queries": {
+        "indicator": {
+          "paramsModel": "IndicatorQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "maxLength": 253,
+                "minLength": 1,
+                "pattern": "^[^\\s/]+$",
+                "title": "Value",
+                "type": "string"
+              }
+            },
+            "required": ["value"],
+            "title": "IndicatorQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "citrix",
+      "product": "Citrix Virtual Apps and Desktops",
+      "capabilities": ["identity"],
+      "actions": [
+        {
+          "id": "citrix.logoff_session",
+          "connectorId": "citrix",
+          "capability": "identity",
+          "title": "Log off user sessions",
+          "riskClass": "medium",
+          "paramsModel": "LogoffParams",
+          "supportsDryRun": true,
+          "blastRadiusLimit": 10,
+          "timeoutSeconds": 30.0
+        }
+      ],
+      "queryKinds": ["sessions"],
+      "queries": {
+        "sessions": {
+          "paramsModel": "SessionQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Userid"
+              }
+            },
+            "title": "SessionQuery",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "servicenow-cmdb",
+      "product": "ServiceNow CMDB",
+      "capabilities": ["ticketing"],
+      "actions": [],
+      "queryKinds": ["hosts", "service_instances", "services"],
+      "queries": {
+        "hosts": {
+          "paramsModel": "HostsQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "offset": {
+                "default": 0,
+                "maximum": 100000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "limit": {
+                "default": 100,
+                "maximum": 200,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9.-]+$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Name"
+              },
+              "serviceInstance": {
+                "anyOf": [
+                  {
+                    "pattern": "^AT-[0-9]{4}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Serviceinstance"
+              }
+            },
+            "title": "HostsQuery",
+            "type": "object"
+          }
+        },
+        "service_instances": {
+          "paramsModel": "InstancesQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "offset": {
+                "default": 0,
+                "maximum": 100000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "limit": {
+                "default": 100,
+                "maximum": 200,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "pattern": "^AA-[0-9]{4}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Service"
+              }
+            },
+            "title": "InstancesQuery",
+            "type": "object"
+          }
+        },
+        "services": {
+          "paramsModel": "ServicesQuery",
+          "paramsSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "offset": {
+                "default": 0,
+                "maximum": 100000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "limit": {
+                "default": 100,
+                "maximum": 200,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "number": {
+                "anyOf": [
+                  {
+                    "pattern": "^AA-[0-9]{4}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Number"
+              }
+            },
+            "title": "ServicesQuery",
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "definitionKinds": {
+    "actions": [
+      {
+        "title": "Publish STIX objects to a TAXII collection",
+        "paramsModel": "PublishObjectsParams",
+        "actionId": "cti.publish_objects",
+        "capability": "detection",
+        "paramsSchema": {
+          "additionalProperties": false,
+          "description": "``cti.publish_objects``: ``POST {api root}/collections/{id}/objects/`` with an\nenvelope (TAXII 2.1 section 5.5).",
+          "properties": {
+            "collectionId": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$",
+              "title": "Collectionid",
+              "type": "string"
+            },
+            "objects": {
+              "items": {
+                "additionalProperties": {
+                  "description": "Any JSON value."
+                },
+                "type": "object"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Objects",
+              "type": "array"
+            }
+          },
+          "required": ["collectionId", "objects"],
+          "title": "PublishObjectsParams",
+          "type": "object"
+        },
+        "riskFloor": "medium",
+        "blastRadiusCeiling": 1,
+        "dryRunModes": ["preview"],
+        "requiresDryRun": true,
+        "writesPerTarget": 1,
+        "timeoutCeilingSeconds": 30,
+        "tier0": false
+      }
+    ],
+    "queries": [
+      {
+        "id": "cti.objects",
+        "paramsModel": "ObjectsQuery",
+        "paramsSchema": {
+          "additionalProperties": false,
+          "description": "``cti.objects``: ``GET {api root}/collections/{id}/objects/`` (TAXII 2.1 section\n5.4).",
+          "properties": {
+            "collectionId": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$",
+              "title": "Collectionid",
+              "type": "string"
+            },
+            "addedAfter": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Addedafter"
+            },
+            "limit": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "next": {
+              "anyOf": [
+                {
+                  "pattern": "^[\\x21-\\x7e]{1,2048}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next"
+            },
+            "matchType": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]$",
+                "type": "string"
+              },
+              "maxItems": 20,
+              "title": "Matchtype",
+              "type": "array"
+            }
+          },
+          "required": ["collectionId"],
+          "title": "ObjectsQuery",
+          "type": "object"
+        },
+        "resultModel": "StixObjectItem",
+        "maxItems": 200,
+        "tier0": false
+      },
+      {
+        "id": "cti.object",
+        "paramsModel": "ObjectQuery",
+        "paramsSchema": {
+          "additionalProperties": false,
+          "description": "``cti.object``: ``GET {api root}/collections/{id}/objects/?match[id]=<id>`` (TAXII\n2.1 section 5.4), every version filter the server's default (the newest).",
+          "properties": {
+            "collectionId": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$",
+              "title": "Collectionid",
+              "type": "string"
+            },
+            "objectId": {
+              "pattern": "^[a-z][a-z0-9-]{1,248}[a-z0-9]--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Objectid",
+              "type": "string"
+            }
+          },
+          "required": ["collectionId", "objectId"],
+          "title": "ObjectQuery",
+          "type": "object"
+        },
+        "resultModel": "StixObjectItem",
+        "maxItems": 200,
+        "tier0": false
+      },
+      {
+        "id": "cti.status",
+        "paramsModel": "StatusQuery",
+        "paramsSchema": {
+          "additionalProperties": false,
+          "description": "``cti.status``: ``GET {api root}/status/{id}/`` (TAXII 2.1 section 5.6).",
+          "properties": {
+            "statusId": {
+              "pattern": "^[A-Za-z0-9._~-]{1,128}$",
+              "title": "Statusid",
+              "type": "string"
+            }
+          },
+          "required": ["statusId"],
+          "title": "StatusQuery",
+          "type": "object"
+        },
+        "resultModel": "StatusItem",
+        "maxItems": 1,
+        "tier0": false
+      }
+    ]
+  }
+}

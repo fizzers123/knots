@@ -1,0 +1,18 @@
+name: A reported phish on an incident starts the purge playbook (dry run)
+description: >-
+  The delivered phish opens an incident for Jana Meier; her report joins it, and the
+  rule starts phishing-purge with the sender domain and the message. Only the preview
+  runs in a scenario.
+inputs:
+  - product: defender-office
+    kind: alert
+    payloadRef: payloads/phish-alert.json
+    offsetSeconds: 30
+  - product: report-phishing
+    kind: reported_mail
+    payloadRef: payloads/invoice-phish.json
+    offsetSeconds: 90
+expect:
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }
+  automationRuns:
+    - { id: purge, ruleId: phishing-purge-reported, outcome: started }

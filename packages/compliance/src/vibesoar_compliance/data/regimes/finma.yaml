@@ -1,0 +1,36 @@
+# FINMA cyber attack reporting (demo data, NOT validated by compliance).
+# Decision support, not legal advice. Compliance must review this file before production use.
+schemaVersion: 1
+validated: false
+source: "FINMA Guidance 05/2020 on the duty to report cyber attacks under Art. 29 para. 2 FINMASA"
+channel: "the FINMA survey and application platform (EHP), or for the 24-hour report the BACS reporting form (forwarded to FINMA)"
+ticketTypes: [incident]
+calendar:
+  timezone: Europe/Zurich
+notes:
+  initial: "Within 24 hours of discovery and an initial assessment of criticality."
+  full: "Full report within 72 hours of discovery, read here as discovery + 72 h."
+criteriaSignals:
+  successful-attack:
+    anyOf:
+      [malware_executed, c2_communication, credential_theft, vulnerability_exploited, cid_affected]
+  critical-assets:
+    anyOf: [critical_asset_affected, cid_affected, priority_critical]
+regime:
+  id: finma
+  name: "FINMA Guidance 05/2020 cyber attack report"
+  authority: FINMA
+  criteria:
+    - id: successful-attack
+      description: "Successful or partly successful cyber attack on the institution."
+    - id: critical-assets
+      description: "Critical functions, critical assets or client data affected (criticality at least medium)."
+  deadlines:
+    - id: initial
+      name: "Initial report"
+      offsets:
+        - { anchor: discovered, amount: 24, unit: hours }
+    - id: full
+      name: "Full report"
+      offsets:
+        - { anchor: discovered, amount: 72, unit: hours }

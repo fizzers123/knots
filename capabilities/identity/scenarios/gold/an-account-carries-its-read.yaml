@@ -1,0 +1,27 @@
+# Gold scenario (NB-041), synthetic data only.
+name: An account carries the read it was last in; one in no read is left out
+description: >-
+  Why: consumers read the directory as its latest inventory read shows it, in its order;
+  an account the inventory no longer holds must not reach them.
+goldInputs:
+  - {
+      dataset: silver.directory_accounts,
+      source: active-directory,
+      payloadRef: payloads/jana-directory-account.json,
+    }
+  - {
+      dataset: silver.directory_accounts,
+      source: active-directory,
+      payloadRef: payloads/left-directory-account.json,
+    }
+  - {
+      dataset: silver.inventory,
+      source: active-directory,
+      payloadRef: payloads/jana-inventory-item.json,
+    }
+expect:
+  goldRecords:
+    - id: jana
+      dataset: gold.identity.identities
+      fields: { login: jmeier, seenAt: "2026-10-28T09:00:00Z", position: 0 }
+    - { id: only-jana, dataset: gold.identity.identities, count: 1 }

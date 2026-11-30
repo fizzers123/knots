@@ -1,0 +1,18 @@
+{
+  "incident_id": "DLP-2026-9000001",
+  "detected_at": "2026-10-28 10:00:30 +0100",
+  "published_at": "2026-10-28T09:01:00Z",
+  "policy_name": "Client data - web upload",
+  "rule_name": "Fingerprint",
+  "classification_tag": "client_data",
+  "channel": "web",
+  "action": "blocked",
+  "severity": 3,
+  "user": {
+    "login": "PRIVATBANK\\jmeier",
+    "department_code": "FIN-ZH"
+  },
+  "device": "laptop-zh-0412",
+  "destination": "cloud-share.example",
+  "match_count": 42
+}

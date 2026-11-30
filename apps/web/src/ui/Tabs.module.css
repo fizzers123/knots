@@ -1,0 +1,72 @@
+.tabs {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The strip scrolls inside its box: a long row of tabs is never cut off. */
+.list {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-2) 0;
+  background: var(--color-face);
+  border-bottom: var(--bevel-width) solid var(--color-bevel-darker);
+}
+
+/* Flush with the window's well: the strip spans the well's width at its top. */
+.inWindow > .list {
+  margin: calc(-1 * var(--ui-well-pad-y, 0px)) calc(-1 * var(--ui-well-pad-x, 0px)) 0;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: calc(-1 * var(--bevel-width));
+  padding: 0.3125rem 0.625rem;
+  border: var(--bevel-width) solid;
+  border-bottom: 0;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  position: relative;
+  margin-top: -2px;
+  padding-top: 0.4375rem;
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.tab:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.count {
+  padding: 2px 4px;
+  border: var(--bevel-width) solid var(--color-border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}

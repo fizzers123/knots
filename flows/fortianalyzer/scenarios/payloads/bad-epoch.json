@@ -1,0 +1,17 @@
+{
+  "alertid": "20261028-900003",
+  "alerttime": 42,
+  "itime": 1793178060,
+  "devid": "FGVM00EXAMPLE001",
+  "devname": "fw-zh-01",
+  "vd": "root",
+  "logtype": "ips",
+  "severity": "high",
+  "attack": "Out of range",
+  "action": "blocked",
+  "srcip": "192.0.2.45",
+  "dstip": "203.0.113.50",
+  "dstport": 443,
+  "proto": 6,
+  "policyid": 40
+}

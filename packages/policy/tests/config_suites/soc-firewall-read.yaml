@@ -1,0 +1,70 @@
+# The sample suite of ADR 0017 section 3: GP-009, the SOC reads every firewall ticket.
+suite: soc-firewall-read
+why: GP-009, decision of the user on 2026-11-01 (no security by obscurity)
+people: # synthetic subjects, never real users
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+  l2: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  admin: { roles: [platform_admin], teams: [platform], clearance: internal }
+resources:
+  fw-request:
+    {
+      kind: ticket,
+      type: firewall_request,
+      state: waiting_for_approval,
+      classification: internal,
+      team: network-security,
+    }
+  fw-confidential: { like: fw-request, classification: confidential }
+  access-request:
+    { kind: ticket, type: access_request, state: open, classification: internal, team: iam }
+cases:
+  - {
+      id: l1-reads-any-fw-request,
+      who: l1,
+      do: ticket.read,
+      on: fw-request,
+      expect: allow,
+      pinned: true,
+    }
+  - { id: l1-watches-fw-request, who: l1, do: ticket.watch, on: fw-request, expect: allow }
+  - {
+      id: l1-never-comments,
+      who: l1,
+      do: ticket.comment,
+      on: fw-request,
+      expect: deny,
+      reason: out_of_scope,
+    }
+  - {
+      id: l2-never-approves,
+      who: l2,
+      do: ticket.decide,
+      on: fw-request,
+      expect: deny,
+      reason: no_rule,
+    }
+  - {
+      id: l2-reads-confidential-with-clearance,
+      who: l2,
+      do: ticket.read,
+      on: fw-confidential,
+      expect: allow,
+    }
+  - {
+      id: identity-requests-keep-the-trail,
+      who: l2,
+      do: ticket.read,
+      on: access-request,
+      expect: deny,
+      reason: out_of_scope,
+      pinned: true,
+    }
+  - {
+      id: admin-no-business-data,
+      who: admin,
+      do: ticket.read,
+      on: fw-request,
+      expect: deny,
+      reason: no_rule,
+      pinned: true,
+    }

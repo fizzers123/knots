@@ -1,0 +1,48 @@
+{
+  "policyid": 88,
+  "name": "Office-Clients-to-Srv-Finance-SMB",
+  "srcintf": [
+    {
+      "name": "Office-Clients"
+    }
+  ],
+  "dstintf": [
+    {
+      "name": "Srv-Finance"
+    }
+  ],
+  "srcaddr": [
+    {
+      "name": "Office-Clients-Net"
+    }
+  ],
+  "dstaddr": [
+    {
+      "name": "FS-ZH01"
+    }
+  ],
+  "service": [
+    {
+      "name": "SMB"
+    }
+  ],
+  "action": "accept",
+  "status": "enable",
+  "logtraffic": "all",
+  "comments": "FW-REQ-31402: Finance only. Opened to all clients until FSSO is live.",
+  "provenance": {
+    "requestTicketId": "FW-REQ-31402",
+    "businessOwnerId": "rhuber",
+    "technicalOwnerGroupId": "network-security",
+    "reason": "Finance staff need SMB access to FS-ZH01.",
+    "createdAt": "2022-03-14T09:12:00Z"
+  },
+  "hitCount": 48918,
+  "lastHit": "2026-10-28T08:46:30Z",
+  "firewall": "fw-zh-01",
+  "@knots.entity": {
+    "entityId": "firewall_rule:fw-zh-01-88",
+    "kind": "firewall_rule",
+    "displayName": "fw-zh-01 #88"
+  }
+}

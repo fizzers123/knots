@@ -1,0 +1,130 @@
+# SEC-INC-48235: API token of the payments integration found on a public code site
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48235
+summary: Code leak monitoring finds a Payments Hub integration API token in a contractor's public
+  repository; it is rotated within the hour.
+ticket:
+  id: SEC-INC-48235
+  type: incident
+  title: API token of the payments integration found on a public code site
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  source: sentinel
+  seedSource: threat-intel
+  services:
+    - AA-1301
+  watchers:
+    - sbrunner
+  descriptionMd: Code leak monitoring found a configuration file with a token of the Payments Hub
+    integration API (`svc-pay-integration`, TEST and PROD scope) in a public repository of a contractor's
+    developer at `code-share.example`.
+creation:
+  by: signal
+  actor: vibesoar
+  signal: leak
+  seedActor: vibesoar
+  routedTeam: soc-l1
+  routedPriority: high
+  title: API token of the payments integration found on a public code site
+stage: contained
+people:
+  - login: svc-pay-integration
+    displayName: Payments Hub integration (service account)
+    department: Payments Operations
+    title: Service account
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-pay-integration-api
+        request: ACC-REQ-22931
+groups:
+  - id: gg-pay-integration-api
+    name: GG-PAY-Integration-API
+    description: Payments Hub integration API (TEST and PROD scope)
+sections:
+  - identity_risk
+  - access
+notes:
+  - "The seed's source is threat-intel, which has no signal source in the live demo: the code leak
+    monitoring alert arrives as a Sentinel threat intelligence rule."
+  - Routing puts it in SOC L1; R. Keller moves it to SOC L2.
+timeline:
+  - key: api-calls
+    at: -30m
+    kind: sign_in
+    login: svc-pay-integration
+    ip: 198.51.100.31
+    success: true
+    location: Zurich (data centre)
+  - key: leak
+    at: 0m
+    kind: sentinel_alert
+    alertName: API token of the payments integration found on a public code site
+    severity: High
+    tactic: CredentialAccess
+    techniques:
+      - T1552.001
+    accounts:
+      - svc-pay-integration
+    compromisedEntity: code-share.example
+    delay: 4m
+    expect:
+      kind: alert
+      severity: high
+      title: API token of the payments integration found on a public code site
+      entityRefs:
+        - user:svc-pay-integration
+      disposition: creates
+      category: credentialaccess
+steps:
+  - action: assign
+    actor: rkeller
+    assignee: rkeller
+    after: 2m
+    team: soc-l2
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 3m
+  - action: comment
+    actor: rkeller
+    textMd:
+      Token valid. Payments Operations (S. Brunner) agreed to rotate immediately; the repository
+      owner was asked to remove the file.
+    after: 20m
+  - action: transition
+    actor: rkeller
+    state: contained
+    after: 30m
+  - action: comment
+    actor: rkeller
+    textMd:
+      "Token rotated at 13:50, the old one is revoked. API gateway logs of 30 days: no call with
+      the token from outside the bank's ranges."
+    after: 32m
+    entityRef: device:pay-zh-app01
+  - action: reporting_decision
+    actor: rkeller
+    regime: finma
+    applies: false
+    criteria: []
+    rationale: The leaked token was rotated 45 minutes after publication. The API gateway logs show
+      no use of it from outside the bank.
+    after: 3h40m
+  - action: reporting_decision
+    actor: rkeller
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: No successful attack; no data manipulated or leaked.
+    after: 3h41m
+  - action: reporting_decision
+    actor: rkeller
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 3h42m

@@ -1,0 +1,21 @@
+{
+  "why": "One page of the cti.objects query (GET {api root}/collections/{id}/objects/): the read collection's indicator for the C2 address of SEC-INC-48213, as the read-back of a sighting would find it. Synthetic data only.",
+  "more": false,
+  "objects": [
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--627a5ee1-7fc1-50f5-831c-256a269ef95a",
+      "created": "2026-10-28T06:00:00.000Z",
+      "modified": "2026-10-28T06:00:00.000Z",
+      "created_by_ref": "identity--2f69fe09-5158-5275-8f19-417b650c9008",
+      "name": "C2 203.0.113.47",
+      "indicator_types": ["malicious-activity"],
+      "pattern": "[ipv4-addr:value = '203.0.113.47']",
+      "pattern_type": "stix",
+      "valid_from": "2026-10-28T06:00:00.000Z",
+      "confidence": 85,
+      "object_marking_refs": ["marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"]
+    }
+  ]
+}

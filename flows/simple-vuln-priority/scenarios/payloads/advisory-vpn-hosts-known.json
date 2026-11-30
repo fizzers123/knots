@@ -1,0 +1,21 @@
+{
+  "cves": ["CVE-2026-31940"],
+  "cvss": 9.8,
+  "knownExploited": true,
+  "exploitAvailable": true,
+  "priority": "critical",
+  "hosts": [
+    {
+      "deviceId": "device:vpn-zh-01",
+      "environment": "PROD",
+      "criticality": "tier1",
+      "zoneId": "zone:dmz-vpn"
+    },
+    {
+      "deviceId": "device:vpn-zh-02",
+      "environment": "PROD",
+      "criticality": "tier1",
+      "zoneId": "zone:dmz-vpn"
+    }
+  ]
+}

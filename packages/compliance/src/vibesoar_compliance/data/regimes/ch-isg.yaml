@@ -1,0 +1,41 @@
+# Swiss Information Security Act reporting to BACS (demo data, NOT validated by compliance).
+# Decision support, not legal advice. Compliance must review this file before production use.
+schemaVersion: 1
+validated: false
+source: "Information Security Act (ISG) Art. 74a ff. and the Cybersecurity Ordinance (CSV), reporting duty for critical infrastructure operators"
+channel: "the BACS Cyber Security Hub reporting form"
+ticketTypes: [incident]
+calendar:
+  timezone: Europe/Zurich
+notes:
+  initial: "Report within 24 hours of discovery."
+  completion: "Missing information completed within 14 days, read here as 14 days after the initial report."
+criteriaSignals:
+  functioning-endangered:
+    anyOf: [critical_asset_affected, priority_critical]
+  manipulation-or-leak:
+    anyOf: [credential_theft, cid_affected, c2_communication]
+  undetected-long:
+    allOf: [vulnerability_exploited, c2_communication]
+regime:
+  id: ch-isg
+  name: "Swiss ISG cyber attack report to BACS"
+  authority: "Federal Office for Cybersecurity (BACS)"
+  criteria:
+    - id: functioning-endangered
+      description: "The attack endangers the functioning of the critical infrastructure."
+    - id: manipulation-or-leak
+      description: "The attack led to manipulation or leakage of information."
+    - id: undetected-long
+      description: "The attack went undetected for a long time, especially with signs of preparation for further attacks."
+    - id: extortion
+      description: "The attack is associated with blackmail, threats or coercion."
+  deadlines:
+    - id: initial
+      name: "Report"
+      offsets:
+        - { anchor: discovered, amount: 24, unit: hours }
+    - id: completion
+      name: "Completion"
+      offsets:
+        - { anchor: previous_submission, amount: 14, unit: days, submissionRef: initial }

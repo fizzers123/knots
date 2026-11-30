@@ -1,0 +1,91 @@
+suite: reporting-clocks
+why: >-
+  The bank's reading of each reporting deadline, as exact due times for fixed anchors.
+  Any deadline change fails a case here, and changing a case needs the compliance
+  officer's approval.
+cases:
+  # FINMA Guidance 05/2020: initial report 24 h, full report 72 h after discovery.
+  - id: finma-initial-24h-after-discovery
+    pinned: true
+    regime: finma
+    rule: initial
+    ticketType: incident
+    discovered: "2026-11-02T08:00:00+01:00"
+    due: "2026-11-03T08:00:00+01:00"
+  - id: finma-full-72h-after-discovery
+    pinned: true
+    regime: finma
+    rule: full
+    discovered: "2026-11-02T08:00:00+01:00"
+    due: "2026-11-05T08:00:00+01:00"
+  - id: finma-initial-runs-over-the-weekend
+    why: FINMA's hours are exact; a weekend does not extend them.
+    regime: finma
+    rule: initial
+    discovered: "2026-11-07T09:30:00+01:00"
+    due: "2026-11-08T09:30:00+01:00"
+  # Swiss ISG (BACS): report 24 h after discovery, completion 14 days after the report.
+  - id: isg-report-24h-after-discovery
+    pinned: true
+    regime: ch-isg
+    rule: initial
+    ticketType: incident
+    discovered: "2026-11-02T08:00:00+01:00"
+    due: "2026-11-03T08:00:00+01:00"
+  - id: isg-completion-14-days-after-the-report
+    pinned: true
+    regime: ch-isg
+    rule: completion
+    discovered: "2026-11-02T08:00:00+01:00"
+    submitted: { initial: "2026-11-03T07:00:00+01:00" }
+    due: "2026-11-17T07:00:00+01:00"
+  - id: isg-completion-counts-calendar-days-over-the-clock-change
+    why: Days are calendar days in Zurich; the end of summer time keeps the time of day.
+    regime: ch-isg
+    rule: completion
+    discovered: "2026-10-19T09:00:00+02:00"
+    submitted: { initial: "2026-10-20T09:00:00+02:00" }
+    due: "2026-11-03T09:00:00+01:00"
+  # DORA (EU subsidiary): initial 4 h after classification, at most 24 h after awareness;
+  # intermediate 72 h after the initial; final one month after the intermediate; a due
+  # time on a weekend or holiday moves to noon of the next business day.
+  - id: dora-initial-24h-after-awareness-before-classification
+    pinned: true
+    regime: dora
+    rule: initial
+    ticketType: incident
+    discovered: "2026-11-02T08:00:00+01:00"
+    due: "2026-11-03T08:00:00+01:00"
+  - id: dora-initial-4h-after-classification
+    pinned: true
+    regime: dora
+    rule: initial
+    discovered: "2026-11-02T08:00:00+01:00"
+    classified: "2026-11-02T10:00:00+01:00"
+    due: "2026-11-02T14:00:00+01:00"
+  - id: dora-initial-never-later-than-24h-after-awareness
+    regime: dora
+    rule: initial
+    discovered: "2026-11-02T08:00:00+01:00"
+    classified: "2026-11-03T06:00:00+01:00"
+    due: "2026-11-03T08:00:00+01:00"
+  - id: dora-intermediate-on-a-saturday-moves-to-monday-noon
+    pinned: true
+    regime: dora
+    rule: intermediate
+    discovered: "2026-11-02T08:00:00+01:00"
+    submitted: { initial: "2026-11-04T10:00:00+01:00" }
+    due: "2026-11-09T12:00:00+01:00"
+  - id: dora-final-one-month-after-the-intermediate
+    pinned: true
+    regime: dora
+    rule: final
+    discovered: "2026-11-02T08:00:00+01:00"
+    submitted: { initial: "2026-11-02T12:00:00+01:00", intermediate: "2026-11-09T11:00:00+01:00" }
+    due: "2026-12-09T11:00:00+01:00"
+  - id: dora-final-on-christmas-moves-past-the-holidays
+    regime: dora
+    rule: final
+    discovered: "2026-11-20T08:00:00+01:00"
+    submitted: { initial: "2026-11-20T12:00:00+01:00", intermediate: "2026-11-25T09:00:00+01:00" }
+    due: "2026-12-28T12:00:00+01:00"

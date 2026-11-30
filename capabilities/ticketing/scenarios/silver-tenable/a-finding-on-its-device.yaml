@@ -1,0 +1,19 @@
+# Silver scenario (NB-036), synthetic data only.
+name: The 7-Zip finding is a vulnerability of the laptop listed before it
+description: >-
+  Why: the vulnerability section and the priority read severity, exploit and CVEs per
+  device; the product lists each asset followed by its findings.
+silverInputs:
+  - { request: assets, payloadRef: payloads/laptop.json }
+  - { request: assets, payloadRef: payloads/7zip-finding.json }
+expect:
+  records:
+    - id: the-finding
+      dataset: silver.vulnerability_findings
+      fields:
+        deviceId: "device:laptop-zh-0412"
+        vulnerabilityId: "vulnerability:cve-2025-0411"
+        pluginId: 214185
+        severity: high
+        exploitAvailable: true
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }

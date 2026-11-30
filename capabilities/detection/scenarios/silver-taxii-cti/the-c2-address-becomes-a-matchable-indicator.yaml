@@ -1,0 +1,17 @@
+# Silver scenario (AN-032), synthetic data only.
+name: The C2 address of SEC-INC-48213 becomes a matchable CTI indicator
+description: >-
+  Why: detection and the entity graph read the CTI indicator of the C2 address with its
+  confidence, its TLP and the classification it gives (TLP:AMBER is confidential).
+silverInputs:
+  - { request: feed, payloadRef: payloads/c2-indicator.json }
+expect:
+  records:
+    - id: the-indicator
+      dataset: silver.cti_indicators
+      fields:
+        stixId: indicator--627a5ee1-7fc1-50f5-831c-256a269ef95a
+        matchable: true
+        tlp: amber
+        classification: confidential
+        confidence: 85

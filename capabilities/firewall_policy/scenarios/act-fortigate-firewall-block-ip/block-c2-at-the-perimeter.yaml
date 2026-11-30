@@ -1,0 +1,30 @@
+# The steps of firewall.block_ip of connectors/fortigate/scenarios/block-c2-at-the-perimeter.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: push-c2-domain.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Block the command and control server at the perimeter
+description: >-
+  Why: the stealer of SEC-INC-48213 reached 203.0.113.47 through the proxy. Network
+  Security blocks the address and pushes the C2 domain into the blocklist group; a retry
+  with the same idempotency key adds nothing.
+steps:
+  - id: list-address-objects
+    query: address_objects
+    params: {}
+    expect: { count: 5, worldChanged: false }
+  - id: preview-block
+    action: firewall.block_ip
+    params: { ipAddresses: [203.0.113.47], comment: "SEC-INC-48213: C2" }
+    dryRun: true
+    expect: { status: ok, ids: [ip:203.0.113.47], worldChanged: false }
+  - id: block
+    action: firewall.block_ip
+    params: { ipAddresses: [203.0.113.47], comment: "SEC-INC-48213: C2" }
+    idempotencyKey: scn-sec-inc-48213-block-c2
+    expect: { status: ok, count: 1, changed: [ip:203.0.113.47] }
+  - id: retry-acts-once
+    action: firewall.block_ip
+    params: { ipAddresses: [203.0.113.47], comment: "SEC-INC-48213: C2" }
+    idempotencyKey: scn-sec-inc-48213-block-c2
+    expect: { status: ok, worldChanged: false }

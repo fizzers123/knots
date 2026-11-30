@@ -1,0 +1,610 @@
+# CI for both stacks (NFR-10). Images and tool versions are pinned exactly.
+
+stages: [check, supply-chain, e2e]
+
+# Pipelines run only when started by hand (Build > Pipelines > Run pipeline): the user's
+# decision of 2026-11-12, while the merge queue's `make check` is the gate. Remove this
+# block to run CI on every push again (threat model KT-N6: before a first customer).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+# Security scanners (VS-040): exact version tag plus image digest, so a re-pushed tag
+# cannot change what runs. Bump both together.
+.semgrep-image: &semgrep-image
+  name: semgrep/semgrep:1.180.0@sha256:529ee8a277ec8adc5b534d7c74eea0a47e9de21d62852b6ba7ac6ba9566845c3
+  entrypoint: [""]
+.gitleaks-image: &gitleaks-image
+  name: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  entrypoint: [""]
+.zap-image: &zap-image
+  name: ghcr.io/zaproxy/zaproxy:20261008-stable@sha256:7aaa659b0d43078febd82e29bad112285c370727e86ab8340444220e17d9f0d2
+  entrypoint: [""]
+  docker:
+    user: root # writes the uv environment and reports into the checkout
+
+variables:
+  UV_VERSION: "0.13.1"
+  PNPM_VERSION: "12.13.0"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
+  UV_PYTHON_DOWNLOADS: "never"
+  UV_PYTHON: "/usr/local/bin/python3.13"
+  PNPM_STORE_DIR: "$CI_PROJECT_DIR/.cache/pnpm"
+
+.python:
+  image: python:3.13.18-slim-trixie
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends make git > /dev/null
+    - pip install --quiet "uv==${UV_VERSION}"
+    - uv sync --all-packages --locked
+  cache:
+    key: { files: [uv.lock] }
+    paths: [.cache/uv]
+
+.node:
+  image: node:22.23.3-trixie-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends make > /dev/null
+    - npm install --global --silent "pnpm@${PNPM_VERSION}"
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - pnpm install --frozen-lockfile --no-trust-lockfile
+  cache:
+    key: { files: [pnpm-lock.yaml] }
+    paths: [.cache/pnpm]
+
+python:
+  extends: .python
+  stage: check
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+    # Fail instead of skipping when the database is missing.
+    VIBESOAR_REQUIRE_DB: "1"
+    # NB-060: the default source, said here so the job reads as connectors:content does.
+    VIBESOAR_CONNECTOR_SOURCE: notebooks
+  script:
+    - make py-typecheck py-lint lint-bans repo-lint py-test py-bench
+
+# The break-glass rollback (NB-060, ND17): since NB-060 the python job runs every suite on
+# the default VIBESOAR_CONNECTOR_SOURCE=notebooks; this job runs the worker's and the API's
+# connector, runtime and consumer suites again on content (the active connector definitions
+# of the database), which stays the rollback for one release. No test is changed or skipped.
+connectors:content:
+  extends: .python
+  stage: check
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+    VIBESOAR_REQUIRE_DB: "1"
+    VIBESOAR_CONNECTOR_SOURCE: content
+    VIBESOAR_ENVIRONMENT: local # outside production the egress allowlist defaults to the mock world
+  script:
+    - >-
+      uv run pytest
+      apps/worker/tests/connectors apps/worker/tests/actions apps/worker/tests/playbooks
+      apps/worker/tests/signal_intake apps/worker/tests/flow_runs apps/worker/tests/enrichment
+      apps/worker/tests/detection apps/worker/tests/inventory_sync apps/worker/tests/ueba
+      apps/worker/tests/canary_runs
+      apps/api/tests/connector_runtime apps/api/tests/actions_api apps/api/tests/firewall
+      apps/api/tests/topology
+
+# Configuration equivalence (CF-011, ADR 0017 section 4): the shipped RBAC baseline document
+# compiles to exactly the golden snapshot of the code tables, the guardrail sweep and the
+# access suites pass (make config-test), and the authorization tests of the API run again
+# with the compiled document as the baseline policy: the pytest plugin
+# packages/policy/tests/policy_sources.py rebinds BASELINE and the default of
+# active_policy() to VIBESOAR_POLICY_SOURCE before collection. The queue tests are part of
+# apps/api/tests/tickets. No test is changed or skipped.
+policy:config-equivalence:
+  extends: .python
+  stage: check
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+    VIBESOAR_REQUIRE_DB: "1"
+    VIBESOAR_POLICY_SOURCE: baseline-document
+    PYTHONPATH: packages/policy/tests
+  script:
+    - make config-test
+    - >-
+      uv run pytest -p policy_sources
+      apps/api/tests/tickets apps/api/tests/access apps/api/tests/actions_api
+      apps/api/tests/roles apps/api/tests/entities apps/api/tests/signals
+      apps/api/tests/activity
+
+# Connector content equivalence (CN-013, ADR 0018): the 17 baseline definitions in
+# connectors/ send what the deleted RemoteConnector sent, byte for byte (the golden wire log
+# packages/connectors-mock/tests/remote/golden/, recorded against the client kept verbatim
+# in that test folder since the cut-over, CN-021; the module also runs in the python job),
+# and the worker's and the API's connector suites pass again with the content
+# implementation behind every runtime factory (VIBESOAR_CONNECTOR_SOURCE=content-baseline,
+# CN-014's loader). The backlog's "inventory" suite is apps/worker/tests/inventory_sync;
+# ueba reads fetch_inventory too. The job exists only once the loader is merged (rules:
+# exists), and then it checks that the loader knows the source before it runs anything,
+# so it is skipped until CN-014 and never passes on the code path by mistake. No test is
+# changed or skipped. Since the cut-over (CN-021) the default source is "content" (the active
+# versions of the database), which the python job tests (tests/connectors,
+# tests/connector_runtime); this job keeps the database-free shipped baseline behind every
+# runtime factory.
+connectors:content-equivalence:
+  extends: .python
+  stage: check
+  rules:
+    - exists: [apps/worker/src/vibesoar_worker/connectors/loader.py]
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+    VIBESOAR_REQUIRE_DB: "1"
+    VIBESOAR_CONNECTOR_SOURCE: content-baseline
+    VIBESOAR_ENVIRONMENT: local # outside production the egress allowlist defaults to the mock world
+  script:
+    - grep -q "content-baseline" apps/worker/src/vibesoar_worker/connectors/loader.py
+    - uv run python scripts/connector_baseline.py check
+    - uv run pytest packages/connectors-mock/tests/remote/test_content_equivalence.py
+    - >-
+      uv run pytest
+      apps/worker/tests/actions apps/worker/tests/playbooks apps/worker/tests/signal_intake
+      apps/worker/tests/flow_runs apps/worker/tests/enrichment apps/worker/tests/detection
+      apps/worker/tests/inventory_sync apps/worker/tests/ueba
+      apps/api/tests/actions_api apps/api/tests/firewall apps/api/tests/topology
+
+# Flow notebooks (KN-014, ADR 0011): every flow's test runs in the flow sandbox with line
+# coverage of every code cell and the 100 % gate, on every merge to main (and in merge
+# requests). A change to the SDK, the worker's flow runtime or the contracts that breaks
+# a flow fails here. The sandbox needs Linux x86-64 with Landlock (kernel 5.13 or later)
+# and a container runtime whose seccomp profile allows landlock_* and seccomp(2) (Docker
+# 24 or later); without them it fails closed and so does this job.
+flows:test:
+  extends: .python
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - make flows-test
+
+# Scenario tests (LIVE L7, L11, ADR 0015): every scenario of every flow and automation rule
+# on every merge to main, against a fresh mock world per scenario and a scratch database of
+# its own on the postgres service (environment CI; nothing is stored). Same sandbox needs as
+# flows:test. When the HTTP mock world (LV-010) is in, the ephemeral mock-world service
+# joins this job.
+flows:scenarios:
+  extends: .python
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+  script:
+    - make flows-scenarios
+
+# Connector definitions (CN-022, ADR 0018 section 5): the replay tests, the generated checks
+# (read purity, target confinement, idempotency, error mapping) and the author scenarios of
+# every definition in connectors/, against the in-process mock world. No database.
+connectors:test:
+  extends: .python
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - make connectors-test
+
+# Notebook tests (NB-016, ADR 0021): every notebook of capabilities/ with the checks of its
+# kind, as the deploy to TEST runs them: its test at 100 % line coverage in the flow sandbox,
+# the replay, the TEST pipeline and the generated checks and scenarios in a TEST tenant of
+# the in-process mock world, the flow scenarios on scratch databases of the postgres service
+# (environment CI; nothing is stored). Same sandbox needs as flows:test. An empty
+# capabilities/ passes.
+notebooks:test:
+  extends: .python
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+  script:
+    - make notebooks-test
+
+# Bronze on notebooks (NB-020, ADR 0021 section 9 step 1): the byte-exact proof. Every case
+# of the content equivalence proof through the Bronze notebooks of capabilities/ (the
+# kernels in the flow sandbox, so the same sandbox needs as flows:test; a missing sandbox
+# fails here, VIBESOAR_REQUIRE_SANDBOX) must send today's bytes and give today's answers;
+# the golden wire log of CN-013 must stay byte for byte (no job may rewrite it, and no merge
+# request may change it). Then the worker's and the API's connector suites with
+# VIBESOAR_CONNECTOR_SOURCE=notebooks-baseline. That value is NB-021's (worker loader) and
+# NB-022's (API runtime): until both are merged the suites are skipped with the reason in
+# the log and the job exits 77, shown as failed but allowed (a warning), never passed
+# silently. Any other failure fails the pipeline.
+notebooks:equivalence:
+  extends: .python
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  services:
+    - name: postgres:16.14-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: vibesoar
+    POSTGRES_USER: vibesoar
+    POSTGRES_PASSWORD: ci-only
+    VIBESOAR_TEST_DATABASE_URL: postgresql://vibesoar:ci-only@postgres:5432/vibesoar
+    VIBESOAR_REQUIRE_DB: "1"
+    VIBESOAR_REQUIRE_SANDBOX: "1"
+    VIBESOAR_ENVIRONMENT: local # outside production the egress allowlist defaults to the mock world
+    GOLDEN: packages/connectors-mock/tests/remote/golden/wire-2026-11.jsonl
+  allow_failure:
+    exit_codes: [77]
+  script:
+    - uv run python scripts/capabilities_baseline.py check
+    - uv run pytest packages/connectors-mock/tests/remote/test_notebook_equivalence.py
+    - git diff --exit-code "$GOLDEN"
+    - >-
+      if [ -n "$CI_MERGE_REQUEST_DIFF_BASE_SHA" ]; then
+      git fetch --quiet --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA" &&
+      git diff --exit-code "$CI_MERGE_REQUEST_DIFF_BASE_SHA" -- "$GOLDEN"; fi
+    - >-
+      if grep -q "notebooks-baseline" apps/worker/src/vibesoar_worker/connectors/loader.py &&
+      grep -q "notebooks-baseline" apps/api/src/vibesoar_api/connector_runtime/loader.py; then
+      VIBESOAR_CONNECTOR_SOURCE=notebooks-baseline uv run pytest
+      apps/worker/tests/signal_intake apps/worker/tests/detection apps/worker/tests/inventory_sync
+      apps/worker/tests/enrichment apps/worker/tests/ueba apps/worker/tests/actions
+      apps/api/tests/firewall apps/api/tests/topology apps/api/tests/actions_api;
+      else echo "SKIPPED: VIBESOAR_CONNECTOR_SOURCE=notebooks-baseline needs NB-021 and NB-022";
+      exit 77; fi
+
+# Lakehouse reference (LY-033, ADR 0019 section 6.1): terraform fmt -check, then init with
+# the committed lock file (read-only) and validate, with the Terraform release of
+# infra/lakehouse/databricks/versions.tf by digest. Nothing is applied and no credential
+# is used. The providers come from KNOTS_TF_PROVIDER_MIRROR (a CI/CD variable naming a
+# network mirror of registry.terraform.io, for runners without internet) or, when it is
+# empty, from the public registry. Where that source is unreachable the script exits 77
+# after fmt -check: the job is shown as failed but allowed (a warning), with the reason in
+# its log, so it is skipped visibly and never passes silently. Any other failure fails
+# the pipeline.
+lakehouse:terraform-validate:
+  stage: check
+  image:
+    name: hashicorp/terraform:1.16.5@sha256:c7926feace05d0f7e73542842bf3945924e955a1f782cf000ccbb8d18fa42d77
+    entrypoint: [""]
+  needs: []
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    CHECKPOINT_DISABLE: "1"
+    TF_IN_AUTOMATION: "1"
+    TF_DATA_DIR: "$CI_PROJECT_DIR/.cache/terraform"
+  allow_failure:
+    exit_codes: [77]
+  before_script:
+    - mkdir -p "$CI_PROJECT_DIR/.cache"
+  script:
+    - sh infra/lakehouse/databricks/ci/validate.sh
+
+node:
+  extends: .node
+  stage: check
+  script:
+    - make ts-typecheck ts-lint ts-test
+
+sast:semgrep:
+  stage: check
+  image: *semgrep-image
+  variables:
+    SEMGREP_SEND_METRICS: "off"
+  script:
+    - mkdir -p reports
+    # Registry packs (Python, TypeScript, React) pinned by SHA-256 in
+    # scripts/security/semgrep-packs.sha256 (fetched into vendor/semgrep, or mirrored there on
+    # air-gapped runners), plus the project rules. The registry's generic
+    # dangerouslySetInnerHTML audit rule is replaced by the stricter project rule.
+    # Test code is not shipped and not scanned here (gitleaks still covers it).
+    - python3 scripts/security/fetch_semgrep_packs.py vendor/semgrep
+    - semgrep scan --metrics=off --disable-version-check --error
+      --config vendor/semgrep/python.yml --config vendor/semgrep/typescript.yml
+      --config vendor/semgrep/react.yml
+      --config apps/api/src/vibesoar_api/security/scanners/semgrep.yml
+      --exclude-rule vendor.semgrep.typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
+      --exclude node_modules --exclude .venv --exclude vendor --exclude reports --exclude dist
+      --exclude tests --exclude "*.test.ts" --exclude "*.test.tsx"
+      --gitlab-sast-output=reports/gl-sast-report.json --sarif-output=reports/semgrep.sarif
+  artifacts:
+    when: always
+    paths: [reports/semgrep.sarif, reports/gl-sast-report.json]
+    reports:
+      sast: reports/gl-sast-report.json
+    expire_in: 1 year
+
+secrets:gitleaks:
+  stage: check
+  image: *gitleaks-image
+  variables:
+    GIT_DEPTH: "0" # scan the whole history, not only the last commit
+  script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - mkdir -p reports
+    - gitleaks git --config apps/api/src/vibesoar_api/security/scanners/gitleaks.toml
+      --gitleaks-ignore-path apps/api/src/vibesoar_api/security/scanners/gitleaks-ignore
+      --redact --no-banner --report-format sarif --report-path reports/gitleaks.sarif .
+  artifacts:
+    when: always
+    paths: [reports/gitleaks.sarif]
+    expire_in: 1 year
+
+audit:python:
+  extends: .python
+  stage: supply-chain
+  script:
+    - make py-audit py-licenses-report
+  artifacts:
+    when: always
+    paths: [reports/]
+    expire_in: 90 days
+
+audit:node:
+  extends: .node
+  stage: supply-chain
+  script:
+    - make ts-audit ts-licenses-report
+  artifacts:
+    when: always
+    paths: [reports/]
+    expire_in: 90 days
+
+# One CycloneDX SBOM per ecosystem and pipeline, independent of audit results, so every
+# build has its bill of materials even when an advisory fails the audit jobs.
+sbom:python:
+  extends: .python
+  stage: supply-chain
+  needs: []
+  script:
+    - make py-sbom
+  artifacts:
+    name: "sbom-python-$CI_PIPELINE_ID"
+    when: always
+    paths: [reports/sbom-python.cdx.json]
+    reports:
+      cyclonedx: [reports/sbom-python.cdx.json]
+    expire_in: 1 year
+
+sbom:node:
+  extends: .node
+  stage: supply-chain
+  needs: []
+  script:
+    - make ts-sbom
+  artifacts:
+    name: "sbom-node-$CI_PIPELINE_ID"
+    when: always
+    paths: [reports/sbom-node.cdx.json]
+    reports:
+      cyclonedx: [reports/sbom-node.cdx.json]
+    expire_in: 1 year
+
+# NB-073: the notebook editor image (code-server, the .vsix files, its Python), from its
+# pinned inputs; standard library only, no network.
+sbom:editor:
+  image: python:3.13.18-slim-trixie
+  stage: supply-chain
+  needs: []
+  script:
+    - python3 -I infra/editor/editor_inputs.py sbom reports/sbom-editor.cdx.json
+  artifacts:
+    name: "sbom-editor-$CI_PIPELINE_ID"
+    when: always
+    paths: [reports/sbom-editor.cdx.json]
+    reports:
+      cyclonedx: [reports/sbom-editor.cdx.json]
+    expire_in: 1 year
+
+# ADR 0026 I4: one CycloneDX SBOM per third-party image of licenses-allowlist.toml [images]
+# (make images-sbom): syft 1.55.0 (Apache-2.0), its release archive checked against the
+# SHA-256 from its release checksums file (pinned here), scans each pinned digest from its
+# registry. Needs network to GitHub and the registries; the SBOMs are what the reviewer of
+# an image upgrade reads (docs/runbook.md section 3.3).
+sbom:images:
+  image: python:3.13.18-slim-trixie
+  stage: supply-chain
+  needs: []
+  variables:
+    SYFT_VERSION: "1.55.0"
+    SYFT_SHA256: "bb65249542db5fedeeb4d3f9b018b75e7264dbfbbb10486f044581a92f90490d"
+  script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends make > /dev/null
+    - python3 -I -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])'
+      "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+      /tmp/syft.tar.gz
+    - echo "${SYFT_SHA256}  /tmp/syft.tar.gz" | sha256sum -c -
+    - mkdir -p /tmp/syft && tar -xzf /tmp/syft.tar.gz -C /tmp/syft syft
+    - make images-sbom SYFT=/tmp/syft/syft
+  artifacts:
+    name: "sbom-images-$CI_PIPELINE_ID"
+    when: always
+    paths: [reports/sbom-image-*.cdx.json]
+    reports:
+      cyclonedx: [reports/sbom-image-*.cdx.json]
+    expire_in: 1 year
+
+# OWASP ZAP (pinned) against the API under uvicorn in the production profile, passive
+# rules only (-S): no High, and no Medium outside scanners/zap-exceptions.toml. The
+# TestClient rule set (apps/api/tests/security/test_zap_baseline.py) is the fast check.
+dast:zap:
+  stage: supply-chain
+  image: *zap-image
+  needs: []
+  variables:
+    UV_PYTHON: "3.13"
+    UV_PYTHON_DOWNLOADS: "automatic" # the ZAP image has no Python 3.13
+    VIBESOAR_ENVIRONMENT: production
+    VIBESOAR_AUTH_WEB_BASE_URL: https://soar.bank.example
+    VIBESOAR_SECURITY_ALLOWED_HOSTS: 127.0.0.1
+    VIBESOAR_TRUSTED_PROXIES: 127.0.0.1
+    HEALTHZ: "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"
+  script:
+    - pip3 install --quiet --break-system-packages "uv==${UV_VERSION}"
+    - uv sync --all-packages --locked --no-dev
+    - mkdir -p reports /zap/wrk
+    - (uv run --no-sync python -m vibesoar_api > reports/api.log 2>&1 &)
+    # Wait for the API (fails the job after 60 s). Strict role check without a database:
+    # it starts, /readyz stays 503, every other route answers.
+    - for i in $(seq 1 60); do python3 -c "$HEALTHZ" && break; sleep 1; done
+    - python3 -c "$HEALTHZ"
+    - zap-api-scan.py -t http://127.0.0.1:8000/openapi.json -f openapi -S -I
+      -J zap-api.json -r zap-api.html || true
+    - cp /zap/wrk/zap-api.json /zap/wrk/zap-api.html reports/
+    - uv run --no-sync python -m vibesoar_api.security.zapgate reports/zap-api.json
+      apps/api/src/vibesoar_api/security/scanners/zap-exceptions.toml
+  artifacts:
+    when: always
+    paths: [reports/zap-api.json, reports/zap-api.html, reports/api.log]
+    expire_in: 1 year
+
+# Merge requests: what changes in the dependency tree, next to the audit results.
+dependency-review:
+  extends: .python
+  stage: supply-chain
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - git fetch --quiet origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - make dependency-review BASE="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - make py-audit
+  artifacts:
+    when: always
+    paths: [reports/dependency-review.txt]
+    expire_in: 1 year
+
+# LAYERS L11 (LY-031): the default backend image carries no lakehouse code, and the
+# variant <tag>-lakehouse (KNOTS_LAKEHOUSE=1) carries only distributions of the audited
+# lock export, so audit:python, sbom:python and licenses cover it. Needs the Docker host.
+lakehouse:image-packages:
+  stage: supply-chain
+  tags: [docker-host]
+  needs: []
+  resource_group: e2e-docker-host
+  script:
+    - export PATH="$HOME/.local/bin:$PATH"
+    - mkdir -p reports
+    - python3 -I scripts/homelab/readable_context.py
+    - docker build -q -f infra/docker/backend.Dockerfile -t "knots-backend:ci-$CI_PIPELINE_ID" .
+    - docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t "knots-backend:ci-$CI_PIPELINE_ID-lakehouse" .
+    - LIST='import importlib.metadata as m, json; print(json.dumps(sorted(f"{d.name}=={d.version}" for d in m.distributions())))'
+    - docker run --rm "knots-backend:ci-$CI_PIPELINE_ID" python -c "$LIST" > reports/image-default.json
+    - docker run --rm "knots-backend:ci-$CI_PIPELINE_ID-lakehouse" python -c "$LIST" > reports/image-lakehouse.json
+    - uv export --all-packages --locked --no-hashes --no-emit-workspace --format requirements.txt > reports/requirements-lock.txt
+    - python3 scripts/check_image_packages.py reports/image-default.json --absent vibesoar-layers-databricks --lock reports/requirements-lock.txt
+    - python3 scripts/check_image_packages.py reports/image-lakehouse.json --present vibesoar-layers-databricks --lock reports/requirements-lock.txt
+  after_script:
+    - docker image rm -f "knots-backend:ci-$CI_PIPELINE_ID" "knots-backend:ci-$CI_PIPELINE_ID-lakehouse" || true
+  artifacts:
+    when: always
+    paths: [reports/image-default.json, reports/image-lakehouse.json]
+    expire_in: 90 days
+
+licenses:
+  image: python:3.13.18-slim-trixie
+  stage: supply-chain
+  needs: [audit:python, audit:node]
+  script:
+    - python3 scripts/check_licenses.py reports/licenses-python.json reports/licenses-node.json
+
+# End-to-end demo suite (VS-042): the docker-compose stack with the demo seed, then
+# Playwright following docs/demo-script.md. The compose file binds every port to
+# 127.0.0.1 and the realm's redirect URI is http://127.0.0.1:8000, so the browser must
+# share the Docker host's loopback: this job needs a shell runner on a Linux host with
+# Docker (Compose v2), uv, pnpm and Chromium's system libraries
+# (`pnpm --filter @vibesoar/e2e exec playwright install-deps chromium` once, as root).
+# One run at a time per host (fixed ports). The live reset (about 10 minutes with the
+# flows), the suite (about 30) and the operators (LV-030): under 75 minutes in all.
+e2e:demo:
+  stage: e2e
+  tags: [docker-host]
+  needs: []
+  resource_group: e2e-docker-host
+  timeout: 90m
+  variables:
+    CI: "true"
+    UV_PYTHON_DOWNLOADS: "automatic"
+    UV_PYTHON: "3.13"
+    # CF-040: 13-config promotes the demo change C14 after its shadow evaluation; the
+    # shortest the settings allow (compose passes them to the API and the worker).
+    VIBESOAR_CONFIG_SHADOW_MIN_HOURS: "1"
+    VIBESOAR_CONFIG_SHADOW_MIN_DECISIONS: "1"
+  before_script:
+    - export PATH="$HOME/.local/bin:$PATH"
+    - make setup
+  script:
+    - export PATH="$HOME/.local/bin:$PATH"
+    - make docker-build
+    # 08-layers (LY-040) activates the mock world's lakehouse: the worker runs the image
+    # variant with the Databricks adapter (LAYERS L11); the spec runs vs-layers conformance
+    # inside it (vibesoar-worker-1).
+    - docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t vibesoar-backend:dev-lakehouse .
+    - export KNOTS_WORKER_VARIANT=-lakehouse
+    - make docker-up
+    # The live world (LV-020) with the operators (LV-022): history, flows, every story
+    # planted and ingested, the operator items created and every story and extra worked to
+    # its stage (demo-play inside the reset). One-time codes on (the realm's default, the
+    # suite signs in with TOTP). Not PLAY=no: without the operators 33 work items the suite
+    # and the demo script use do not exist (SEC-HUN-48230, SEC-VUL-48260, ...).
+    - make demo-reset CONFIRM=yes
+    # 08-connectors (CN-040) switches the mock world's native mode and sends probe alerts
+    # through its admin routes: the admin token from the compose volume, as the reset does,
+    # in a 0700 directory, deleted in after_script.
+    - install -d -m 0700 var/ci-secrets
+    - (umask 077; docker compose -f infra/docker-compose.yml --env-file .env --profile full run --rm --no-deps -T dev-secrets cat /run/vibesoar/mock-world-admin/mock-world-admin.json > var/ci-secrets/mock-world-admin.json)
+    - export VIBESOAR_MOCK_WORLD_ADMIN_SECRETS_FILE="$PWD/var/ci-secrets/mock-world-admin.json"
+    - make e2e
+    # demo-play again after the suite: it must end with 0 failed steps; items the suite
+    # closed past their stage are left alone (var/demo-play-report.json).
+    - make demo-play
+  after_script:
+    - rm -rf var/ci-secrets
+    - mkdir -p reports
+    - docker compose -f infra/docker-compose.yml --env-file .env --profile full logs --no-color > reports/compose.log 2>&1 || true
+    - docker compose -f infra/docker-compose.yml --env-file .env --profile full down --volumes || true
+  artifacts:
+    when: always
+    paths: [reports/e2e/, reports/compose.log, var/live-plan.json, var/demo-play-report.json]
+    reports:
+      junit: reports/e2e/junit.xml
+    expire_in: 30 days

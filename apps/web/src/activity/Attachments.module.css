@@ -1,0 +1,264 @@
+/* Files of a comment (ADR 0023): the composer's chips and the feed's stored files.
+   Workstation style (ADR 0020): raised face chips on the well, sunken thumbnails. */
+
+/* --- Composer ------------------------------------------------------------------- */
+
+.composerFiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.attachRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* The file input's label, drawn as a raised small button; the input inside takes focus. */
+.attach {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.attach:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.attach[data-disabled] {
+  border-style: dashed;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.limits {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fileIcon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chips,
+.documents,
+.images,
+.refusedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One raised chip per file: thumbnail, name and size, remove. */
+.chip,
+.document {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+}
+
+.thumb {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  background: var(--color-surface-sunken);
+}
+
+.chipText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.remove,
+.copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.copy {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}
+
+.remove:hover:not(:disabled),
+.copy:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.refusedList {
+  flex-direction: column;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
+}
+
+.dropHint {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+/* --- Feed ----------------------------------------------------------------------- */
+
+.stored {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.imageItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.imageLink {
+  display: inline-block;
+  max-width: 100%;
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  background: var(--color-surface-sunken);
+  line-height: 0;
+}
+
+.imageThumb {
+  display: block;
+  max-width: min(100%, 15rem);
+  height: auto;
+  max-height: 10rem;
+  object-fit: contain;
+}
+
+.documents {
+  flex-direction: column;
+}
+
+.document {
+  flex-wrap: wrap;
+  padding-right: var(--space-2);
+}
+
+.document .chipText {
+  flex: 1 1 10rem;
+}
+
+.docMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+.hash {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hashValue {
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.blocked {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}

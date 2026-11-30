@@ -1,0 +1,15 @@
+name: A known exploited CVE on the internet-facing E-Banking Portal PROD is critical, due in 7 days
+description: SEC-VUL-48260. CVE-2026-27481 (CVSS 9.1, on the known exploited list) on the tier-0 web servers in the e-banking DMZ; the flow proposes critical and 7 days, the same SLA as the KNOTS default.
+decisionInputs:
+  - subject: ticket:SEC-VUL-48260
+    contextRef: payloads/sec-vul-48260-ebanking-prod.json
+lookupsRef: payloads/inventory.json
+expect:
+  decisions:
+    - id: kev-prod-critical
+      subject: ticket:SEC-VUL-48260
+      verdict: acceptable
+      riskClass: critical
+      findingKinds:
+        [cvss, known_exploited, internet_exposure, environment, service_criticality, sla]
+      absentFindingKinds: [host_not_in_inventory, cvss_missing]

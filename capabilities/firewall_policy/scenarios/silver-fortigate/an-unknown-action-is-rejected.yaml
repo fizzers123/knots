@@ -1,0 +1,13 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A rule with an action FortiOS does not have is rejected, as the gateway does
+description: >-
+  Why: the firewall gateway's parser refuses it and counts it; the zone next to it is kept.
+silverInputs:
+  - { request: cmdb_firewall_policy, payloadRef: payloads/allow-action.json }
+  - { request: cmdb_firewall_policy, payloadRef: payloads/office-zone.json }
+expect:
+  records:
+    - { id: no-rule, dataset: silver.firewall_policies, count: 0 }
+    - { id: both-in-inventory, dataset: silver.inventory, count: 2 }
+  rejected:
+    - { id: the-rule, reason: schema }

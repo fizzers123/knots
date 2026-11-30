@@ -1,0 +1,80 @@
+# SEC-HUN-48242: Hunt: cdn-telemetry.example beacon on other Payments Hub TEST and DEV hosts
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48242
+summary: Hunt for the cdn-telemetry.example beacon on the other Payments Hub TEST and DEV hosts.
+ticket:
+  id: SEC-HUN-48242
+  type: threat_hunt
+  title: "Hunt: cdn-telemetry.example beacon on other Payments Hub TEST and DEV hosts"
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  parentId: SEC-INC-48240
+  requester: pfrei
+  services:
+    - AA-1301
+creation:
+  by: operator
+  actor: pfrei
+stage: in_progress
+requires:
+  - sec-inc-48240
+hosts:
+  - name: PAY-ZH-D-APP01
+    defender:
+      osPlatform: WindowsServer2022
+      group: ZH-Servers-Test
+      exposure: Medium
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/23
+      vlan: 330
+      mac: 00:00:5E:00:53:67
+      zone: zone:srv-payments-test
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 5
+      aes: 350
+      lastScan: "2026-10-26T01:30:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+timeline:
+  - key: dev-dns
+    at: 0m
+    kind: endpoint
+    device: PAY-ZH-D-APP01
+    actionType: DnsQueryResponse
+    details:
+      queryName: updates.vendor.example
+      result: 198.51.100.12
+steps:
+  - action: create
+    actor: pfrei
+    type: threat_hunt
+    title: "Hunt: cdn-telemetry.example beacon on other Payments Hub TEST and DEV hosts"
+    priority: high
+    classification: confidential
+    team: soc-l2
+    parentId: SEC-INC-48240
+    requester: pfrei
+    entityRef: domain:cdn-telemetry.example
+    descriptionMd: "- **Entities:** `device:pay-zh-t-app01`, `device:pay-zh-d-app01`, `ip:203.0.113.150`"
+  - action: assign
+    actor: pfrei
+    assignee: rkeller
+    after: 1m
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 1h55m
+  - action: comment
+    actor: rkeller
+    textMd:
+      No other host resolved `cdn-telemetry.example` in 30 days of DNS logs. Checking the contractor's
+      other installations next.
+    after: 20h55m
+    entityRef: domain:cdn-telemetry.example

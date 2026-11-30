@@ -1,0 +1,18 @@
+# Silver scenario (NB-036), synthetic data only.
+name: An alert with an unknown severity and a machine without a name are rejected
+description: >-
+  Why: what today's parsers refuse never becomes an alert or a device, but the event and
+  the inventory item stay, as fetch_events and fetch_inventory return them.
+silverInputs:
+  - { request: alerts, payloadRef: payloads/unknown-severity.json }
+  - { request: machines, payloadRef: payloads/machine-without-name.json }
+expect:
+  records:
+    - { id: no-alert, dataset: silver.endpoint_alerts, count: 0 }
+    - { id: no-device, dataset: silver.endpoint_devices, count: 0 }
+    - { id: still-an-event, dataset: silver.events, fields: { eventId: da-scn-0002 } }
+    - id: still-inventory
+      dataset: silver.inventory
+      fields: { entityId: "device:nb036-no-dns" }
+  rejected:
+    - { id: both-rejected, reason: schema, count: 2 }

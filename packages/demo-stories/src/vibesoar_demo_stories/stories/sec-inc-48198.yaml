@@ -1,0 +1,238 @@
+# SEC-INC-48198: DLP and UEBA: departing relationship manager exported a client list
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48198
+summary: A relationship manager who resigned exports a client list from Core Banking and copies it
+  to a private USB device; the DLP gateway sees the copy.
+ticket:
+  id: SEC-INC-48198
+  type: incident
+  title: "DLP and UEBA: departing relationship manager exported a client list"
+  priority: high
+  classification: cid
+  team: insider-risk
+  assignee: pfrei
+  source: dlp-gateway
+  services:
+    - AA-1400
+  descriptionMd: A relationship manager of Client Advisory ZH who resigned on 10-23 exported **Demo
+    Client List B** (fictional, 212 entries with names, portfolio values and phone numbers) from Core
+    Banking and copied it to a private USB device. UEBA score 88. The employee is named only in the
+    DLP alert's entity references; the insider risk case is Insider Risk's (ADR 0029 IR9).
+  cidFields:
+    - descriptionMd
+creation:
+  by: signal
+  actor: vibesoar
+  signal: dlp-usb
+  routedTeam: soc-l1
+  routedPriority: high
+  title: "DLP logged: Client data - removable media"
+stage: in_progress
+people:
+  - login: u10227
+    displayName: Demo Employee C (u10227)
+    department: Client Advisory ZH
+    title: Relationship Manager
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+      - group: gg-zh-client-advisory
+        request: ACC-REQ-26114
+      - group: gg-cbs-client-read
+        request: ACC-REQ-25087
+groups:
+  - id: gg-cbs-client-read
+    name: GG-CBS-Client-Read
+    description: Read access to client positions in Core Banking
+hosts:
+  - name: LAPTOP-ZH-0322
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: u10227
+    nac:
+      switch: SW-ZH-2F-01
+      port: Gi1/0/12
+      vlan: 120
+      mac: 00:00:5E:00:53:61
+      user: u10227
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+  - identity_risk
+  - access
+notes:
+  - "Below the live start 48213: either LV-020 keeps it seeded (plant with include_signals=False) or
+    starts the live numbers at 48180."
+  - Routing puts the DLP case in SOC L1; P. Frei moves it to Insider Risk.
+  - The generated title differs from the seed's; P. Frei renames it.
+  - "ADR 0029 IR9 (AN-026): the description names no alias of the employee, the hold comment
+    points to the hold record (seed.demo.insider: LH-<n> over this incident and SEC-ITP-48199)."
+timeline:
+  - key: export
+    at: 0m
+    kind: endpoint
+    device: LAPTOP-ZH-0322
+    actionType: FileCreated
+    details:
+      fileName: Demo_Client_List_B.xlsx
+      folderPath: C:\Users\u10227\Downloads
+      initiatingProcessFileName: msedge.exe
+      sourceApplication: Core Banking (CBS-ZH-APP01)
+    entities:
+      - user:u10227
+  - key: export-traffic
+    at: 1m
+    kind: traffic
+    policy: 12
+    src: LAPTOP-ZH-0322
+    dst: 198.51.100.10
+    port: 8080
+    app: HTTPS
+    sentBytes: 2311
+    repeat: 2
+    every: 1m
+  - key: usb
+    at: 8m
+    kind: endpoint
+    device: LAPTOP-ZH-0322
+    actionType: UsbDriveMounted
+    details:
+      vendor: Generic
+      serialNumber: demo-usb-0007
+      removable: true
+    entities:
+      - user:u10227
+  - key: usb-copy
+    at: 9m
+    kind: endpoint
+    device: LAPTOP-ZH-0322
+    actionType: FileCopiedToRemovableMedia
+    details:
+      fileName: Demo_Client_List_B.xlsx
+      records: 212
+    entities:
+      - user:u10227
+  - key: dlp-usb
+    at: 10m
+    kind: dlp_incident
+    policyName: Client data - removable media
+    ruleName: Client number list
+    tag: client_data
+    channel: usb
+    action: logged
+    severity: 3
+    login: u10227
+    device: LAPTOP-ZH-0322
+    matchCount: 212
+    departmentCode: CA-ZH
+    delay: 3m
+    expect:
+      kind: alert
+      severity: high
+      title: "DLP logged: Client data - removable media"
+      entityRefs:
+        - user:u10227
+        - device:laptop-zh-0322
+      disposition: creates
+      classification: cid
+      category: data-loss
+  - key: signin
+    at: 12m
+    kind: sign_in
+    login: u10227
+    ip: 198.51.100.10
+    success: true
+    location: Zurich
+  - key: sentinel-bulk
+    at: 14m
+    kind: sentinel_alert
+    alertName: Mass download from a file share
+    severity: Medium
+    tactic: Exfiltration
+    techniques:
+      - T1039
+    accounts:
+      - u10227
+    hosts:
+      - LAPTOP-ZH-0322
+    delay: 5m
+    expect:
+      kind: alert
+      severity: medium
+      title: Mass download from a file share on LAPTOP-ZH-0322
+      entityRefs:
+        - user:u10227
+        - device:laptop-zh-0322
+      disposition: joins
+      category: exfiltration
+steps:
+  - action: assign
+    actor: pfrei
+    assignee: pfrei
+    after: 5m
+    team: insider-risk
+  - action: update
+    actor: pfrei
+    title: "DLP and UEBA: departing relationship manager exported a client list"
+    after: 5m
+  - action: transition
+    actor: pfrei
+    state: in_progress
+    after: 10m
+  - action: comment
+    actor: pfrei
+    textMd: "Legal ordered a legal hold (Legal's reference LH-2026-019): see the hold record on this
+      incident. HR and Legal informed; the employee is not told yet. Access to Core Banking reduced
+      to read only for the notice period."
+    after: 1h10m
+  - action: reporting_decision
+    actor: pfrei
+    regime: finma
+    applies: true
+    criteria:
+      - critical-assets
+    rationale:
+      Client identifying data left the bank's control (export to a private device). Reported
+      under FINMA Guidance 05/2020 although it is an insider case.
+    after: 3h40m
+  - action: reporting_decision
+    actor: pfrei
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: "No cyber attack: an employee misused legitimate access."
+    after: 3h42m
+  - action: reporting_decision
+    actor: pfrei
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 3h43m
+  - action: comment
+    actor: pfrei
+    textMd: "Insider risk team: forensic image of the laptop taken, the USB device is requested back
+      through HR. Need-to-know only: CID stays in the restricted fields."
+    after: 19h40m
+  - action: reporting_submission
+    actor: pfrei
+    regime: finma
+    rule: initial
+    reference: FINMA-2026-10-0398
+    after: 20h40m
+  - action: reporting_submission
+    actor: pfrei
+    regime: finma
+    rule: full
+    reference: FINMA-2026-10-0398-F
+    after: 2d20h10m

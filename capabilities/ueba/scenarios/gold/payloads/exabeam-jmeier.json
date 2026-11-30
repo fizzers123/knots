@@ -1,0 +1,34 @@
+{
+  "sourceId": "exabeam",
+  "alertId": "2d354c7f-e6e3-5f02-8c7d-e39611811861",
+  "userId": "user:jmeier",
+  "riskScore": 61,
+  "priority": "HIGH",
+  "alertName": "Multiple Anomalies",
+  "createdAt": "2026-10-28T08:12:00+00:00",
+  "useCases": ["Compromised Credentials", "Abnormal Authentication & Access", "Malware"],
+  "techniques": ["T1078", "T1090", "T1071", "T1555"],
+  "rules": [
+    {
+      "ruleId": "FL-UA-F-ext",
+      "name": "Failed sign-in from an address never seen for this user",
+      "reason": "Failed sign-in for jmeier@privatbank.example from 203.0.113.88, an address never seen for the user",
+      "riskScore": 20,
+      "observedAt": "2026-10-28T07:12:00+00:00"
+    },
+    {
+      "ruleId": "WEB-UD-F",
+      "name": "First connection to this domain for the user's peer group",
+      "reason": "First connection to update-check.example through PRX-ZH-01 for the peer group Finance ZH",
+      "riskScore": 15,
+      "observedAt": "2026-10-28T07:42:00+00:00"
+    },
+    {
+      "ruleId": "EPA-UH-AV",
+      "name": "Malware alert on the user's own asset",
+      "reason": "Credential stealer VaultLeech on LAPTOP-ZH-0412, the user's own asset",
+      "riskScore": 26,
+      "observedAt": "2026-10-28T08:12:00+00:00"
+    }
+  ]
+}

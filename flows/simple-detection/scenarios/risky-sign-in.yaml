@@ -1,0 +1,18 @@
+name: A high-risk sign-in with the stolen credentials
+description: >-
+  SEC-INC-48213: Entra ID scores the attacker's sign-in as jmeier from 203.0.113.88 high
+  risk with leaked credentials; vs-builtin-0003 fires. Near miss in the same batch: a
+  medium-risk sign-in with unfamiliar features only (as in the live story), nothing fires.
+decisionInputs:
+  - subject: signal:entra-id:entra-signin-00001
+    contextRef: payloads/sign-in-story.json
+  - subject: signal:entra-id:near-miss-sign-in
+    contextRef: payloads/sign-in-near-miss.json
+expect:
+  decisions:
+    - id: high-risk-sign-in
+      subject: signal:entra-id:entra-signin-00001
+      ruleIds: [vs-builtin-0003]
+    - id: medium-risk-stays-quiet
+      subject: signal:entra-id:near-miss-sign-in
+      noDetections: true

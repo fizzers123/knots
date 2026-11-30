@@ -1,0 +1,23 @@
+# Gold scenario (NB-041), synthetic data only.
+name: Without a directory user on the machine, the stealer is nobody's own malware
+description: >-
+  Why: a malware alert counts only on a user's own device, a machine whose one logged-on
+  account is a directory user of the latest read. With no directory read the alert is
+  nobody's, but the machine read is still named.
+goldInputs:
+  - {
+      dataset: silver.endpoint_machines,
+      source: defender-endpoint,
+      payloadRef: payloads/janas-laptop.json,
+    }
+  - {
+      dataset: silver.endpoint_threats,
+      source: defender-endpoint,
+      payloadRef: payloads/vaultleech.json,
+    }
+expect:
+  goldRecords:
+    - { id: no-malware, dataset: gold.ueba.user_activity, count: 0 }
+    - id: the-read
+      dataset: gold.ueba.activity_reads
+      fields: { sourceId: defender-endpoint, observedAt: "2026-10-28T09:00:00Z" }

@@ -1,0 +1,34 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A name that two machines answer is refused
+description: >-
+  Why: after a reimage Defender keeps the old machine record next to the new one, with the
+  same name. Isolating "whichever comes first" could cut off the wrong machine, so version
+  2 refuses (device_not_unique) before it writes anything, in the preview as in the run.
+baseline: inventory
+steps:
+  - id: laptop-reimaged
+    inject:
+      kind: machine_onboarded
+      at: "2026-10-28T06:00:00Z"
+      eventId: mde-scn-reimage-0412
+      payload:
+        id: 7d3b5f9a1c2e4068b3d5f7a9c1e3052b4d6f8a07
+        computerDnsName: laptop-zh-0412.corp.privatbank.example
+        osPlatform: Windows11
+        healthStatus: Inactive
+    expect: { worldChanged: true }
+  - id: preview-refused
+    action: endpoint.isolate
+    params:
+      deviceIds: [device:laptop-zh-0412]
+      isolationType: Full
+      comment: "SEC-INC-48213: contain the credential stealer"
+    dryRun: true
+    expect: { status: refused, worldChanged: false }
+  - id: isolation-refused
+    action: endpoint.isolate
+    params:
+      deviceIds: [device:laptop-zh-0412]
+      isolationType: Full
+      comment: "SEC-INC-48213: contain the credential stealer"
+    expect: { status: refused, worldChanged: false }

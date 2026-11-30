@@ -1,0 +1,171 @@
+/* The firewall decision card (SM-011). Tokens only (src/styles/tokens.css). A raised
+   Workstation panel (bevel from `bevelRaised`); risk and severity are the kit's
+   `Severity`, the retry the kit's `Button` (RD-028). */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-raised);
+}
+
+.panelTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.subTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.producer {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  padding: var(--space-2) var(--space-3);
+  border: var(--bevel-width) solid var(--color-border);
+  background: var(--color-well);
+  font-weight: var(--font-weight-bold);
+}
+
+.failed,
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.severity {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* FT-010: the proposal form, its preview and the request workflow panel. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form input:not([type="radio"], [type="checkbox"]),
+.form textarea,
+.form select {
+  width: 100%;
+  max-width: 40rem;
+  font: inherit;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds legend {
+  margin-bottom: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.confirm {
+  font-size: var(--font-size-sm);
+}
+
+.changes,
+.provenance {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.changes div,
+.provenance div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.changes dt,
+.provenance dt {
+  min-width: 10rem;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+}
+
+.changes dd,
+.provenance dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.touched {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ruleName {
+  font-weight: var(--font-weight-semibold);
+}
+
+.warningText {
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}

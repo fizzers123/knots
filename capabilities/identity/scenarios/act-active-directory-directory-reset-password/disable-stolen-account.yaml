@@ -1,0 +1,22 @@
+# The steps of directory.reset_password of connectors/active-directory/scenarios/disable-stolen-account.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: preview-disable, disable.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Disable the account whose credentials were stolen
+description: >-
+  Why: the credential stealer of SEC-INC-48213 took jmeier's password. The analyst checks
+  the account, previews the change, then disables it and forces a new password; only
+  jmeier's directory objects change.
+steps:
+  - id: look-up-account
+    query: user
+    params: { userId: jmeier }
+    expect: { count: 1, worldChanged: false }
+  - id: reset-password
+    action: directory.reset_password
+    params:
+      userId: jmeier
+      mustChangeAtNextLogon: true
+      reason: "SEC-INC-48213: credentials stolen"
+    expect: { status: ok, changed: [user:jmeier] }

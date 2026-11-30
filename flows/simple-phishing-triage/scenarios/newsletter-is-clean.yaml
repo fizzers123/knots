@@ -1,0 +1,16 @@
+name: A newsletter is clean
+description: >-
+  Anna Vogel reports the October newsletter. SPF, DKIM and DMARC pass, KNOTS knows the
+  sender, threat intelligence has nothing on it and nobody else reported it: clean. The
+  analyst still closes the report; a verdict never closes it by itself.
+lookupsRef: payloads/lookups.json
+decisionInputs:
+  - subject: signal:rpt-newsletter-avogel
+    contextRef: payloads/newsletter.json
+expect:
+  decisions:
+    - id: newsletter
+      subject: signal:rpt-newsletter-avogel
+      verdict: clean
+      findingKinds: [auth_passed, no_indicator]
+      absentFindingKinds: [sender_unknown, sender_reputation, campaign_match]

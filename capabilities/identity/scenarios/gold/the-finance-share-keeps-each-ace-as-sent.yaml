@@ -1,0 +1,22 @@
+# Gold scenario (NB-041), synthetic data only.
+name: The finance share's two ACEs of one group are one access with the share's request
+description: >-
+  Why: the access section shows which group grants which rights on a share, entry by
+  entry, as the product sends them, with the request that granted the access.
+goldInputs:
+  - {
+      dataset: silver.inventory,
+      source: active-directory,
+      payloadRef: payloads/finance-rw-group.json,
+    }
+  - { dataset: silver.inventory, source: active-directory, payloadRef: payloads/finance-share.json }
+expect:
+  goldRecords:
+    - id: the-access
+      dataset: gold.identity.memberships
+      fields:
+        memberId: "group:gg-fs-zh01-finance-rw"
+        grantedByRequestId: ACC-REQ-19044
+        memberName: GG-FS-ZH01-Finance-RW
+        position: 11
+    - { id: both-aces-in-one-record, dataset: gold.identity.memberships, count: 1 }

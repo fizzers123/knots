@@ -1,0 +1,25 @@
+name: A category outside the catalog is rejected, a lost device is medium
+description: >-
+  Every field of a portal report comes from a catalog. A category the catalog does not
+  have is rejected; a lost device without a device name is a medium signal for the
+  reporter only.
+inputs:
+  - product: portal
+    kind: portal_report
+    payloadRef: payloads/unknown-category.json
+    offsetSeconds: 30
+  - product: portal
+    kind: portal_report
+    payloadRef: payloads/lost-phone.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: lost-device
+      kind: portal_report
+      severity: medium
+      entityRefs: [user:avogel]
+      titlePattern: "^Security report: lost or stolen device$"
+    - id: only-one-report
+      kind: portal_report
+      count: 1
+  workItem: { id: no-incident, none: true }

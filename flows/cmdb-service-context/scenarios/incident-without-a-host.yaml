@@ -1,0 +1,14 @@
+name: An incident without a device has nothing to link
+description: >-
+  An identity incident names a user and an address but no device: enrichment has no host
+  to give the CMDB flow, the endpoint section says so, and the identity section fills.
+inputs:
+  - product: entra-id-protection
+    kind: alert
+    payloadRef: payloads/identity-only.json
+    offsetSeconds: 60
+expect:
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }
+  contextSections:
+    - { id: no-endpoint, kind: endpoint, status: unavailable, nonEmpty: false }
+    - { id: identity-section, kind: identity_risk }

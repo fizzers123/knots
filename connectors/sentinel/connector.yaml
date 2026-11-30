@@ -1,0 +1,51 @@
+# KNOTS connector definition, schema 1 (ADR 0018). Unknown keys are refused;
+# templates are literal text with {{ placeholders }} through code filters.
+# Version 1 reproduces vibesoar_connectors_mock.remote (wire.py),
+# the source profile "sentinel". The golden wire log
+# (packages/connectors-mock/tests/remote/golden/) proves it sends today's bytes.
+schemaVersion: 1
+id: sentinel
+product: "Microsoft Sentinel"
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token } # the instance maps the slot (CG1, K9)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+source: # read by the signal intake (vibesoar_worker.signals)
+  basePath: /sentinel/v1
+  health: { request: health }
+  events:
+    request: security_alert
+    record:
+      id: /@knots.event/id
+      kind: /@knots.event/kind
+      occurredAt: /@knots.event/occurredAt
+      entityIds: /@knots.event/entityIds
+      payload: { from: "", drop: [/@knots.event] }
+  inventory:
+    request: inventory
+    record:
+      entityId: /@knots.entity/entityId
+      kind: /@knots.entity/kind
+      displayName: /@knots.entity/displayName
+      attributes: { from: "", drop: [/@knots.entity] }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health
+    response: { model: health_report }
+  security_alert:
+    effect: read
+    method: GET
+    path: /SecurityAlert
+    query: { since: "{{ cursor.since | iso8601 }}", top: "{{ page.size }}" }
+    response: { envelope: { list: "value", next: "nextLink" } }
+    paging: { strategy: next_link, keep: [since, until, skip, top] } # same path only (CG3)
+  inventory:
+    effect: read
+    method: GET
+    path: /inventory
+    query: { top: "{{ page.size }}" }
+    response: { envelope: { list: "value", next: "nextLink" } }
+    paging: { strategy: next_link, keep: [since, until, skip, top] } # same path only (CG3)
+limits: { pageSize: 500, maxPages: 200 } # today's client

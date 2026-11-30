@@ -1,0 +1,16 @@
+# Gold scenario (NB-042), synthetic data only.
+name: A read that held nothing after a full one is an empty rulebase
+description: >-
+  Why: when the firewall answers no rules, the gateway's own read shows an empty rulebase;
+  Gold must show the same, not the earlier read's rules.
+goldInputs:
+  - { dataset: silver.inventory, source: fortigate, payloadRef: payloads/rule-88.json }
+  - { dataset: silver.inventory_reads, source: fortigate, payloadRef: payloads/empty-read.json }
+expect:
+  goldRecords:
+    - id: no-rule-of-the-earlier-read
+      dataset: gold.firewall_policy.firewall_rules
+      count: 0
+    - id: the-empty-read
+      dataset: gold.firewall_policy.rulebase_reads
+      fields: { sourceId: fortigate, rejected: 0, observedAt: "2026-10-28T09:15:00Z" }

@@ -1,0 +1,130 @@
+suite: shipped-playbooks
+why: >-
+  Version 1 keeps today's behaviour of every shipped playbook: the literals they had, the
+  catalog's blast-radius limits, no extra gate and no excluded tiers. The previews are the
+  evidence the gate takes instead of a shadow evaluation (ADR 0025 S6).
+cases:
+  - id: credential-stealer-isolates-in-full
+    why: The device of SEC-INC-48213 is isolated in full, with one approval per high step.
+    pinned: true
+    playbookId: credential-stealer-response
+    playbookVersion: 1
+    values:
+      isolationType: Full
+      iocExpirationDays: 90
+      furtherDevicesLimit: 5
+      approvalFromRisk: critical
+      excludedServiceTiers: []
+    preview:
+      ticket:
+        {
+          id: SEC-INC-90001,
+          type: incident,
+          priority: high,
+          classification: confidential,
+          state: contained,
+        }
+      inputs: { deviceId: "device:laptop-zh-0412", userId: jmeier, c2Ip: 203.0.113.47 }
+      ready: true
+      approvalsNeeded: 6
+      steps:
+        - { stepId: isolate-device, blastRadiusLimit: 5, approvalsNeeded: 1 }
+        - { stepId: block-c2-endpoints, approvalsNeeded: 0 }
+        - { stepId: isolate-other-devices, willRun: false }
+  - id: credential-stealer-six-further-devices
+    why: Six further devices exceed the limit of 5 (NFR-16) and still need one approval.
+    playbookId: credential-stealer-response
+    playbookVersion: 1
+    preview:
+      ticket:
+        {
+          id: SEC-INC-90001,
+          type: incident,
+          priority: high,
+          classification: confidential,
+          state: contained,
+        }
+      inputs:
+        deviceId: "device:laptop-zh-0412"
+        userId: jmeier
+        c2Ip: 203.0.113.47
+        otherDevices:
+          - "device:laptop-zh-0413"
+          - "device:laptop-zh-0414"
+          - "device:laptop-zh-0415"
+          - "device:laptop-zh-0416"
+          - "device:laptop-zh-0417"
+          - "device:laptop-zh-0418"
+      ready: true
+      approvalsNeeded: 7
+      steps:
+        - { stepId: isolate-other-devices, willRun: true, blastRadiusLimit: 5, approvalsNeeded: 1 }
+  - id: phishing-purge-soft-deletes
+    why: Phishing mails are soft-deleted, at most 50 per run without a further look.
+    pinned: true
+    playbookId: phishing-purge
+    playbookVersion: 1
+    values:
+      {
+        purgeType: softDelete,
+        purgedMailsLimit: 50,
+        revokedUsersLimit: 10,
+        approvalFromRisk: critical,
+      }
+    preview:
+      ticket:
+        {
+          id: SEC-INC-90002,
+          type: incident,
+          priority: medium,
+          classification: internal,
+          state: in_progress,
+        }
+      inputs:
+        { sender: billing@invoices.example, messageIds: ["mail:msg-0001"], clickedUsers: [jmeier] }
+      ready: true
+      approvalsNeeded: 2
+      steps:
+        - { stepId: block-sender, approvalsNeeded: 0 }
+        - { stepId: purge-mail, blastRadiusLimit: 50, approvalsNeeded: 1 }
+        - { stepId: revoke-sessions, willRun: true, blastRadiusLimit: 10 }
+  - id: ioc-block-blocks-up-to-twenty
+    why: The firewall block keeps the catalog's limit of 20 addresses.
+    pinned: true
+    playbookId: ioc-block
+    playbookVersion: 1
+    values: { blockedAddressesLimit: 20, approvalFromRisk: critical }
+    preview:
+      ticket:
+        {
+          id: SEC-HUN-90003,
+          type: threat_hunt,
+          priority: high,
+          classification: internal,
+          state: open,
+        }
+      inputs: { ipAddresses: [203.0.113.47] }
+      ready: true
+      approvalsNeeded: 1
+      steps:
+        - { stepId: block-ips, blastRadiusLimit: 20, approvalsNeeded: 1 }
+        - { stepId: block-domain, willRun: false }
+  - id: ioc-block-also-blocks-the-domain
+    why: A given domain is added to the blocklist group as well (the domain branch).
+    playbookId: ioc-block
+    playbookVersion: 1
+    values: { blockedAddressesLimit: 20, approvalFromRisk: critical }
+    preview:
+      ticket:
+        {
+          id: SEC-HUN-90004,
+          type: threat_hunt,
+          priority: high,
+          classification: internal,
+          state: open,
+        }
+      inputs: { ipAddresses: [203.0.113.47], domain: c2.invoices.example }
+      ready: true
+      steps:
+        - { stepId: block-ips, blastRadiusLimit: 20, approvalsNeeded: 1 }
+        - { stepId: block-domain, willRun: true }

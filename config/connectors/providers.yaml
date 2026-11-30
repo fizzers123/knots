@@ -1,0 +1,14 @@
+# KNOTS step providers, domain connectors, schema 1 (FT-061, CLAUDE.md section 1).
+# Per capability, who provides detect, investigate and act: builtin (KNOTS itself) or a
+# connector with an enabled instance in instances.yaml (CON4). Track is always KNOTS.
+# Version 1 is the step_providers rows the demo seeds, without a change. A switch needs
+# the owner approval (the impact report marks it wider).
+schemaVersion: 1
+capabilities:
+  detection: { detect: defender-endpoint, investigate: builtin, act: defender-endpoint }
+  orchestration: { detect: builtin, investigate: builtin, act: builtin }
+  firewall_policy: { detect: fortigate, investigate: builtin, act: builtin }
+  identity: { detect: entra-id, investigate: builtin, act: builtin }
+  ueba: { detect: builtin, investigate: builtin, act: builtin }
+  sandbox: { detect: builtin, investigate: anyrun, act: builtin }
+  ticketing: { detect: builtin, investigate: builtin, act: builtin }

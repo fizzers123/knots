@@ -1,0 +1,104 @@
+# SEC-VUL-48260: CVE-2026-27481: request smuggling in the e-banking reverse proxy (KEV) on EBK-ZH-WEB01/02
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-vul-48260
+summary: KEV CVE-2026-27481 in the e-banking reverse proxy on the internet-facing web servers (SLA
+  7 days).
+ticket:
+  id: SEC-VUL-48260
+  type: vulnerability
+  title: "CVE-2026-27481: request smuggling in the e-banking reverse proxy (KEV) on EBK-ZH-WEB01/02"
+  priority: critical
+  classification: internal
+  team: vulnerability-management
+  assignee: bfrei
+  requester: bfrei
+  services:
+    - AA-1160
+  watchers:
+    - cbaumann
+  descriptionMd:
+    "`CVE-2026-27481` is on the known exploited vulnerabilities list since 10-28. Internet-facing
+    hosts of the E-Banking Portal PROD (tier 0): SLA 7 days.
+
+
+    - `EBK-ZH-WEB01`, `EBK-ZH-WEB02`, `EBK-GE-WEB01`
+
+    - Fixed version from the vendor since 10-27; WAF signature as a stopgap"
+creation:
+  by: operator
+  actor: bfrei
+stage: in_progress
+requires:
+  - sec-inc-48243
+hosts:
+  - name: EBK-GE-WEB01
+    defender:
+      osPlatform: Linux
+      group: GE-DMZ
+      exposure: High
+    nac:
+      switch: SW-GE-DC-01
+      port: Te1/0/30
+      vlan: 340
+      mac: 00:00:5E:00:53:6E
+      zone: zone:dmz-ebanking
+    tenable:
+      operatingSystem: Red Hat Enterprise Linux 9.4
+      acr: 10
+      aes: 880
+      lastScan: "2026-10-28T03:00:00Z"
+      findings:
+        - pluginId: 241877
+          pluginName: Reverse proxy < 2.6.4 HTTP request smuggling (CVE-2026-27481)
+          entityId: vulnerability:cve-2026-27481
+          cves:
+            - CVE-2026-27481
+          severity: critical
+          cvss: 9.1
+          vpr: 9.4
+          exploitAvailable: true
+          kev: true
+          installedVersion: 2.6.1
+          fixedVersion: 2.6.4
+          firstFound: "2026-10-28T03:00:00Z"
+sections:
+  - vulnerabilities
+  - endpoint
+notes:
+  - "B. Frei has no login in the demo realm: LV-020 decides who of Vulnerability Management works it."
+steps:
+  - action: create
+    actor: bfrei
+    type: vulnerability
+    title: "CVE-2026-27481: request smuggling in the e-banking reverse proxy (KEV) on EBK-ZH-WEB01/02"
+    priority: critical
+    classification: internal
+    team: vulnerability-management
+    requester: bfrei
+    entityRef: device:ebk-zh-web01
+    descriptionMd:
+      "`CVE-2026-27481` is on the known exploited vulnerabilities list since 10-28. Internet-facing
+      hosts of the E-Banking Portal PROD (tier 0): SLA 7 days.
+
+
+      - `EBK-ZH-WEB01`, `EBK-ZH-WEB02`, `EBK-GE-WEB01`
+
+      - Fixed version from the vendor since 10-27; WAF signature as a stopgap
+
+
+      - **Entities:** `device:ebk-zh-web01`, `device:ebk-zh-web02`, `device:ebk-ge-web01`"
+  - action: assign
+    actor: bfrei
+    assignee: bfrei
+    after: 2m
+  - action: transition
+    actor: bfrei
+    state: in_progress
+    after: 30m
+  - action: comment
+    actor: bfrei
+    textMd:
+      WAF virtual patch active on all three hosts. Patch window agreed with Digital Banking for
+      11-01 02:00 (rolling, no downtime).
+    after: 8h

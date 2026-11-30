@@ -1,0 +1,248 @@
+/* Privileged access (VS-036). Tokens only; every row wraps so 400px works. The card has
+   no frame of its own: the work item page puts it in its rail window (RD-021). Each
+   session is a raised card (bevel from `bevelRaised`); the status chip and the buttons
+   are the kit's (RD-028). */
+
+.card,
+.rail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.subTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.targets,
+.sessions {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connect {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+
+.flow {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.session {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-raised);
+}
+
+/* The active session: the success edge on the left, the bevel kept. */
+.session[data-status="active"] {
+  box-shadow:
+    inset var(--space-1) 0 0 var(--color-success),
+    inset 1px 1px 0 var(--color-bevel-light-inner),
+    inset -1px -1px 0 var(--color-bevel-dark);
+}
+
+.sessionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.target {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* The live region around the status chip. */
+.status {
+  display: inline-flex;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.step[data-state="done"],
+.step[data-state="current"],
+.step[data-state="blocked"],
+.step[data-state="failed"] {
+  color: var(--color-text);
+}
+
+.step[data-state="current"],
+.step[data-state="blocked"] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.stepIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+.step[data-state="done"] .stepIcon {
+  border-color: var(--color-success);
+  background: var(--color-success-subtle);
+}
+
+.step[data-state="current"] .stepIcon {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.step[data-state="blocked"] .stepIcon {
+  border-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+}
+
+.step[data-state="failed"] .stepIcon {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+}
+
+/* Step-up needed: the well with the high edge, as the mockup's warning card. */
+.stepUp {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--bevel-width) solid var(--color-border);
+  border-left: var(--space-1) solid var(--color-severity-high);
+  background: var(--color-well);
+}
+
+.stepUp .muted {
+  color: var(--color-text);
+}
+
+.stepUpTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.timer {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown[data-warn="true"] .timer {
+  color: var(--color-danger);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.detail {
+  min-width: 0;
+}
+
+.detail dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.recording {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions,
+.controls,
+.extend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.controls .error {
+  flex-basis: 100%;
+}
+
+/* A sunken field: the bevel of `bevelSunken`, from the bevel tokens. */
+.extend select {
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  background: var(--color-well);
+}
+
+/* The kit's Button with the danger ink: ending a session. */
+.danger:not(:disabled) {
+  color: var(--color-danger);
+}
+
+/* Connect starts at the left of its grid cell instead of filling it. */
+.connectButton {
+  justify-self: start;
+}
+
+.connect[data-compact="true"] .timer {
+  font-size: var(--font-size-lg);
+}

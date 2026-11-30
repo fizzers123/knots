@@ -1,0 +1,156 @@
+# SEC-INC-48213: Malware contained on LAPTOP-ZH-0412
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48213
+summary: Phishing ZIP, vulnerable 7-Zip, credential stealer to C2 203.0.113.47 through the proxy;
+  Defender isolates LAPTOP-ZH-0412 (the pitch's unified alert).
+ticket:
+  id: SEC-INC-48213
+  type: incident
+  title: Malware contained on LAPTOP-ZH-0412
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  source: defender-endpoint
+  descriptionMd: "Microsoft Defender for Endpoint alert `da638662145103912345_1827364591` (high):
+    information stealing malware communicating with a known C2 server.
+
+
+    - **Device:** `device:laptop-zh-0412` (LAPTOP-ZH-0412), user `user:jmeier`
+
+    - **Initial access:** phishing mail *Offene Rechnung 2026-10* from `billing@invoices-portal.example`
+    with `Rechnung_2026-10.zip`
+
+    - **Execution:** ZIP opened with vulnerable 7-Zip 24.07 (CVE-2025-0411), the EXE was extracted
+    without Mark-of-the-Web
+
+    - **C2:** `203.0.113.47` (`update-check.example`) through the proxy
+
+    - **Containment:** Defender isolated the device automatically
+
+    - **Techniques:** T1566.001, T1553.005, T1555.003, T1071.001"
+creation:
+  by: detection
+  actor: vibesoar
+  routedTeam: soc-l1
+  routedPriority: high
+  title: Information stealing malware communicating with a known C2 server on LAPTOP-ZH-0412
+stage: contained
+sections:
+  - endpoint
+  - network
+  - email
+  - sandbox
+  - identity_risk
+  - vulnerabilities
+  - access
+# GP-001: the network enrichment notes rule #88 (effective on the SMB path to FS-ZH01,
+# created by FW-REQ-31402) in a system note. That reference lets SOC L2 read FW-REQ-31402
+# and lists FS-ZH01 in the affected hosts; the live comments below carry no entityRef.
+references:
+  - firewall_rule:fw-zh-01-88
+notes:
+  - Created by the VS-020 poll of Defender for Endpoint (provider of detection/detect), not by the signal
+    intake. Plant it and wait for SEC-INC-48213 before the signal poll reads the two medium signals,
+    so they join it (else they stay new).
+  - The seeded alert key in SEEDED_ALERTS must not be passed to detection once the ticket is live (LV-020).
+  - The comment steps keep the seed's entityRef for reference only; a comment posted through the UI has
+    none (CommentCreate). Rule #88 is referenced by KNOTS' own note instead (references, GP-001).
+timeline:
+  - key: scenario
+    at: 0m
+    kind: scenario
+    name: sec-inc-48213
+  - key: mdo-campaign
+    at: 9m
+    kind: mdo_alert
+    name: Email messages containing malicious file removed after delivery
+    severity: Medium
+    recipient: jmeier
+    sender: billing@invoices-portal.example
+    networkMessageId: 7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13
+    delay: 3m
+    expect:
+      kind: alert
+      severity: medium
+      title: Email messages containing malicious file removed after delivery
+      entityRefs:
+        - user:jmeier
+        - mail:7f3c2a91-4b6e-4d1a-9c55-2e8f0b6d4a13
+        - domain:invoices-portal.example
+      disposition: joins
+      category: threatmanagement
+  - key: risk-signin
+    at: 21m
+    kind: entra_risk
+    riskEventType: unfamiliarFeatures
+    riskLevel: medium
+    login: jmeier
+    ip: 203.0.113.88
+    city: Unknown
+    country: XX
+    delay: 4m
+    expect:
+      kind: alert
+      severity: medium
+      title: "Risky sign-in: unfamiliar features for jmeier"
+      entityRefs:
+        - user:jmeier
+        - ip:203.0.113.88
+      disposition: joins
+      category: identity-risk
+steps:
+  - action: assign
+    actor: avogel
+    assignee: avogel
+    after: 4m
+  - action: update
+    actor: avogel
+    title: Malware contained on LAPTOP-ZH-0412
+    after: 4m
+  - action: transition
+    actor: avogel
+    state: in_progress
+    after: 4m30s
+  - action: comment
+    actor: avogel
+    textMd: "Triage: phishing mail *Offene Rechnung 2026-10* from `billing@invoices-portal.example`
+      was delivered at 07:31. The ZIP was opened with **7-Zip 24.07** (CVE-2025-0411), so Mark-of-the-Web
+      was lost and the EXE ran. The stealer read the browser credential store and reached C2 `203.0.113.47`
+      through the proxy (rules #12 and #40). Defender isolated `LAPTOP-ZH-0412` automatically at 07:39."
+    after: 10m
+    entityRef: device:laptop-zh-0412
+  - action: comment
+    actor: avogel
+    textMd: "Rule #88 is wider than FW-REQ-31402 asked for. @rkeller please check."
+    after: 16m
+    entityRef: firewall_rule:fw-zh-01-88
+  - action: assign
+    actor: avogel
+    assignee: rkeller
+    team: soc-l2
+    after: 19m
+  - action: comment
+    actor: rkeller
+    textMd:
+      "Confirmed: at 07:30 the laptop opened SMB to `FS-ZH01`, allowed by rule #88. FW-REQ-31402
+      approved SMB for **Finance staff only**, *until FSSO is live*, but the rule still allows all of
+      `Office-Clients-Net`. No reads from the Finance share in the Defender timeline. I will narrow
+      #88 with Network Security.
+
+
+      Next: reset Jana Meier's password and revoke her sessions, the stealer read her browser credential
+      store."
+    after: 27m
+    entityRef: firewall_rule:fw-zh-01-88
+  - action: transition
+    actor: rkeller
+    state: contained
+    after: 30m
+  - action: comment
+    actor: rkeller
+    textMd: "Sandbox verdict for `Rechnung_2026-10.zip`: malicious (VaultLeech), see SEC-HUN-48228.
+      Hunting for the indicators in SEC-HUN-48230, 7-Zip patching in SEC-VUL-48236."
+    after: 1h58m
+    entityRef: file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261

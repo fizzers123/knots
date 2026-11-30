@@ -1,0 +1,64 @@
+# Defender for Endpoint, version 2: endpoint.isolate as a script (look up, then isolate, K16).
+schemaVersion: 1
+id: defender-endpoint
+product: Microsoft Defender for Endpoint
+capabilities: [detection]
+auth: { scheme: bearer, slot: api-token }
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}"
+connector:
+  basePath: /mde/api
+  health: { request: health }
+  actions: # each implements an action kind of vibesoar_connector_sdk.kinds (CG10)
+    endpoint.isolate:
+      script: actions/endpoint_isolate.py # sandboxed (CG15)
+      uses: [machines_by_name, machine_isolate] # the only requests it can ask the broker for
+      riskClass: high # the kind's floor; higher is allowed, lower is refused (CG10)
+    endpoint.release_isolation: { request: action }
+    endpoint.live_response: { request: action }
+    endpoint.block_ioc: { request: action }
+  queries:
+    device: { request: query }
+    device_timeline: { request: query }
+    alerts: { request: query }
+    machine_actions: { request: query }
+    indicators: { request: query }
+requests:
+  health:
+    effect: read
+    method: GET
+    path: /health
+    response: { model: health_report }
+  action:
+    effect: write
+    method: POST
+    path: "/actions/{{ action.id | segment }}"
+    body:
+      parameters: "{{ params | json }}"
+      parametersType: "{{ action.paramsType }}" # from the kind, as today
+    dryRun: { native: /dryRun } # the broker writes the run's flag here; proven in TEST (CG7, K6)
+    idempotency: { header: Idempotency-Key } # the engine's key, attached by the broker (CG13)
+    response: { model: execution_result }
+  query:
+    effect: read # a POST: it must pass the purity check before it counts as a read (CG7)
+    method: POST
+    path: "/query/{{ query.kind | segment }}"
+    body: "{{ params | json }}"
+    response: { envelope: { list: value, next: "@odata.nextLink" }, truncated: /@knots.truncated }
+  machines_by_name:
+    effect: read
+    method: GET
+    path: /machines
+    params: { name: hostname } # a param type from code; the value is checked before rendering
+    query: { $filter: "computerDnsName eq {{ name | odata_string }}", $top: "2" }
+    response: { envelope: { list: value, next: "@odata.nextLink" } }
+  machine_isolate:
+    effect: write
+    method: POST
+    path: "/machines/{{ machineId | segment }}/isolate"
+    params:
+      machineId: { pattern: "^[0-9a-f]{40}$" }
+      comment: { maxLength: 1000 }
+      isolationType: { pattern: "^(Full|Selective)$" }
+    body: { Comment: "{{ comment }}", IsolationType: "{{ isolationType }}" }
+    idempotency: none # the product has none: one call per run (the claim), never retried

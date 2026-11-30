@@ -1,0 +1,18 @@
+{
+  "incident_id": "DLP-2026-9000002",
+  "detected_at": "28.10.2026 10:00",
+  "published_at": "2026-10-28T09:01:00Z",
+  "policy_name": "Source code - web upload",
+  "rule_name": "Fingerprint",
+  "classification_tag": "internal",
+  "channel": "web",
+  "action": "blocked",
+  "severity": 3,
+  "user": {
+    "login": "PRIVATBANK\\avogel",
+    "department_code": "FIN-ZH"
+  },
+  "device": "laptop-zh-0094",
+  "destination": "cloud-share.example",
+  "match_count": 42
+}

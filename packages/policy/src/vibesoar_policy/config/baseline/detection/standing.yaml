@@ -1,0 +1,48 @@
+# Standing suppressions (KN-013), domain detection, schema 1 (ADR 0025 S7): KN-013's
+# suppressions.yaml with the same rules, keys and values.
+# Signal suppressions (KN-013). Data, not code: the first matching rule wins and sets the
+# disposition. Suppressed signals stay stored and counted; nothing is dropped.
+# Keys are camelCase like every contract. An empty list matches anything, except that
+# every rule names its severities (never high or critical), and a false-positive rule also
+# names its sources and kinds and covers informational and low only. Reported mails are
+# never auto-closed: their "clean" verdict can be influenced by the sender.
+schemaVersion: 1
+rules:
+  - id: network-denied-traffic
+    reason: Denied traffic is expected at the perimeter; kept for the record and for hunts.
+    sources: [fortianalyzer]
+    kinds: [event]
+    severities: [informational, low]
+  - id: eicar-test-file
+    reason: The antivirus test file IT uses to check the gateways.
+    outcome: false_positive
+    sources: [fortianalyzer]
+    kinds: [alert]
+    severities: [informational, low]
+    titlePrefixes: [EICAR_TEST_FILE]
+  - id: av-remediated
+    reason: The product removed the threat itself; nothing left to do.
+    sources: [defender-xdr]
+    kinds: [alert]
+    severities: [informational]
+  - id: mail-blocked-before-delivery
+    reason: Blocked before delivery, no mailbox reached.
+    sources: [defender-office]
+    kinds: [alert]
+    severities: [informational]
+  - id: entra-risk-none
+    reason: Entra ID Protection rated the risk as none.
+    outcome: false_positive
+    sources: [entra-id-protection]
+    kinds: [alert]
+    severities: [informational]
+  - id: dlp-monitoring-only
+    reason: DLP policy in monitoring mode, logged only.
+    sources: [dlp-gateway]
+    kinds: [alert]
+    severities: [low]
+  - id: sentinel-hunting-rules
+    reason: Informational analytics rules feed hunts, not the queue.
+    sources: [sentinel]
+    kinds: [alert]
+    severities: [informational]

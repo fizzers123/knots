@@ -1,0 +1,152 @@
+/* Badges. A chip takes its ink from a token and its fill from that ink, 10 % over the well,
+ * so it reads the same on the well, the face and the chassis. badges.test.ts checks the
+ * contrast of every ink on its fill in both themes. */
+.chip {
+  --ui-chip-ink: var(--color-text);
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.1875rem 0.4375rem;
+  border: var(--bevel-width) solid var(--ui-chip-ink);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ui-chip-ink) 10%, var(--color-well));
+  color: var(--ui-chip-ink);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.chip[data-shape="box"] {
+  border-radius: 0;
+}
+
+.chip[data-dashed="true"] {
+  border-style: dashed;
+}
+
+.chip[data-tone="accent"] {
+  --ui-chip-ink: var(--color-accent);
+}
+
+.chip[data-tone="success"] {
+  --ui-chip-ink: var(--color-success);
+}
+
+.chip[data-tone="warning"] {
+  --ui-chip-ink: var(--color-warning);
+}
+
+.chip[data-tone="danger"] {
+  --ui-chip-ink: var(--color-danger);
+}
+
+.chip[data-tone="info"] {
+  --ui-chip-ink: var(--color-severity-low);
+}
+
+.severity[data-severity="critical"] {
+  --ui-chip-ink: var(--color-severity-critical);
+}
+
+.severity[data-severity="high"] {
+  --ui-chip-ink: var(--color-severity-high);
+}
+
+.severity[data-severity="medium"] {
+  --ui-chip-ink: var(--color-severity-medium);
+}
+
+.severity[data-severity="low"] {
+  --ui-chip-ink: var(--color-severity-low);
+}
+
+.dot {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.classification[data-classification="internal"] {
+  --ui-chip-ink: var(--color-classification-internal);
+}
+
+.classification[data-classification="confidential"] {
+  --ui-chip-ink: var(--color-classification-confidential);
+}
+
+.classification[data-classification="cid"] {
+  --ui-chip-ink: var(--color-classification-cid);
+}
+
+.square {
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  background: var(--ui-layer);
+}
+
+[data-layer="bronze"] {
+  --ui-layer: var(--color-layer-bronze);
+}
+
+[data-layer="silver"] {
+  --ui-layer: var(--color-layer-silver);
+}
+
+[data-layer="gold"] {
+  --ui-layer: var(--color-layer-gold);
+}
+
+.layerBare {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+.sla {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.sla[data-sla="breached"] {
+  color: var(--color-severity-critical);
+}
+
+.sla[data-sla="at_risk"] {
+  color: var(--color-severity-high);
+}
+
+.sla[data-sla="met"] {
+  color: var(--color-success);
+}
+
+.sla[data-sla="none"] {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.riskMark {
+  font-size: 0.7em;
+}
+
+.warning {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: baseline;
+  color: var(--color-severity-high);
+  font-weight: var(--font-weight-bold);
+}
+
+.warningMark {
+  font-size: 0.75em;
+}

@@ -1,0 +1,14 @@
+name: An incident on a managed laptop runs the CMDB flow cleanly
+description: >-
+  A Defender XDR alert on LAPTOP-ZH-0412 opens an incident; enrichment then runs the CMDB
+  flow (stage enrich) on the incident's devices against the synced inventory, and every
+  run of it must succeed (a failed run fails the scenario). The endpoint section fills.
+inputs:
+  - product: defender-xdr
+    kind: alert
+    payloadRef: payloads/laptop-alert.json
+    offsetSeconds: 60
+expect:
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }
+  contextSections:
+    - { id: endpoint-section, kind: endpoint }

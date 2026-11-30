@@ -1,0 +1,97 @@
+# NIS2 Article 21(2) cybersecurity risk-management measures, mapped to KNOTS
+# capabilities (demo data, NOT validated by compliance).
+# The same format holds FINMA operational resilience (Circular 2023/1) and the DORA ICT
+# risk management framework: one file per framework in this folder.
+schemaVersion: 1
+validated: false
+source: "Directive (EU) 2022/2555 (NIS2), Article 21(2)"
+references:
+  nis2-21-2-a: "Art. 21(2)(a)"
+  nis2-21-2-b: "Art. 21(2)(b)"
+  nis2-21-2-c: "Art. 21(2)(c)"
+  nis2-21-2-d: "Art. 21(2)(d)"
+  nis2-21-2-e: "Art. 21(2)(e)"
+  nis2-21-2-f: "Art. 21(2)(f)"
+  nis2-21-2-g: "Art. 21(2)(g)"
+  nis2-21-2-h: "Art. 21(2)(h)"
+  nis2-21-2-i: "Art. 21(2)(i)"
+  nis2-21-2-j: "Art. 21(2)(j)"
+evidenceQueries:
+  - id: incidents-handled-90d
+    title: "Incidents handled in the last 90 days"
+    ticketTypes: [incident]
+    windowDays: 90
+  - id: incidents-resolved-90d
+    title: "Incidents resolved in the last 90 days"
+    ticketTypes: [incident]
+    states: [resolved]
+    windowDays: 90
+  - id: threat-hunts-90d
+    title: "Threat hunts in the last 90 days"
+    ticketTypes: [threat_hunt]
+    windowDays: 90
+  - id: vulnerabilities-open
+    title: "Vulnerability tickets not yet closed"
+    ticketTypes: [vulnerability]
+    states: [open, in_progress]
+    windowDays: 365
+  - id: rule-recertifications-365d
+    title: "Firewall rule recertifications in the last year"
+    ticketTypes: [rule_recertification]
+    windowDays: 365
+  - id: firewall-changes-90d
+    title: "Firewall changes and requests with approvals in the last 90 days"
+    ticketTypes: [firewall_request, firewall_change]
+    windowDays: 90
+  - id: access-reviews-365d
+    title: "Access reviews in the last year"
+    ticketTypes: [access_review]
+    windowDays: 365
+  - id: joiners-movers-leavers-90d
+    title: "Joiner, mover and leaver tickets in the last 90 days"
+    ticketTypes: [joiner, mover, leaver]
+    windowDays: 90
+  - id: access-requests-90d
+    title: "Access requests with four-eyes approval in the last 90 days"
+    ticketTypes: [access_request]
+    windowDays: 90
+framework:
+  id: nis2-art21
+  name: "NIS2 Article 21 cybersecurity risk-management measures"
+  version: "2022/2555"
+  controls:
+    - id: nis2-21-2-a
+      title: "Policies on risk analysis and information system security"
+      outOfScope: true
+    - id: nis2-21-2-b
+      title: "Incident handling"
+      capabilities: [detection, orchestration, ueba, sandbox, ticketing]
+      evidenceQueries: [incidents-handled-90d, incidents-resolved-90d, threat-hunts-90d]
+    - id: nis2-21-2-c
+      title: "Business continuity, backup management, disaster recovery and crisis management"
+      outOfScope: true
+    - id: nis2-21-2-d
+      title: "Supply chain security"
+      outOfScope: true
+    - id: nis2-21-2-e
+      title: "Security in acquisition, development and maintenance, including vulnerability handling and disclosure"
+      capabilities: [detection, ticketing]
+      evidenceQueries: [vulnerabilities-open]
+    - id: nis2-21-2-f
+      title: "Policies and procedures to assess the effectiveness of risk-management measures"
+      capabilities: [firewall_policy, identity, ticketing]
+      evidenceQueries: [rule-recertifications-365d, access-reviews-365d]
+    - id: nis2-21-2-g
+      title: "Basic cyber hygiene practices and cybersecurity training"
+      outOfScope: true
+    - id: nis2-21-2-h
+      title: "Policies and procedures regarding the use of cryptography and encryption"
+      outOfScope: true
+    - id: nis2-21-2-i
+      title: "Human resources security, access control policies and asset management"
+      capabilities: [identity, firewall_policy]
+      evidenceQueries: [joiners-movers-leavers-90d, access-requests-90d, firewall-changes-90d]
+    - id: nis2-21-2-j
+      title: "Multi-factor or continuous authentication and secured communications"
+      capabilities: [identity]
+      evidenceQueries: [access-requests-90d]

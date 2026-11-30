@@ -1,0 +1,19 @@
+name: Jana Meier stays low, a likely victim (SEC-INC-48213)
+description: The context KNOTS builds on the demo morning of SEC-INC-48213. Her only sign-in (the attacker's, from 203.0.113.88) failed, so it does not count; malware on her own LAPTOP-ZH-0412 today is the only factor. 14 of 100, likely victim. Her colleague in Finance ZH scores nothing.
+decisionInputs:
+  - subject: user:jmeier
+    contextRef: payloads/jmeier-sec-inc-48213.json
+  - subject: user:msteiner
+    contextRef: payloads/msteiner-sec-inc-48213.json
+expect:
+  decisions:
+    - id: jmeier-likely-victim
+      subject: user:jmeier
+      verdict: likely_victim
+      scoreMin: 14
+      scoreMax: 14
+      factors: [malware_on_own_device]
+    - id: colleague-scores-nothing
+      subject: user:msteiner
+      verdict: low_risk
+      scoreMax: 0

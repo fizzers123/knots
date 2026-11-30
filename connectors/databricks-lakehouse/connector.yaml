@@ -1,0 +1,97 @@
+# KNOTS connector definition, schema 1 (ADR 0018). Unknown keys are refused;
+# templates are literal text with {{ placeholders }} through code filters.
+# Databricks as an integrated product (LY-032, ADR 0019 section 8, LAYERS L15): the SQL
+# Statement Execution API of the bank's workspace, INLINE and JSON_ARRAY only. Every
+# statement is a named template with named parameters; no route sends free SQL. The sync
+# refuses a template that is not one SELECT over its declared views, holds a ";", a
+# literal value or anything but named parameters (content.statements, LY-T10). Every
+# template change needs the owner team (K5).
+schemaVersion: 1
+id: databricks-lakehouse
+product: "Azure Databricks lakehouse"
+capabilities: [detection, ueba]
+auth: { scheme: oauth2_client_credentials, slot: api-token } # OAuth M2M; the instance maps the slot (CG1)
+headers:
+  X-Mock-World-Tenant: "{{ instance.tenant }}" # an instance attribute (CG4)
+connector:
+  basePath: /databricks/api/2.0/sql
+  queries:
+    hunt: { request: hunt } # lakehouse.hunt: a template id, one entity and a window
+    peer_baseline: { request: peer_baseline } # ueba.peer_baseline: one peer group
+requests:
+  hunt:
+    effect: read # a POST: proven pure before it counts as a read (CG7)
+    method: POST
+    path: /statements
+    body:
+      warehouse_id: "5f3a9c1e7b2d4a60"
+      wait_timeout: "10s"
+      on_wait_timeout: CANCEL
+      disposition: INLINE # never EXTERNAL_LINKS: results stay on the workspace's origin
+      format: JSON_ARRAY
+      row_limit: "200" # MAX_QUERY_ITEMS; the manifest says when more were cut
+    statements:
+      sign_ins_of_user:
+        entityKind: user
+        views: [sec_lake.hunting.sign_ins]
+        text: >-
+          SELECT user_id, ip_id, min(signed_in_at) AS first_seen,
+          max(signed_in_at) AS last_seen, count(*) AS sign_ins
+          FROM sec_lake.hunting.sign_ins
+          WHERE user_id = :user AND signed_in_at >= :since AND signed_in_at < :until
+          GROUP BY user_id, ip_id
+          ORDER BY first_seen, ip_id
+        parameters:
+          user: { type: STRING, value: "{{ params.entityId }}" }
+          since: { type: TIMESTAMP, value: "{{ params.since }}" }
+          until: { type: TIMESTAMP, value: "{{ params.until }}" }
+      proxy_hits_to_ip:
+        entityKind: ip
+        views: [sec_lake.hunting.proxy_hits]
+        text: >-
+          SELECT ip_id, device_id, user_id, min(seen_at) AS first_seen,
+          max(seen_at) AS last_seen, count(*) AS hits
+          FROM sec_lake.hunting.proxy_hits
+          WHERE ip_id = :ip AND seen_at >= :since AND seen_at < :until
+          GROUP BY ip_id, device_id, user_id
+          ORDER BY first_seen, device_id
+        parameters:
+          ip: { type: STRING, value: "{{ params.entityId }}" }
+          since: { type: TIMESTAMP, value: "{{ params.since }}" }
+          until: { type: TIMESTAMP, value: "{{ params.until }}" }
+    response:
+      envelope: { list: data_array, next: next_chunk_internal_link }
+      truncated: /manifest/truncated
+    paging: { strategy: statement_chunks } # GET <path>/<statement>/result/chunks/<n> only (CG3)
+  peer_baseline:
+    effect: read # a POST: proven pure before it counts as a read (CG7)
+    method: POST
+    path: /statements
+    body:
+      warehouse_id: "5f3a9c1e7b2d4a60"
+      wait_timeout: "10s"
+      on_wait_timeout: CANCEL
+      disposition: INLINE
+      format: JSON_ARRAY
+      row_limit: "200"
+    statements:
+      peer_baseline:
+        views: [sec_lake.hunting.peer_activity]
+        text: >-
+          SELECT peer_group_id, metric, count(DISTINCT user_id) AS members, count(*) AS samples,
+          percentile_disc(0.5) WITHIN GROUP (ORDER BY daily_count) AS p50,
+          percentile_disc(0.9) WITHIN GROUP (ORDER BY daily_count) AS p90,
+          percentile_disc(0.99) WITHIN GROUP (ORDER BY daily_count) AS p99
+          FROM sec_lake.hunting.peer_activity
+          WHERE peer_group_id = :peer_group AND day >= :since AND day < :until
+          GROUP BY peer_group_id, metric
+          ORDER BY metric
+        parameters:
+          peer_group: { type: STRING, value: "{{ params.peerGroupId }}" }
+          since: { type: DATE, value: "{{ params.since }}" }
+          until: { type: DATE, value: "{{ params.until }}" }
+    response:
+      envelope: { list: data_array, next: next_chunk_internal_link }
+      truncated: /manifest/truncated
+    paging: { strategy: statement_chunks }
+limits: { pageSize: 200, maxPages: 20 } # below the ceilings (CG5): 200 rows in at most 20 chunks

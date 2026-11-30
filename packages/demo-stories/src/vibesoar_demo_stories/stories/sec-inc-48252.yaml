@@ -1,0 +1,216 @@
+# SEC-INC-48252: CEO fraud: spoofed CFO mail asks Treasury for an urgent EUR 480,000 payment
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48252
+summary:
+  A spoofed CFO mail asks a Treasury dealer for an urgent EUR 480,000 payment; the second signature
+  in Payments Hub stops it.
+ticket:
+  id: SEC-INC-48252
+  type: incident
+  title: "CEO fraud: spoofed CFO mail asks Treasury for an urgent EUR 480,000 payment"
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: pfrei
+  services:
+    - AA-1330
+    - AA-1301
+  watchers:
+    - fwidmer
+  descriptionMd:
+    A Treasury dealer received a mail in the CFO's name from `cfo@privatbank-group.example`
+    asking for an urgent, confidential payment of EUR 480,000 to a new beneficiary abroad for a "takeover".
+    The dealer entered the payment; the second signature in Payments Hub refused it and called the
+    CFO.
+creation:
+  by: operator
+  actor: avogel
+stage: eradication
+people:
+  - login: u10142
+    displayName: Treasury Dealer (u10142)
+    department: Treasury
+    title: Money Market Dealer
+    office: Zurich
+    entra: true
+    groups:
+      - group: gg-zh-office-users
+        request: ACC-JNR-24410
+      - group: gg-trs-dealers
+        request: ACC-REQ-23380
+groups:
+  - id: gg-trs-dealers
+    name: GG-TRS-Dealers
+    description: "Treasury dealers: payment entry in Treasury Management"
+hosts:
+  - name: TRS-ZH-APP01
+    defender:
+      osPlatform: WindowsServer2022
+      group: ZH-Servers
+      exposure: Medium
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/40
+      vlan: 350
+      mac: 00:00:5E:00:53:6A
+      zone: zone:srv-treasury
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 9
+      aes: 540
+      lastScan: "2026-10-26T01:30:00Z"
+      findings: []
+  - name: LAPTOP-ZH-0427
+    defender:
+      osPlatform: Windows11
+      group: ZH-Clients
+      user: u10142
+    nac:
+      switch: SW-ZH-2F-01
+      port: Gi1/0/09
+      vlan: 120
+      mac: 00:00:5E:00:53:6B
+      user: u10142
+    tenable:
+      operatingSystem: Microsoft Windows 11 Enterprise 23H2
+      acr: 6
+      aes: 420
+      lastScan: "2026-10-27T02:20:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+  - email
+  - identity_risk
+  - access
+timeline:
+  - key: ceo-mail
+    at: 0m
+    kind: mail
+    sender: cfo@privatbank-group.example
+    senderIp: 203.0.113.177
+    subject: "Strictly confidential: takeover payment today"
+    internetMessageId: <cfo.48252.takeover@privatbank-group.example>
+    deliveries:
+      - login: u10142
+        networkId: e1a7c3f9-2b4d-4c8e-9f10-3a5b7c9d1e52
+    auth:
+      spf: pass
+      dkim: pass
+      dmarc: pass
+  - key: payment-entry
+    at: 12m
+    kind: endpoint
+    device: TRS-ZH-APP01
+    actionType: ApplicationAudit
+    details:
+      accountName: u10142
+      action: PaymentEntered
+      amountBand: over 250k
+      beneficiary: new
+    entities:
+      - user:u10142
+  - key: impersonation
+    at: 3m
+    kind: mdo_alert
+    name: Possible executive impersonation from a newly registered domain
+    severity: Medium
+    recipient: u10142
+    sender: cfo@privatbank-group.example
+    networkMessageId: e1a7c3f9-2b4d-4c8e-9f10-3a5b7c9d1e52
+    delay: 2m
+    expect:
+      kind: alert
+      severity: medium
+      title: Possible executive impersonation from a newly registered domain
+      entityRefs:
+        - user:u10142
+        - mail:e1a7c3f9-2b4d-4c8e-9f10-3a5b7c9d1e52
+        - domain:privatbank-group.example
+      disposition: new
+      category: threatmanagement
+  - key: dealer-signin
+    at: -1h
+    kind: sign_in
+    login: u10142
+    ip: 198.51.100.10
+    success: true
+    location: Zurich
+steps:
+  - action: create
+    actor: avogel
+    type: incident
+    title: "CEO fraud: spoofed CFO mail asks Treasury for an urgent EUR 480,000 payment"
+    priority: high
+    classification: confidential
+    team: soc-l2
+    entityRef: device:trs-zh-app01
+    descriptionMd:
+      'A Treasury dealer received a mail in the CFO''s name from `cfo@privatbank-group.example`
+      asking for an urgent, confidential payment of EUR 480,000 to a new beneficiary abroad for a "takeover".
+      The dealer entered the payment; the second signature in Payments Hub refused it and called the
+      CFO.
+
+
+      - **Entities:** `device:trs-zh-app01`, `user:u10142`, `mail:e1a7c3f9-2b4d-4c8e-9f10-3a5b7c9d1e52`'
+  - action: assign
+    actor: avogel
+    assignee: pfrei
+    team: soc-l2
+    after: 5m
+  - action: transition
+    actor: pfrei
+    state: in_progress
+    after: 7m
+  - action: comment
+    actor: pfrei
+    textMd: Payment stopped in Payments Hub before release (four-eyes worked). The sender domain is
+      registered since 10-27, SPF passes for it, the display name was copied. No compromise of the CFO's
+      mailbox in the sign-in logs.
+    after: 25m
+  - action: transition
+    actor: pfrei
+    state: contained
+    after: 1h5m
+  - action: transition
+    actor: pfrei
+    state: eradication
+    after: 4h35m
+  - action: run_action
+    actor: pfrei
+    actionId: mail.block_sender
+    params:
+      sender: privatbank-group.example
+      note: Spoofed CFO domain (SEC-INC-48252)
+    after: 4h45m
+  - action: comment
+    actor: pfrei
+    textMd:
+      "Domain blocked, 3 similar mails to Treasury purged. Not reportable to FINMA, BACS or DORA
+      (decisions recorded): no attack on our systems and no funds left the bank. Awareness session for
+      Treasury in SVC-REQ-48257."
+    after: 4h45m
+  - action: reporting_decision
+    actor: pfrei
+    regime: finma
+    applies: false
+    criteria: []
+    rationale:
+      "No cyber attack on the bank's systems: a spoofed external mail. The payment was stopped
+      before release and no funds left the bank. Recorded as a fraud attempt for Compliance."
+    after: 5h35m
+  - action: reporting_decision
+    actor: pfrei
+    regime: ch-isg
+    applies: false
+    criteria: []
+    rationale: No attack on the bank's infrastructure; social engineering only.
+    after: 5h36m
+  - action: reporting_decision
+    actor: pfrei
+    regime: dora
+    applies: false
+    criteria: []
+    rationale: The EU subsidiary, its clients and its ICT services are not affected.
+    after: 5h37m

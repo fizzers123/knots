@@ -1,0 +1,18 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A DLP incident before the cursor is not read again
+description: >-
+  Why: an incident older than the intake's cursor was read already; a second read would
+  put the same client data incident twice in front of the analyst.
+steps:
+  - id: upload-blocked
+    inject:
+      kind: alert
+      at: "2026-10-28T10:15:00Z"
+      eventId: dlp-scn-0002
+      entityIds: [user:rhuber]
+      payload: { policy_name: Mass download (synthetic), action: blocked }
+    expect: { worldChanged: true }
+  - id: intake-after-the-incident
+    fetch: events
+    since: "2026-10-28T11:00:00Z"
+    expect: { count: 0, worldChanged: false }

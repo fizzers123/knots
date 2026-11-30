@@ -1,0 +1,94 @@
+# A second, fully isolated demo stack next to the developer's (LV-020): its own compose
+# project (containers, volumes, network), its own images and other host ports, so a live
+# demo reset or an e2e run never touches the developer's `vibesoar` containers or
+# database. Use it with a project name and an env file whose database URL names the
+# isolated port (see e2e/stack/README.md):
+#
+#   COMPOSE_PROJECT_NAME=knots-e2e DEMO_COMPOSE_OVERLAY=e2e/stack/docker-compose.isolated.yml \
+#   DEMO_ENV_FILE=var/isolated.env DEMO_API_URL=http://127.0.0.1:18000 \
+#   DEMO_MOCK_WORLD_URL=http://127.0.0.1:18010 make demo-reset CONFIRM=yes
+#
+# Ports: postgres 55433, keycloak 18080, api 18000, worker 18001, mock world 18010,
+# web 14173 (E2E_PORT_* to change them). Images: vibesoar-backend:e2e and vibesoar-web:e2e
+# (E2E_IMAGE_TAG), built with `docker compose ... --profile full build`, so the
+# developer's `:dev` images stay as they are.
+#
+# Sign-in (LV-022): the realm export names the developer's ports, so the one-shot service
+# keycloak-isolated adds this stack's callback and logout URIs to the client `vibesoar`
+# (kcadm, idempotent, on every `up`), and the API gets this stack's issuer and callback.
+# The Playwright operators sign in with E2E_WEB_URL=http://127.0.0.1:14173 and
+# E2E_API_URL=http://127.0.0.1:18000 (see README.md here).
+
+x-backend-image: &backend-image vibesoar-backend:${E2E_IMAGE_TAG:-e2e}
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_POSTGRES:-55433}:5432"
+  keycloak:
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:${E2E_PORT_KEYCLOAK:-18080}
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_KEYCLOAK:-18080}:8080"
+  keycloak-isolated:
+    image: quay.io/keycloak/keycloak:26.8.0@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741
+    entrypoint: ["/bin/bash", "/opt/e2e-stack/keycloak-isolated.sh"]
+    environment:
+      KC_ADMIN_PASSWORD: ${VIBESOAR_KEYCLOAK_ADMIN_PASSWORD:?set it in the env file}
+      E2E_CALLBACK_URI: http://127.0.0.1:${E2E_PORT_API:-18000}/api/v1/auth/callback
+      E2E_LOGOUT_URI: http://127.0.0.1:${E2E_PORT_WEB:-14173}/
+    volumes:
+      # Paths resolve against infra/ (the first compose file).
+      - ../e2e/stack/keycloak-isolated.sh:/opt/e2e-stack/keycloak-isolated.sh:ro
+    depends_on:
+      keycloak:
+        condition: service_started
+    restart: "no"
+  migrate:
+    image: *backend-image
+  db-roles:
+    image: *backend-image
+  dev-secrets:
+    image: *backend-image
+  scenario-db-secrets:
+    image: *backend-image
+  # NB-076, NB-060: the one-shot services of the content repository's volume.
+  content-volumes:
+    image: *backend-image
+  content-repo:
+    image: *backend-image
+  # FT-060 (opt-in, KNOTS_OPENBAO=full in the env file): OpenBao keeps its pinned image and
+  # publishes no port; only its bootstrap runs on this stack's backend image.
+  openbao-bootstrap:
+    image: *backend-image
+  mock-world:
+    image: *backend-image
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_MOCK_WORLD:-18010}:8010"
+  api:
+    image: *backend-image
+    environment:
+      VIBESOAR_AUTH_WEB_BASE_URL: http://127.0.0.1:${E2E_PORT_WEB:-14173}
+      VIBESOAR_OIDC_POST_LOGOUT_REDIRECT_URI: http://127.0.0.1:${E2E_PORT_WEB:-14173}/
+      VIBESOAR_OIDC_ISSUER: http://127.0.0.1:${E2E_PORT_KEYCLOAK:-18080}/realms/vibesoar
+      VIBESOAR_OIDC_REDIRECT_URI: http://127.0.0.1:${E2E_PORT_API:-18000}/api/v1/auth/callback
+    depends_on:
+      keycloak-isolated:
+        condition: service_completed_successfully
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_API:-18000}:8000"
+  worker:
+    # KNOTS_WORKER_VARIANT=-lakehouse for the lakehouse steps of e2e/tests/08-layers.spec.ts.
+    image: vibesoar-backend:${E2E_IMAGE_TAG:-e2e}${KNOTS_WORKER_VARIANT:-}
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_WORKER:-18001}:8001"
+  activity-consumer:
+    image: *backend-image
+  identity-reconciler:
+    image: *backend-image
+  audit-writer:
+    image: *backend-image
+  web:
+    image: vibesoar-web:${E2E_IMAGE_TAG:-e2e}
+    ports: !override
+      - "127.0.0.1:${E2E_PORT_WEB:-14173}:8080"

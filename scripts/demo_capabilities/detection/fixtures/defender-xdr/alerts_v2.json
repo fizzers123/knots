@@ -1,0 +1,39 @@
+{
+  "why": "One page of Defender XDR alerts as the Graph security API answers it, without any KNOTS annotation: the credential theft on LAPTOP-ZH-0412 of SEC-INC-48213 and its C2 connection. The replay test maps each record by Graph's own fields (id, createdDateTime) to an alert; the flow finds the device, the user and the address in the evidence. Synthetic data only.",
+  "value": [
+    {
+      "id": "da-fx-48213-credential-theft",
+      "title": "Credential theft from browser store (synthetic)",
+      "severity": "high",
+      "category": "CredentialAccess",
+      "createdDateTime": "2026-10-28T07:42:00Z",
+      "firstActivityDateTime": "2026-10-28T07:41:12Z",
+      "mitreTechniques": ["T1555.003"],
+      "evidence": [
+        {
+          "@odata.type": "#microsoft.graph.security.deviceEvidence",
+          "deviceDnsName": "laptop-zh-0412.corp.privatbank.example"
+        },
+        {
+          "@odata.type": "#microsoft.graph.security.userEvidence",
+          "userAccount": { "userPrincipalName": "jmeier@privatbank.example" }
+        }
+      ]
+    },
+    {
+      "id": "da-fx-48214-c2-connection",
+      "title": "Connection to a known command and control server (synthetic)",
+      "severity": "high",
+      "category": "CommandAndControl",
+      "createdDateTime": "2026-10-28T07:44:00Z",
+      "firstActivityDateTime": "2026-10-28T07:43:30Z",
+      "evidence": [
+        {
+          "@odata.type": "#microsoft.graph.security.deviceEvidence",
+          "deviceDnsName": "laptop-zh-0412.corp.privatbank.example"
+        },
+        { "@odata.type": "#microsoft.graph.security.ipEvidence", "ipAddress": "203.0.113.47" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "da-scenario-xdr-0002",
+  "status": "new",
+  "severity": "medium",
+  "classification": null,
+  "title": "Suspicious PowerShell command line",
+  "category": "Execution",
+  "serviceSource": "microsoftDefenderForEndpoint",
+  "createdDateTime": "2026-10-28T09:02:00Z",
+  "firstActivityDateTime": "2026-10-28T09:01:30Z",
+  "lastUpdateDateTime": "2026-10-28T09:02:00Z",
+  "mitreTechniques": ["T1059.001"],
+  "evidence": []
+}

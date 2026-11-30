@@ -1,0 +1,18 @@
+# The steps of endpoint.release_isolation of connectors/defender-endpoint/scenarios/unknown-device-refused.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: isolate-unknown-device.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown device is refused, nothing is isolated
+description: >-
+  Why: a mistyped or stale device id must never isolate another machine. Defender refuses
+  the device, the run fails as refused (no retry), and nothing changes.
+steps:
+  - id: look-up-unknown-device
+    query: device
+    params: { deviceId: device:laptop-zh-9999 }
+    expect: { status: refused, worldChanged: false }
+  - id: release-a-device-not-isolated
+    action: endpoint.release_isolation
+    params: { deviceIds: [device:laptop-zh-0388], comment: "SEC-INC-48213: nothing to release" }
+    expect: { status: ok, worldChanged: false }

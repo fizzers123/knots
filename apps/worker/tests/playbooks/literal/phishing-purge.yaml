@@ -1,0 +1,48 @@
+# Phishing campaign: block the sender, purge the mails, revoke sessions of users who clicked.
+id: phishing-purge
+version: 1
+title: Phishing purge
+description: >-
+  Block the sender domain, soft-delete the phishing mails from every mailbox and revoke
+  the sessions of recipients who opened the attachment or link.
+appliesTo: [incident]
+inputs:
+  - name: sender
+    title: Sender address or domain
+    type: string
+  - name: messageIds
+    title: Phishing mails
+    type: entity_ids
+  - name: clickedUsers
+    title: Logins of users who opened it
+    type: string_list
+    required: false
+steps:
+  - id: block-sender
+    type: action
+    title: Block the sender
+    actionId: mail.block_sender
+    params:
+      sender: "{{ inputs.sender }}"
+      note: "{{ ticket.id }}: phishing sender"
+  - id: purge-mail
+    type: action
+    title: Purge the mails from all mailboxes
+    actionId: mail.purge
+    params:
+      messageIds: "{{ inputs.messageIds }}"
+      purgeType: softDelete
+  - id: clicked
+    type: condition
+    title: Somebody opened the mail
+    when:
+      var: inputs.clickedUsers
+      op: not_empty
+    then:
+      - id: revoke-sessions
+        type: action
+        title: Revoke the sessions of those users
+        actionId: entra.revoke_sessions
+        params:
+          userIds: "{{ inputs.clickedUsers }}"
+          reason: "{{ ticket.id }}: opened phishing mail"

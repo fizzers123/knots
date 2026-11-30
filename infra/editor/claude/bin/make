@@ -1,0 +1,11 @@
+#!/bin/sh
+# The KNOTS editor's `make` (NB-075, ADR 0022 E5): the image has no GNU make, and the
+# only target here is nb-test, the one shell command Claude may run (the managed hook).
+#   make nb-test [capability]   the draft's notebook tests, in a copy of the folder
+set -eu
+if [ "${1:-}" != nb-test ] || [ "$#" -gt 2 ]; then
+  echo "make: only 'make nb-test [capability]' is available in the KNOTS editor" >&2
+  exit 2
+fi
+shift
+exec /opt/knots/venv/bin/python -I -m knots_claude.nbtest "$@"

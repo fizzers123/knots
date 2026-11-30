@@ -1,0 +1,98 @@
+# GP-009: the SOC reads every firewall ticket, read only (ADR 0017 section 3, the sample suite).
+suite: soc-firewall-read
+why: GP-009, decision of the user on 2026-11-01 (no security by obscurity)
+people: # synthetic subjects, never real users
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+  l1-internal: { roles: [analyst_l1], teams: [soc-l1], clearance: internal }
+  l2: { roles: [analyst_l2], teams: [soc-l2], clearance: confidential }
+  admin: { roles: [platform_admin], teams: [platform], clearance: internal }
+resources:
+  fw-request:
+    {
+      kind: ticket,
+      type: firewall_request,
+      state: waiting_for_approval,
+      classification: internal,
+      team: network-security,
+    }
+  fw-confidential: { like: fw-request, classification: confidential }
+  fw-change: { like: fw-request, type: firewall_change, state: open }
+  rule-recertification: { like: fw-request, type: rule_recertification, state: open }
+  access-request:
+    { kind: ticket, type: access_request, state: open, classification: internal, team: iam }
+cases:
+  - id: l1-reads-any-fw-request
+    who: l1
+    do: ticket.read
+    on: fw-request
+    expect: allow
+    pinned: true
+    why: the SOC sees every firewall request, whichever team works it (GP-009)
+  - id: l1-watches-fw-request
+    who: l1
+    do: ticket.watch
+    on: fw-request
+    expect: allow
+    why: what the SOC may read it may follow
+  - id: l1-reads-any-fw-change
+    who: l1
+    do: ticket.read
+    on: fw-change
+    expect: allow
+    why: firewall changes are part of the firewall trail the SOC reads (GP-009)
+  - id: l1-reads-any-rule-recertification
+    who: l1
+    do: ticket.read
+    on: rule-recertification
+    expect: allow
+    why: recertifications show who keeps a rule open (GP-009)
+  - id: l1-never-comments
+    who: l1
+    do: ticket.comment
+    on: fw-request
+    expect: deny
+    reason: out_of_scope
+    why: the wider read is read only; Network Security owns the conversation
+  - id: l1-never-edits-a-fw-request
+    who: l1
+    do: ticket.update
+    on: fw-request
+    expect: deny
+    reason: out_of_scope
+    why: the wider read is read only
+  - id: l1-classification-still-applies
+    who: l1-internal
+    do: ticket.read
+    on: fw-confidential
+    expect: deny
+    reason: classification
+    why: GP-009 widens the scope, never the clearance
+  - id: l2-never-approves
+    who: l2
+    do: ticket.decide
+    on: fw-request
+    expect: deny
+    reason: no_rule
+    why: reading a request is not deciding it (four-eyes stays with the approvers)
+  - id: l2-reads-confidential-with-clearance
+    who: l2
+    do: ticket.read
+    on: fw-confidential
+    expect: allow
+    why: analyst_l2 inherits the firewall read of analyst_l1, within clearance
+  - id: identity-requests-keep-the-trail
+    who: l2
+    do: ticket.read
+    on: access-request
+    expect: deny
+    reason: out_of_scope
+    pinned: true
+    why: GP-009 opened firewall tickets only; identity requests stay with IAM
+  - id: admin-no-business-data
+    who: admin
+    do: ticket.read
+    on: fw-request
+    expect: deny
+    reason: no_rule
+    pinned: true
+    why: a platform admin reads no business data (G6)

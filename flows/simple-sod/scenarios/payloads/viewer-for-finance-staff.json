@@ -1,0 +1,7 @@
+{
+  "entitlementId": "payments-viewer",
+  "entitlementKind": "application_role",
+  "riskClass": "low",
+  "holdings": [{ "entitlementId": "gg-zh-finance", "heldSince": "2024-06-03T08:00:00Z" }],
+  "catalogConflicts": []
+}

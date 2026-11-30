@@ -1,0 +1,37 @@
+suite: control-coverage
+why: >-
+  Which KNOTS capabilities and evidence cover each NIS2 Article 21(2) measure, and which
+  measures are out of KNOTS' scope. Removing a capability or evidence query fails a case.
+cases:
+  - { id: nis2-a-out-of-scope, framework: nis2-art21, control: nis2-21-2-a, inScope: false }
+  - id: nis2-b-incident-handling
+    pinned: true
+    framework: nis2-art21
+    control: nis2-21-2-b
+    capabilities: [detection, orchestration, ueba, sandbox, ticketing]
+    evidenceQueries: [incidents-handled-90d, incidents-resolved-90d, threat-hunts-90d]
+  - { id: nis2-c-out-of-scope, framework: nis2-art21, control: nis2-21-2-c, inScope: false }
+  - { id: nis2-d-out-of-scope, framework: nis2-art21, control: nis2-21-2-d, inScope: false }
+  - id: nis2-e-vulnerability-handling
+    framework: nis2-art21
+    control: nis2-21-2-e
+    capabilities: [detection, ticketing]
+    evidenceQueries: [vulnerabilities-open]
+  - id: nis2-f-effectiveness-reviews
+    framework: nis2-art21
+    control: nis2-21-2-f
+    capabilities: [firewall_policy, identity, ticketing]
+    evidenceQueries: [rule-recertifications-365d, access-reviews-365d]
+  - { id: nis2-g-out-of-scope, framework: nis2-art21, control: nis2-21-2-g, inScope: false }
+  - { id: nis2-h-out-of-scope, framework: nis2-art21, control: nis2-21-2-h, inScope: false }
+  - id: nis2-i-access-control
+    pinned: true
+    framework: nis2-art21
+    control: nis2-21-2-i
+    capabilities: [identity, firewall_policy]
+    evidenceQueries: [joiners-movers-leavers-90d, access-requests-90d, firewall-changes-90d]
+  - id: nis2-j-multi-factor-authentication
+    framework: nis2-art21
+    control: nis2-21-2-j
+    capabilities: [identity]
+    evidenceQueries: [access-requests-90d]

@@ -1,0 +1,16 @@
+# Decision scenario (AN-032), synthetic data only.
+name: A revoked CTI indicator raises nothing
+description: >-
+  Demo version 2, but the source revoked the indicator (cti.cti-mock active false): the
+  same connection fires no CTI rule (ADR 0030 Q8, revoked follows the source).
+decisionInputs:
+  - subject: signal:defender-endpoint:mde-evt-00004
+    contextRef: payloads/cti-c2-connection.json
+lookupsRef: payloads/cti-lookups-revoked.json
+parameters:
+  cti_rule: { enabled: true, highFromConfidence: 80 } # demo version 2's cti.yaml
+expect:
+  decisions:
+    - id: revoked-stays-quiet
+      subject: signal:defender-endpoint:mde-evt-00004
+      noDetections: true

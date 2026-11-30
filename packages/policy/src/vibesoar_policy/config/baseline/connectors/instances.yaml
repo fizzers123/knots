@@ -1,0 +1,97 @@
+# KNOTS connector instances, domain connectors, schema 1 (FT-061, ADR 0017 CF-053,
+# ADR 0018 K9). Where each content connector runs, and which secret REFERENCE each slot
+# of its definition maps to: never a value (CON1). The secrets provider of the
+# deployment (VIBESOAR_SECRETS_PROVIDER: file, vault or azure-key-vault) resolves a
+# reference on every call.
+#
+# Version 1 is the instance every product had from the environment, without a change:
+# the mock world (the deployment endpoint mock-world, VIBESOAR_MOCK_WORLD_URL), tenant
+# prod, slot api-token -> <id>/api-token, and the OAuth clients of the lakehouse and
+# Exabeam.
+# cyberark, entra-pim and the staff portal stay code connectors (K3): no instance.
+# A new instance or a new endpoint needs the owner approval (the impact report marks it
+# wider); a real product is an https URL: endpoint: { url: https://api.product.example }.
+schemaVersion: 1
+instances:
+  active-directory:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: active-directory/api-token }
+  anyrun:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: anyrun/api-token }
+  citrix:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: citrix/api-token }
+  databricks-lakehouse:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: databricks-lakehouse/api-token }
+    # OAuth M2M (LY-030, LY-032): the hunting views' service principal; the slot
+    # is its client secret
+    oauth: { tokenPath: /databricks/oidc/v1/token, clientId: sp-knots-hunter, scope: all-apis }
+  defender-endpoint:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-endpoint/api-token }
+  defender-office:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-office/api-token }
+  defender-xdr:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: defender-xdr/api-token }
+  dlp-gateway:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: dlp-gateway/api-token }
+  entra-id:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: entra-id/api-token }
+  entra-id-protection:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: entra-id-protection/api-token }
+  exabeam:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: exabeam/api-token }
+    # FT-021: Exabeam's API key is the OAuth client (knots-ueba-reader); its token route takes
+    # the grant as JSON, as Exabeam documents POST /auth/v1/token; the slot is the secret
+    oauth: { tokenPath: /exabeam/auth/v1/token, clientId: knots-ueba-reader, grantEncoding: json }
+  fortianalyzer:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortianalyzer/api-token }
+  fortigate:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortigate/api-token }
+  fortinac:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: fortinac/api-token }
+  report-phishing:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: report-phishing/api-token }
+  sentinel:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: sentinel/api-token }
+  servicenow-cmdb:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: servicenow-cmdb/api-token }
+  tenable:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: tenable/api-token }
+  threat-intel:
+    endpoint: { deployment: mock-world }
+    tenant: prod
+    secrets: { api-token: threat-intel/api-token }

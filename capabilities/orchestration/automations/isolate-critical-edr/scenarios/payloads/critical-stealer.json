@@ -1,0 +1,34 @@
+{
+  "id": "da-scenario-xdr-0100",
+  "providerAlertId": "scenario-provider-0001",
+  "incidentId": "90001",
+  "status": "new",
+  "severity": "critical",
+  "classification": null,
+  "title": "Credential stealer contacted a command and control server",
+  "category": "CredentialAccess",
+  "serviceSource": "microsoftDefenderForEndpoint",
+  "detectionSource": "customTi",
+  "createdDateTime": "2026-10-28T09:01:00Z",
+  "firstActivityDateTime": "2026-10-28T09:00:30Z",
+  "lastUpdateDateTime": "2026-10-28T09:01:00Z",
+  "mitreTechniques": ["T1555.003", "T1071.001"],
+  "evidence": [
+    {
+      "@odata.type": "#microsoft.graph.security.deviceEvidence",
+      "deviceDnsName": "LAPTOP-ZH-0412.corp.privatbank.example"
+    },
+    {
+      "@odata.type": "#microsoft.graph.security.userEvidence",
+      "userAccount": {
+        "accountName": "rkeller",
+        "domainName": "PRIVATBANK",
+        "userPrincipalName": "rkeller@privatbank.example"
+      }
+    },
+    {
+      "@odata.type": "#microsoft.graph.security.ipEvidence",
+      "ipAddress": "203.0.113.47"
+    }
+  ]
+}

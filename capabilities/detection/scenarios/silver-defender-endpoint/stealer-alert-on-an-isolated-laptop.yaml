@@ -1,0 +1,25 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A stealer alert and the isolated laptop become Silver records
+description: >-
+  Why: correlation and the device section read what the detection poll and the device
+  readers keep. The alert becomes an endpoint alert with its severity and host, the
+  machine an endpoint device with its isolation and its logged-on user.
+silverInputs:
+  - { request: alerts, payloadRef: payloads/stealer-alert.json }
+  - { request: machines, payloadRef: payloads/isolated-laptop.json }
+expect:
+  records:
+    - id: the-alert
+      dataset: silver.endpoint_alerts
+      fields: { externalId: da-scn-0001, severity: high, category: credentialaccess }
+    - id: the-event
+      dataset: silver.events
+      fields: { eventId: da-scn-0001, kind: alert }
+    - id: the-device
+      dataset: silver.endpoint_devices
+      fields: { deviceId: "device:laptop-zh-0412", isolated: true, riskScore: High }
+    - id: the-inventory-item
+      dataset: silver.inventory
+      fields: { entityId: "device:laptop-zh-0412" }
+  rejected:
+    - { id: nothing-rejected, reason: schema, count: 0 }

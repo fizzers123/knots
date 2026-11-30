@@ -1,0 +1,6 @@
+# KNOTS capability folder (ADR 0021 section 2, ND14): orchestration has no sources and no
+# data notebooks (ADR 0021 section 1); its folder holds the automation rules' scenarios
+# (automations/<rule>/scenarios/, NB-030). The rules themselves stay KNOTS code.
+schemaVersion: 1
+capability: orchestration
+ownerGroupId: ciso-office

@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: KNOTS reads one object of a TAXII collection by its id, at the instance's API root
+description: >-
+  Why: a sighting is published only once a read-back finds it (ADR 0030 CT6, AN-034):
+  cti.object asks the collection for one id (match[id]) with the reading account. At the
+  mock world's OpenCTI-like API root (AN-038, a root-relative version) the C2 indicator of
+  SEC-INC-48213 is served under the platform's own id and found by it; an id the
+  collection does not hold is not; a read never changes the server.
+steps:
+  - id: the-c2-indicator
+    query: object
+    params:
+      collectionId: 95083b28-7c43-5b36-9a9e-2efb294bea46
+      objectId: indicator--0c7c5836-2e38-5803-8a6c-c26906617b21
+    expect: { count: 1, worldChanged: false }
+  - id: an-id-it-does-not-hold
+    query: object
+    params:
+      collectionId: 95083b28-7c43-5b36-9a9e-2efb294bea46
+      objectId: sighting--7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e
+    expect: { count: 0, worldChanged: false }

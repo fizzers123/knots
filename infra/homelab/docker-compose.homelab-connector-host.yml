@@ -1,0 +1,12 @@
+# AN-037: one host entry for an internal product whose LAN name has no DNS record that
+# Docker's resolver reaches (docs/homelab.md section 13). scripts/homelab/lib.sh adds this
+# file when infra/homelab/.env.homelab has KNOTS_CONNECTOR_HOST: "<name>=<address>", one
+# exact name (no wildcard) that is also on KNOTS_CONNECTOR_EGRESS_ALLOWLIST, checked by
+# make homelab-init. A real DNS record (an A record) is the better way; this is the fallback.
+services:
+  api:
+    extra_hosts:
+      - ${KNOTS_CONNECTOR_HOST:?run make homelab-init}
+  worker:
+    extra_hosts:
+      - ${KNOTS_CONNECTOR_HOST:?run make homelab-init}

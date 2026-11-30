@@ -1,0 +1,348 @@
+/* The top bar (RD-003): face colour with a bevel line, the green KNOTS plate, sunken
+   search, raised buttons. No window controls: it is the app's bar, not a window. */
+.topBar {
+  grid-area: topbar;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  height: var(--layout-topbar-height);
+  padding: 0 0.625rem;
+  border-bottom: 1px solid var(--color-bevel-darker);
+  background: var(--color-face);
+  box-shadow: inset 0 1px 0 var(--color-bevel-light);
+}
+
+/* The raised look of every top bar button (the bevel of src/styles' bevelButton). */
+.menuButton,
+.avatar,
+.panelButton {
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+  box-shadow:
+    inset 1px 1px 0 var(--color-bevel-light-inner),
+    inset -1px -1px 0 var(--color-bevel-dark);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.menuButton:active,
+.menuButton[aria-expanded="true"],
+.avatar:active,
+.avatar[aria-expanded="true"] {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+}
+
+.menuButton {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.menuButton svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The title plate: the knot and "KNOTS" on the solid KNOTS green (ADR 0020 U1, U6). */
+.plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-titlebar-active);
+  color: var(--color-on-titlebar-active);
+  font: var(--font-weight-heavy) 0.95rem / 1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.plate:hover {
+  color: var(--color-on-titlebar-active);
+}
+
+.plate:focus-visible {
+  outline-offset: 2px;
+}
+
+.mark {
+  flex: none;
+  width: 1.875rem;
+  height: 0.9375rem;
+}
+
+.environment {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.environment:empty {
+  display: none;
+}
+
+/* The palette's field (RD-010 fills the slot): looks like the sunken search field. */
+.paletteField {
+  display: flex;
+  position: relative;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  max-width: 40rem;
+  height: 2rem;
+  padding: 0 4rem 0 0.625rem;
+  border: 1px solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  background: var(--color-raised);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: text;
+}
+
+.paletteIcon {
+  flex: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.paletteText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* New ▾ and the user menu open a panel below their button. */
+.popover {
+  position: relative;
+  flex: none;
+}
+
+.newButton {
+  height: 2rem;
+}
+
+.plus {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.caret {
+  width: 0.5625rem;
+  height: 0.375rem;
+}
+
+/* Working as keeps its width; the search field gives way first. */
+.role {
+  display: flex;
+  flex: none;
+}
+
+.avatar {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 0;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: var(--font-weight-bold) 0.72rem / 1 var(--font-mono);
+}
+
+/* The initials are decorative: the button's name says whose menu it is. */
+.avatar::before {
+  content: attr(data-initials);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  z-index: var(--z-popover);
+  display: grid;
+  gap: var(--space-1);
+  min-width: 15rem;
+  padding: var(--space-2);
+  border: 1px solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  background: var(--color-face);
+  box-shadow:
+    inset 1px 1px 0 var(--color-bevel-light-inner),
+    inset -1px -1px 0 var(--color-bevel-dark),
+    var(--shadow-md);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panelEnd {
+  right: 0;
+  left: auto;
+}
+
+.panelList {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panelLink {
+  display: block;
+  padding: 0.375rem var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  text-decoration: none;
+}
+
+.panelLink:hover {
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.separator {
+  margin: var(--space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--color-bevel-dark);
+  border-bottom: 1px solid var(--color-bevel-light);
+}
+
+.signedIn {
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-bevel-dark);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.panelButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0.3125rem 0.75rem;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+}
+
+.panelButton:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.kbd {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-raised);
+  font: var(--font-weight-semibold) 0.72rem / 1 var(--font-mono);
+}
+
+/* The theme select, inside the user menu. */
+.theme {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+}
+
+.themeLabel {
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.select {
+  height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid;
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  border-radius: 0;
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 63.99rem) {
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+/* Phones: everything stays on the bar. The plate shows the knot only, New only its +,
+   and the environment badge gives way (the drawer and the menus keep every control). */
+@media (max-width: 40rem) {
+  .topBar {
+    gap: 0.375rem;
+    padding: 0 var(--space-2);
+  }
+
+  .plate {
+    padding: 0.25rem 0.375rem;
+  }
+
+  .environment {
+    display: none;
+  }
+
+  .brandText,
+  .newLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .caret {
+    display: none;
+  }
+
+  .newButton {
+    padding-inline: 0.5rem;
+  }
+
+  .paletteField {
+    flex-basis: 0;
+    padding-right: 0.5rem;
+  }
+
+  .panel {
+    position: fixed;
+    top: calc(var(--layout-topbar-height) + 0.25rem);
+    right: var(--space-2);
+    left: var(--space-2);
+    min-width: 0;
+  }
+}

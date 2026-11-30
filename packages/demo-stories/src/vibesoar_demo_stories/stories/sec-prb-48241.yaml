@@ -1,0 +1,44 @@
+# SEC-PRB-48241: Rule #88 still open to all office clients: FSSO never went live
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-prb-48241
+summary: "Problem: rule #88 still open to all office clients because FSSO never went live."
+ticket:
+  id: SEC-PRB-48241
+  type: problem
+  title: "Rule #88 still open to all office clients: FSSO never went live"
+  priority: high
+  classification: internal
+  team: network-security
+  parentId: SEC-INC-48213
+  requester: rkeller
+  descriptionMd: FW-REQ-31402 approved SMB to FS-ZH01 for Finance staff only. The rule was opened
+    to `Office-Clients-Net` *until FSSO is live* (FW-CHG-18877). The narrowing in FW-CHG-20231 was
+    rejected in 2023 because FSSO was postponed, and nobody reopened it. Find every rule with the
+    same pattern.
+creation:
+  by: operator
+  actor: rkeller
+stage: open
+requires:
+  - sec-inc-48213
+sections:
+  - network
+steps:
+  - action: create
+    actor: rkeller
+    type: problem
+    title: "Rule #88 still open to all office clients: FSSO never went live"
+    priority: high
+    classification: internal
+    team: network-security
+    parentId: SEC-INC-48213
+    requester: rkeller
+    entityRef: firewall_rule:fw-zh-01-88
+    descriptionMd: "FW-REQ-31402 approved SMB to FS-ZH01 for Finance staff only. The rule was opened
+      to `Office-Clients-Net` *until FSSO is live* (FW-CHG-18877). The narrowing in FW-CHG-20231 was
+      rejected in 2023 because FSSO was postponed, and nobody reopened it. Find every rule with the
+      same pattern.
+
+
+      - **Entities:** `device:laptop-zh-0412`, `device:fs-zh01`"

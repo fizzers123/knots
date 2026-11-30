@@ -1,0 +1,9 @@
+{
+  "id": "0d78c3f1-6a2e-4b7d-9e15-3c8a00000078",
+  "accountEnabled": true,
+  "@knots.entity": {
+    "entityId": "user:nb036noupn",
+    "kind": "user",
+    "displayName": "No UPN"
+  }
+}

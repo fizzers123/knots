@@ -1,0 +1,51 @@
+{
+  "sourceId": "fortigate",
+  "entityId": "firewall_rule:fw-zh-01-9003",
+  "kind": "firewall_rule",
+  "displayName": "fw-zh-01 #9003",
+  "attributes": {
+    "policyid": 9003,
+    "name": "Office-Clients-to-Srv-Finance-SMB",
+    "srcintf": [
+      {
+        "name": "Office-Clients"
+      }
+    ],
+    "dstintf": [
+      {
+        "name": "Srv-Finance"
+      }
+    ],
+    "srcaddr": [
+      {
+        "name": "Office-Clients-Net"
+      }
+    ],
+    "dstaddr": [
+      {
+        "name": "FS-ZH01"
+      }
+    ],
+    "service": [
+      {
+        "name": "SMB"
+      }
+    ],
+    "action": "allow",
+    "status": "enable",
+    "logtraffic": "all",
+    "comments": "FW-REQ-31402: Finance only. Opened to all clients until FSSO is live.",
+    "provenance": {
+      "requestTicketId": "FW-REQ-31402",
+      "businessOwnerId": "rhuber",
+      "technicalOwnerGroupId": "network-security",
+      "reason": "Finance staff need SMB access to FS-ZH01.",
+      "createdAt": "2022-03-14T09:12:00Z"
+    },
+    "hitCount": 48917,
+    "lastHit": null,
+    "firewall": "fw-zh-01"
+  },
+  "observedAt": "2026-10-28T09:00:00+00:00",
+  "position": 5
+}

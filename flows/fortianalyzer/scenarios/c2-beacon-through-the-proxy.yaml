@@ -1,0 +1,17 @@
+name: A critical IPS hit on the C2 address goes to SOC L2
+description: >-
+  FortiGate's IPS sees the credential stealer's beacon from the proxy to 203.0.113.47.
+  The critical alert names both addresses and opens a critical incident, routed to SOC L2.
+inputs:
+  - product: fortianalyzer
+    kind: alert
+    payloadRef: payloads/c2-beacon.json
+    offsetSeconds: 60
+expect:
+  signals:
+    - id: ips-alert
+      kind: alert
+      severity: critical
+      entityRefs: [ip:198.51.100.10, ip:203.0.113.47]
+      titlePattern: "^Backdoor.VaultLeech C2 beacon from 198.51.100.10 \\(ips\\)$"
+  workItem: { id: incident, type: incident, priority: critical, assignmentGroupId: soc-l2 }

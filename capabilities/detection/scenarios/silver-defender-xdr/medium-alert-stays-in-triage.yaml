@@ -1,0 +1,25 @@
+name: A medium alert without evidence stays a signal, a broken alert is rejected
+description: >-
+  Edge cases: a medium Defender XDR alert without evidence is stored as a signal for
+  triage but opens no incident; an alert with a severity the product never sends is
+  rejected at the flow and never becomes a signal.
+inputs:
+  - product: defender-xdr
+    kind: alert
+    payloadRef: payloads/medium-no-evidence.json
+    offsetSeconds: 120
+  - product: defender-xdr
+    kind: alert
+    payloadRef: payloads/broken-severity.json
+    offsetSeconds: 180
+expect:
+  signals:
+    - id: medium-alert
+      kind: alert
+      severity: medium
+      titlePattern: "^Suspicious PowerShell command line$"
+    - id: no-broken-signal
+      kind: alert
+      titlePattern: "^Broken alert"
+      count: 0
+  workItem: { id: no-incident, none: true }

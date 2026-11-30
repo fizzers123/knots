@@ -1,0 +1,13 @@
+# Silver scenario (NB-036), synthetic data only.
+name: A logged-off session that does not say when it ended is rejected
+description: >-
+  Why: an ended session, and only an ended session, has an end; the contract refuses
+  anything else, the event stays.
+silverInputs:
+  - { request: sessions_events, payloadRef: payloads/logoff-without-end.json }
+expect:
+  records:
+    - { id: no-session, dataset: silver.vdi_sessions, count: 0 }
+    - { id: still-an-event, dataset: silver.events, fields: { eventId: ctx-scn-0002 } }
+  rejected:
+    - { id: the-session, reason: contract }

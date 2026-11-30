@@ -1,0 +1,16 @@
+name: An unreadable traffic log fails closed
+description: >-
+  The same narrowing of rule #88, but the traffic log could not be read when KNOTS built
+  the request: the impact of the change is unknown, so the assessment is unknown with
+  risk high (fail closed). The proposal itself is never blocked.
+decisionInputs:
+  - subject: ticket:FW-CHG-48232
+    contextRef: payloads/narrow-rule-88-usage-unreadable.json
+lookupsRef: payloads/rulebase-fw-zh-01.json
+expect:
+  decisions:
+    - id: unknown-usage-is-high
+      subject: ticket:FW-CHG-48232
+      verdict: unknown
+      riskClass: high
+      findingKinds: [usage_unknown]

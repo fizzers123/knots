@@ -1,0 +1,7 @@
+{
+  "entitlementId": "payments-release",
+  "entitlementKind": "application_role",
+  "riskClass": "high",
+  "holdings": [{ "entitlementId": "payments-entry", "heldSince": null }],
+  "catalogConflicts": ["gg-zh-client-advisory", "payments-entry"]
+}

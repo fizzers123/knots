@@ -1,0 +1,59 @@
+# KNOTS approval steps, domain rbac, schema 1. The demo's analyst version (rbac demo
+# version 3; AN-010, AN-020, AN-026; ADR 0028 PD7, ADR 0029).
+# Steps run in order. Requester, creator and the person a request is for never approve,
+# one person fills at most one step, one rejection ends it: code, not here (G4). The
+# floors are code too: medium 1, high 1, critical 2 with the last an approver; firewall
+# request and change 2 with the data owner, access request 2, leaver 0, every other
+# approvable type 1. Platform changes always need a second platform admin (G5).
+schemaVersion: 1
+roleSets:
+  approver: [approver]
+  senior: [analyst_l2, incident_responder, soc_lead, approver]
+  responder_or_approver: [incident_responder, approver]
+actionRuns: # by the action's risk class
+  low: []
+  medium: [{ roles: senior }]
+  high: [{ roles: responder_or_approver }]
+  critical: [{ roles: responder_or_approver }, { roles: approver }]
+  blastRadiusStep: { roles: responder_or_approver } # always added over the limit (NFR-16)
+requests: # scope: any | assignment_group | data_owner (assigned only in routed)
+  firewall_request:
+    [{ roles: approver, scope: data_owner }, { roles: approver, scope: assignment_group }]
+  firewall_change:
+    [{ roles: approver, scope: data_owner }, { roles: approver, scope: assignment_group }]
+  rule_recertification: [{ roles: approver, scope: data_owner }]
+  access_request: [{ roles: approver, scope: data_owner }, { roles: approver }]
+  joiner: [{ roles: approver }]
+  mover: [{ roles: approver, scope: data_owner }]
+  leaver: [] # only removes access
+  access_review: [{ roles: approver, scope: data_owner }]
+  service_request: [{ roles: approver }]
+  security_exception: [{ roles: approver }] # a risk acceptance, decided while assessing
+routed: # when routing assigned every step to a distinct person (ADR 0012)
+  access_request:
+    - { roles: [employee, approver], scope: assigned } # line manager
+    - { roles: [employee, approver], scope: assigned } # service owner
+accessSession: [{ roles: approver }] # JIT access that is not auto-approved
+reclassifyDowngrade: [{ roles: approver, scope: data_owner }]
+groupBoundApprovers: [dpo-ch, dpo-eu] # their approvers decide only the group steps naming them
+breaches: # per controller of config/privacy (ADR 0028 PD3, PD7): the controller's DPO team
+  example-privatbank-ag:
+    assessment: [{ roles: approver, scope: group, group: dpo-ch }] # the sign-off, risk included
+    draft: [{ roles: approver, scope: group, group: dpo-ch }] # an authority notification
+    notice: [{ roles: approver, scope: group, group: dpo-ch }] # a data-subject notice
+  eu-subsidiary:
+    assessment: [{ roles: approver, scope: group, group: dpo-eu }]
+    draft: [{ roles: approver, scope: group, group: dpo-eu }]
+    notice: [{ roles: approver, scope: group, group: dpo-eu }]
+insider: # ADR 0029: the steps of an insider case; two distinct people, never the requester,
+  # the opener or a named reader, one rejection ends it (code, insider.may_decide_case_step)
+  reveal: # IR5: HR, then Legal
+    - { roles: [hr_case_officer], scope: group, group: hr-er }
+    - { roles: [legal_counsel], scope: group, group: legal }
+  collection: [{ roles: [legal_counsel], scope: group, group: legal }] # IRG6
+  extension: [{ roles: [legal_counsel], scope: group, group: legal }] # IR6
+  start: [{ roles: [legal_counsel], scope: group, group: legal }] # IR2, AN-044: whistleblowing
+legalHolds: # ADR 0029 IR7: a second counsel. A bank may name its DPO instead (a bound group):
+  # release: [{ roles: [approver], scope: group, group: dpo-ch }], with legal_hold.release_decide
+  # for approver in roles.yaml. Not the demo's choice.
+  release: [{ roles: [legal_counsel], scope: group, group: legal }]

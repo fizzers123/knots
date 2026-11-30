@@ -1,0 +1,64 @@
+{
+  "domain": "insider",
+  "guardrails": {
+    "collection": {
+      "maxWindowDays": 90
+    },
+    "dpiaReference": "DPIA-2026-007 (demo)",
+    "employeeNoticeReference": "MON-REG-2026-02 (demo)",
+    "legalEntities": {
+      "eu-subsidiary": {
+        "country": "LU",
+        "name": "Example Privatbank (Europe) S.A.",
+        "notes": "ADR 0029 IR8: \"a production use for an EU subsidiary needs that country's check first, under the GDPR Art. 88 national rules (in Germany, for example, a works agreement under \u00a787(1) Nr. 6 BetrVG). The demo applies the Swiss rules to LU by the user's decision; the Luxembourg rules are not verified.\"",
+        "rules": "CH"
+      },
+      "example-privatbank-ag": {
+        "country": "CH",
+        "name": "Example Privatbank AG",
+        "notes": null,
+        "rules": "CH"
+      }
+    },
+    "notes": "Demo data of Example Privatbank AG and its EU subsidiary (ADR 0029). ADR 0029 IR6: \"The values are the bank's choice; ours are demo values, validated: false.\"",
+    "retention": {
+      "noFindingDays": 30,
+      "referredHrYears": 2
+    },
+    "reveal": {
+      "defaultDays": 14,
+      "maxDays": 30,
+      "maxReaders": 4
+    },
+    "review": {
+      "maxCaseDays": 365,
+      "maxExtensionDays": 30,
+      "periodDays": 30
+    },
+    "schemaVersion": 1,
+    "triggerKinds": {
+      "dlp_incident": {
+        "enabled": true,
+        "notes": null
+      },
+      "hr_referral": {
+        "enabled": true,
+        "notes": null
+      },
+      "legal_request": {
+        "enabled": true,
+        "notes": null
+      },
+      "security_incident": {
+        "enabled": true,
+        "notes": null
+      },
+      "whistleblowing_report": {
+        "enabled": true,
+        "notes": null
+      }
+    },
+    "validated": false
+  },
+  "schemaVersion": 1
+}

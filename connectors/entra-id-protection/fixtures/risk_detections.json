@@ -1,0 +1,15 @@
+{
+  "why": "One page of Entra ID Protection risk detections: the attacker's sign-in of SEC-INC-48213. The replay test maps it to an event; synthetic data only.",
+  "value": [
+    {
+      "@knots.event": {
+        "id": "idp-fx-0001",
+        "kind": "alert",
+        "occurredAt": "2026-10-28T08:31:00Z",
+        "entityIds": ["user:jmeier", "ip:203.0.113.88"]
+      },
+      "riskEventType": "unfamiliarFeatures",
+      "riskLevel": "high"
+    }
+  ]
+}

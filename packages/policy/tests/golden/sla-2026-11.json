@@ -1,0 +1,254 @@
+{
+  "assignments": {
+    "access_request": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "access_review": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "finding": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "firewall_change": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "firewall_request": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "incident": {
+      "critical": "incident-critical",
+      "high": "incident-high",
+      "low": "incident-low",
+      "medium": "incident-medium"
+    },
+    "joiner": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "leaver": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "mover": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "problem": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "rule_recertification": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "security_exception": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "security_report": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "service_request": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "threat_advisory": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "threat_hunt": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    },
+    "vulnerability": {
+      "critical": null,
+      "high": "request-high",
+      "low": "request-low",
+      "medium": "request-medium"
+    }
+  },
+  "hostDays": {
+    "DEV": {
+      "tier0": 90,
+      "tier1": 90,
+      "tier2": 90,
+      "tier3": 90
+    },
+    "PROD": {
+      "tier0": 7,
+      "tier1": 14,
+      "tier2": 30,
+      "tier3": 60
+    },
+    "TEST": {
+      "tier0": 30,
+      "tier1": 45,
+      "tier2": 60,
+      "tier3": 90
+    }
+  },
+  "policies": {
+    "incident-critical": {
+      "name": "Incident critical",
+      "pauseStates": [],
+      "priority": "critical",
+      "targets": [
+        {
+          "businessHours": false,
+          "minutes": 30,
+          "name": "containment"
+        },
+        {
+          "businessHours": false,
+          "minutes": 60,
+          "name": "analyst-review"
+        },
+        {
+          "businessHours": false,
+          "minutes": 1440,
+          "name": "resolution"
+        }
+      ]
+    },
+    "incident-high": {
+      "name": "Incident high",
+      "pauseStates": [],
+      "priority": "high",
+      "targets": [
+        {
+          "businessHours": false,
+          "minutes": 60,
+          "name": "containment"
+        },
+        {
+          "businessHours": false,
+          "minutes": 240,
+          "name": "analyst-review"
+        },
+        {
+          "businessHours": true,
+          "minutes": 4320,
+          "name": "resolution"
+        }
+      ]
+    },
+    "incident-low": {
+      "name": "Incident low",
+      "pauseStates": [],
+      "priority": "low",
+      "targets": [
+        {
+          "businessHours": false,
+          "minutes": 1440,
+          "name": "containment"
+        },
+        {
+          "businessHours": true,
+          "minutes": 14400,
+          "name": "resolution"
+        }
+      ]
+    },
+    "incident-medium": {
+      "name": "Incident medium",
+      "pauseStates": [],
+      "priority": "medium",
+      "targets": [
+        {
+          "businessHours": false,
+          "minutes": 240,
+          "name": "containment"
+        },
+        {
+          "businessHours": false,
+          "minutes": 480,
+          "name": "analyst-review"
+        },
+        {
+          "businessHours": true,
+          "minutes": 7200,
+          "name": "resolution"
+        }
+      ]
+    },
+    "request-high": {
+      "name": "Requests and tasks high",
+      "pauseStates": [],
+      "priority": "high",
+      "targets": [
+        {
+          "businessHours": true,
+          "minutes": 2880,
+          "name": "resolution"
+        }
+      ]
+    },
+    "request-low": {
+      "name": "Requests and tasks low",
+      "pauseStates": [],
+      "priority": "low",
+      "targets": [
+        {
+          "businessHours": true,
+          "minutes": 14400,
+          "name": "resolution"
+        }
+      ]
+    },
+    "request-medium": {
+      "name": "Requests and tasks medium",
+      "pauseStates": [],
+      "priority": "medium",
+      "targets": [
+        {
+          "businessHours": true,
+          "minutes": 7200,
+          "name": "resolution"
+        }
+      ]
+    }
+  },
+  "schemaVersion": 1,
+  "severityDays": {
+    "critical": 7,
+    "high": 14,
+    "low": 90,
+    "medium": 30
+  }
+}

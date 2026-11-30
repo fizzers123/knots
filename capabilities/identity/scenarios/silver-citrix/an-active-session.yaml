@@ -1,0 +1,20 @@
+# Silver scenario (NB-036), synthetic data only.
+name: An active desktop session of the infected laptop's user
+description: >-
+  Why: identity's sessions show who works on which desktop from which client; logging the
+  session off is an action on that user.
+silverInputs:
+  - { request: sessions_events, payloadRef: payloads/active-session.json }
+expect:
+  records:
+    - id: the-session
+      dataset: silver.vdi_sessions
+      fields:
+        sessionId: e1c4a7f2-5b8d-4e3a-9f60-2d7c1b4e8a95
+        userId: "user:jmeier"
+        hostId: "device:ctx-zh-vda-07"
+        clientDeviceId: "device:laptop-zh-0412"
+        clientIpId: "ip:192.0.2.45"
+        state: active
+        endedAt: null
+    - { id: the-event, dataset: silver.events, fields: { eventId: ctx-scn-0001 } }

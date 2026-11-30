@@ -1,0 +1,85 @@
+# Canary items (GAPS G3, guardrail G8): read only, and only for SOC leads and auditors.
+suite: canary-items
+why: a rule must never hide or freeze a real incident; canaries prove detection end to end
+people: # synthetic subjects, never real users
+  lead: { roles: [soc_lead], teams: [soc-leads], clearance: confidential }
+  auditor: { roles: [auditor], clearance: confidential }
+  l1: { roles: [analyst_l1], teams: [soc-l1], clearance: confidential }
+  approver: { roles: [approver], clearance: confidential }
+  admin: { roles: [platform_admin], clearance: internal }
+resources:
+  canary-incident:
+    {
+      kind: ticket,
+      type: incident,
+      state: new,
+      classification: internal,
+      team: soc-l1,
+      assignee: l1,
+      canary: true,
+    }
+  canary-request:
+    {
+      kind: ticket,
+      type: service_request,
+      state: waiting_for_approval,
+      team: service-desk,
+      canary: true,
+    }
+cases:
+  - id: soc-lead-reads-a-canary
+    who: lead
+    do: ticket.read
+    on: canary-incident
+    expect: allow
+    why: SOC leads watch the canaries
+  - id: auditor-reads-a-canary
+    who: auditor
+    do: ticket.read
+    on: canary-incident
+    expect: allow
+    why: internal audit checks the canaries
+  - id: analyst-never-sees-a-canary
+    who: l1
+    do: ticket.read
+    on: canary-incident
+    expect: deny
+    reason: no_rule
+    why: not through team, assignment or involvement (knots-canary has no members)
+  - id: soc-lead-never-comments-a-canary
+    who: lead
+    do: ticket.comment
+    on: canary-incident
+    expect: deny
+    reason: test_item_read_only
+    pinned: true
+    why: a canary is read only for everyone; KNOTS closes it
+  - id: soc-lead-never-moves-a-canary
+    who: lead
+    do: ticket.transition
+    on: canary-incident
+    expect: deny
+    reason: test_item_read_only
+    pinned: true
+    why: nobody can freeze or close a canary by hand
+  - id: assignee-never-edits-a-canary
+    who: l1
+    do: ticket.update
+    on: canary-incident
+    expect: deny
+    reason: test_item_read_only
+    why: read only even for the assignee
+  - id: approver-never-decides-a-canary
+    who: approver
+    do: ticket.decide
+    on: canary-request
+    expect: deny
+    reason: test_item_read_only
+    why: no decision on a canary item
+  - id: admin-never-sees-a-canary-item
+    who: admin
+    do: ticket.read
+    on: canary-incident
+    expect: deny
+    reason: no_rule
+    why: a canary item is still business data for a platform admin (G6)

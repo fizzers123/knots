@@ -1,0 +1,59 @@
+# Claude in the editor (NB-075, ADR 0022 E5): the ai-assistant switch, on. A compose overlay
+# of infra/docker-compose.yml, so with the switch off (the default) none of this exists:
+# the editor has its internal network only and no route out at all.
+#
+#   docker compose -f infra/docker-compose.yml -f infra/editor/egress/compose.yml \
+#     --profile full --profile editor up -d
+#
+# What it adds:
+#   egress           the allowlisting proxy (egress_proxy.py, allowlist.toml): CONNECT to
+#                    Anthropic's hosts on 443 only, logs host and byte counts only
+#   editor-egress    internal: the editor and the proxy, nothing else
+#   egress-out       the proxy's own way out; no other service is on it
+#   editor           the switch on (Claude Code loaded, one editor per person) and
+#                    HTTPS_PROXY to the proxy
+#   api              the drafts show the assistant on (AiAssistantStatus)
+services:
+  egress:
+    profiles: ["editor"]
+    restart: unless-stopped
+    image: ${KNOTS_EGRESS_IMAGE:-vibesoar-editor-egress:dev}
+    pull_policy: never
+    user: "10002:10002"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    networks: [editor-egress, egress-out]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import socket; socket.create_connection(('127.0.0.1', 3128), timeout=2).close()
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  editor:
+    environment:
+      KNOTS_EDITOR_AI_ASSISTANT: "on"
+      HTTPS_PROXY: http://egress:3128
+      NO_PROXY: localhost,127.0.0.1,::1
+    networks: [editor, editor-egress]
+    depends_on:
+      egress:
+        condition: service_healthy
+
+  api:
+    environment:
+      VIBESOAR_NOTEBOOK_DRAFTS_AI_ASSISTANT: "on"
+      VIBESOAR_NOTEBOOK_DRAFTS_AI_EGRESS: "true"
+      VIBESOAR_NOTEBOOK_DRAFTS_AI_ORGANISATION_RESTRICTED: ${KNOTS_EDITOR_CLAUDE_ORG_RESTRICTED:-false}
+
+networks:
+  editor-egress:
+    internal: true
+  egress-out: {}

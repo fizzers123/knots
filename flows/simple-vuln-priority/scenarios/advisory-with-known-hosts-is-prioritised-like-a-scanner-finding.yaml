@@ -1,0 +1,16 @@
+name: An advisory's vulnerability with known hosts is prioritised like a scanner finding
+description: SEC-VUL-48254, raised from the BACS advisory SEC-ADV-48251. CVE-2026-31940 (CVSS 9.8, on the known exploited list) on the internet-facing VPN appliances of the Remote Access VPN PROD (tier 1), the hosts the advisory matched in the inventory; the flow proposes critical and 7 days, exactly as for a scanner finding.
+decisionInputs:
+  - subject: ticket:SEC-VUL-48254
+    contextRef: payloads/advisory-vpn-hosts-known.json
+lookupsRef: payloads/inventory-vpn.json
+expect:
+  decisions:
+    - id: advisory-vpn-critical
+      subject: ticket:SEC-VUL-48254
+      status: decided
+      verdict: acceptable
+      riskClass: critical
+      findingKinds:
+        [cvss, known_exploited, internet_exposure, environment, service_criticality, sla]
+      absentFindingKinds: [host_not_in_inventory, cvss_missing, no_affected_host]

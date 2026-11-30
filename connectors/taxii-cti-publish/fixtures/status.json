@@ -1,0 +1,22 @@
+{
+  "why": "The same status read back by its id with the poster's identity (GET {api root}/status/{id}/, TAXII 2.1 section 5.6): complete, both objects accepted. Complete never proves the sighting arrived (ADR 0030 CT6): KNOTS reads it back. Synthetic data only.",
+  "id": "647a5d57-e3bc-5909-94ef-c5d4a3a13931",
+  "request_timestamp": "2026-11-17T12:00:00.000Z",
+  "total_count": 2,
+  "failure_count": 0,
+  "failures": [],
+  "status": "complete",
+  "success_count": 2,
+  "successes": [
+    {
+      "id": "identity--e8523bf0-914a-5d7f-a9a4-c4c01afcd151",
+      "version": "2026-10-28T06:00:00.000Z"
+    },
+    {
+      "id": "sighting--7d2b4c6e-8f1a-5b3c-9d4e-6f8a0b2c4d6e",
+      "version": "2026-10-27T07:42:00.000Z"
+    }
+  ],
+  "pending_count": 0,
+  "pending": []
+}

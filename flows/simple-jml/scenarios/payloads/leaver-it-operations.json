@@ -1,0 +1,9 @@
+{
+  "lifecycle": "leaver",
+  "held": [
+    { "entitlementId": "gg-zh-office-users", "kind": "directory_group" },
+    { "entitlementId": "gg-zh-network-security", "kind": "directory_group" },
+    { "entitlementId": "gg-fs-zh01-finance-rw", "kind": "directory_group" },
+    { "entitlementId": "finance-files-archive-read", "kind": "application_role" }
+  ]
+}

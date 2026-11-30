@@ -1,0 +1,12 @@
+{
+  "id": "0d77c3f1-6a2e-4b7d-9e15-3c8a00000077",
+  "userPrincipalName": "guest_partner.example#EXT#@privatbank.example",
+  "accountEnabled": true,
+  "riskLevel": "low",
+  "riskState": "remediated",
+  "@knots.entity": {
+    "entityId": "user:guest@partner.example",
+    "kind": "user",
+    "displayName": "Partner Guest"
+  }
+}

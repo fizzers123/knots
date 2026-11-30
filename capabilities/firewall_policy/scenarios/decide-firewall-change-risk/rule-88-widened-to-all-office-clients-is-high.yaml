@@ -1,0 +1,17 @@
+name: Rule 88 widened to all office clients is high
+description: >-
+  The 2022 story of FW-CHG-18877. Rule #88 was requested in FW-REQ-31402 for the Finance
+  clients only; the change opens it to the whole Office-Clients-Net "until FSSO is live".
+  The assessment is high risk, and the finding says why: the change widens the sources.
+decisionInputs:
+  - subject: ticket:FW-CHG-18877
+    contextRef: payloads/widen-rule-88.json
+lookupsRef: payloads/rulebase-fw-zh-01-2022.json
+expect:
+  decisions:
+    - id: widened-rule-is-high
+      subject: ticket:FW-CHG-18877
+      verdict: review
+      riskClass: high
+      findingKinds: [widens]
+      absentFindingKinds: [usage_unknown, rulebase_unknown, input_incomplete]

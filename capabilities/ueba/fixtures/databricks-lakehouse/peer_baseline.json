@@ -1,0 +1,33 @@
+{
+  "why": "One answer of the SQL Statement Execution API (INLINE, JSON_ARRAY) for the peer baseline of the group gg-zh-finance: per metric, members, member days and the 50th, 90th and 99th percentiles of the daily counts. Counts only; synthetic data.",
+  "statement_id": "01ef9c2a-0000-4000-8000-00000000a002",
+  "status": { "state": "SUCCEEDED" },
+  "manifest": {
+    "format": "JSON_ARRAY",
+    "schema": {
+      "column_count": 7,
+      "columns": [
+        { "name": "peer_group_id", "type_text": "STRING", "type_name": "STRING", "position": 0 },
+        { "name": "metric", "type_text": "STRING", "type_name": "STRING", "position": 1 },
+        { "name": "members", "type_text": "BIGINT", "type_name": "LONG", "position": 2 },
+        { "name": "samples", "type_text": "BIGINT", "type_name": "LONG", "position": 3 },
+        { "name": "p50", "type_text": "BIGINT", "type_name": "LONG", "position": 4 },
+        { "name": "p90", "type_text": "BIGINT", "type_name": "LONG", "position": 5 },
+        { "name": "p99", "type_text": "BIGINT", "type_name": "LONG", "position": 6 }
+      ]
+    },
+    "total_chunk_count": 1,
+    "chunks": [{ "chunk_index": 0, "row_offset": 0, "row_count": 2 }],
+    "total_row_count": 2,
+    "truncated": false
+  },
+  "result": {
+    "chunk_index": 0,
+    "row_offset": 0,
+    "row_count": 2,
+    "data_array": [
+      ["group:gg-zh-finance", "proxy_hits", "3", "540", "5", "9", "9"],
+      ["group:gg-zh-finance", "sign_ins", "3", "540", "2", "4", "4"]
+    ]
+  }
+}

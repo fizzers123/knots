@@ -1,0 +1,36 @@
+# The editor's egress allowlist (NB-075, ADR 0022 E5, E6): the only hosts the editor
+# container can reach, through the proxy egress_proxy.py, and only with the ai-assistant
+# switch on. HTTPS (CONNECT to port 443) only; every other host, port and method is
+# refused. Each entry is a host Claude Code itself needs for claude.ai sign-in and the
+# API, from Claude Code's "Network access requirements"
+# (https://code.claude.com/docs/en/network-config#network-access-requirements),
+# reviewed 2026-11-08 against Claude Code 2.1.309.
+#
+# A change here is a security review: one host per entry, its reason, its source.
+# Hosts the docs list that are NOT here, on purpose:
+#   claude.com, sso.claude.com    the sign-in pages open in the person's own browser, not
+#                                 in the editor (the browser uses the bank's own proxy)
+#   mcp-proxy.anthropic.com       MCP connectors from claude.ai: off (disableClaudeAiConnectors)
+#   downloads.claude.ai           updates: off (DISABLE_UPDATES), the extension is pinned
+#   storage.googleapis.com, registry.npmjs.org, github.com, raw.githubusercontent.com
+#                                 plugins, marketplaces, release notes: off and not Anthropic
+#   http-intake.logs.us5.datadoghq.com, browser-intake-us5-datadoghq.com
+#                                 telemetry and error reports: off, and not Anthropic
+#   code.claude.com               documentation lookups: WebFetch is denied
+#   *.frame.claudeusercontent.com, bridge.claudeusercontent.com
+#                                 Artifacts and Claude in Chrome: off
+
+[[host]]
+name = "api.anthropic.com"
+why = "Claude API requests (the model calls of every prompt), feature flags and the WebFetch preflight (skipped: skipWebFetchPreflight)"
+source = "https://code.claude.com/docs/en/network-config#network-access-requirements"
+
+[[host]]
+name = "claude.ai"
+why = "claude.ai account authentication: the signed-in account and its organisation, checked against forceLoginOrgUUID"
+source = "https://code.claude.com/docs/en/network-config#network-access-requirements"
+
+[[host]]
+name = "platform.claude.com"
+why = "OAuth token exchange, refresh and revocation of the claude.ai sign-in"
+source = "https://code.claude.com/docs/en/network-config#network-access-requirements"

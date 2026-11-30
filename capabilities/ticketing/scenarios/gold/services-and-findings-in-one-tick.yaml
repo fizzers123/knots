@@ -1,0 +1,28 @@
+# Gold scenario (NB-043), synthetic data only.
+name: Services and findings of both sources in one tick, each to its own dataset
+description: >-
+  Why: one Gold tick reads both home sources; a service never becomes a finding and a
+  finding never a service, and each device keeps its own finding.
+goldInputs:
+  - {
+      dataset: silver.cmdb_services,
+      source: servicenow-cmdb,
+      payloadRef: payloads/finance-file-services.json,
+    }
+  - {
+      dataset: silver.vulnerability_findings,
+      source: tenable,
+      payloadRef: payloads/seven-zip-on-the-laptop.json,
+    }
+  - {
+      dataset: silver.vulnerability_findings,
+      source: tenable,
+      payloadRef: payloads/smb-signing-on-the-file-server.json,
+    }
+expect:
+  goldRecords:
+    - { id: one-service, dataset: gold.ticketing.services, count: 1 }
+    - { id: two-findings, dataset: gold.ticketing.vulnerabilities, count: 2 }
+    - id: the-file-server
+      dataset: gold.ticketing.vulnerabilities
+      fields: { deviceId: "device:fs-zh01", pluginId: 57608, severity: medium }

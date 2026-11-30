@@ -1,0 +1,18 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A risk detection before the cursor is not read again
+description: >-
+  Why: a detection older than the intake's cursor was read already; reading it twice
+  would count the same risky sign-in twice in the user's UEBA score.
+steps:
+  - id: risk-detected
+    inject:
+      kind: alert
+      at: "2026-10-28T08:31:00Z"
+      eventId: idp-scn-0002
+      entityIds: [user:jmeier]
+      payload: { riskEventType: anonymizedIPAddress, riskLevel: medium }
+    expect: { worldChanged: true }
+  - id: intake-after-the-detection
+    fetch: events
+    since: "2026-10-28T09:00:00Z"
+    expect: { count: 0, worldChanged: false }

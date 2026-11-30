@@ -1,0 +1,25 @@
+name: A local time without an offset is rejected, monitoring mode opens nothing
+description: >-
+  An export row whose detected_at has no parsable offset is rejected (bad_time), never a
+  signal. A severity 1 hit of a policy in monitoring mode is a low signal and suppressed
+  (dlp-monitoring-only).
+inputs:
+  - product: dlp-gateway
+    kind: alert
+    payloadRef: payloads/bad-time.json
+    offsetSeconds: 30
+  - product: dlp-gateway
+    kind: alert
+    payloadRef: payloads/monitoring.json
+    offsetSeconds: 90
+expect:
+  signals:
+    - id: no-source-code-signal
+      kind: alert
+      titlePattern: "Source code"
+      count: 0
+    - id: monitoring
+      kind: alert
+      severity: low
+      entityRefs: [user:avogel, device:laptop-zh-0094]
+  workItem: { id: no-incident, none: true }

@@ -1,0 +1,33 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An alert Defender sends again is read once
+description: >-
+  Why: a collector that forwards an alert twice must not open a second work item for the
+  analyst. Graph lists each alert id once, with its own id and creation time; version 2
+  reads exactly that, without any field KNOTS added.
+steps:
+  - id: alert-raised
+    inject:
+      kind: alert
+      at: "2026-10-28T07:42:00Z"
+      eventId: xdr-scn-48216
+      payload:
+        id: da-scn-48216-archive
+        title: Suspicious archive opened (synthetic)
+        severity: medium
+        createdDateTime: "2026-10-28T07:42:00Z"
+    expect: { worldChanged: true }
+  - id: alert-sent-again
+    inject:
+      kind: alert
+      at: "2026-10-28T07:47:00Z"
+      eventId: xdr-scn-48216-again
+      payload:
+        id: da-scn-48216-archive
+        title: Suspicious archive opened (synthetic)
+        severity: medium
+        createdDateTime: "2026-10-28T07:42:00Z"
+    expect: { worldChanged: true }
+  - id: intake-reads-it-once
+    fetch: events
+    since: "2026-10-28T07:00:00Z"
+    expect: { count: 1, ids: [da-scn-48216-archive], kinds: [alert], worldChanged: false }

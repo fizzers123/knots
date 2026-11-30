@@ -1,0 +1,43 @@
+# GDPR Art. 34: communication of a personal data breach to the data subjects, for the EU
+# subsidiary (demo data, NOT validated by the DPO or Legal). Decision support, not legal
+# advice. The readings below are ADR 0028's ("What the law says"). KNOTS drafts and
+# records the communication; the bank's client communication sends it (ADR 0028 Q3 A).
+# Demo version 3 (AN-051): demo version 2's document with satisfiedByNotice on the rule
+# 'communication', so the regime data, not code, says that a notice meets that clock.
+schemaVersion: 1
+validated: false
+source: "Regulation (EU) 2016/679 (GDPR) Art. 34; EDPB Guidelines 9/2022 on personal data breach notification, version 2.0 of 28 March 2023"
+channel: "the bank's client communication (letter, e-banking message, e-mail or a public announcement); a person records the channel, the count and the mailing's reference here"
+ticketTypes: [data_breach]
+calendar:
+  timezone: Europe/Luxembourg
+notes:
+  communication: "GDPR Art. 34(1): on a likely high risk, communicate the breach to the data subjects 'without undue delay', 'in clear and plain language' (34(2)); not required in the cases of 34(3) (unintelligible data, the high risk no longer likely, disproportionate effort with a public communication instead). The law sets no number, so this is a bank target: 72 h after the decision that the regime applies, and at most 144 h (6 days) after awareness, so the clock runs from awareness (CMP2, CMP6). satisfiedByNotice (AN-051): a notice approved under four-eyes and recorded as sent meets this clock, and so does the documented dispensation."
+criteriaSignals:
+  controller-eu:
+    allOf: [controller_eu]
+  high-risk:
+    allOf: [risk_high]
+  subject-information-needed:
+    allOf: [subject_information_needed]
+suggestApplies:
+  allOf: [controller-eu, high-risk, subject-information-needed]
+regime:
+  id: gdpr-art34
+  name: "GDPR Art. 34 communication to the data subjects"
+  authority: "the data subjects (no authority)"
+  criteria:
+    - id: controller-eu
+      description: "The controller of the breached personal data is the EU subsidiary (GDPR)."
+    - id: high-risk
+      description: "The breach is likely to result in a high risk to the rights and freedoms of natural persons (GDPR Art. 34(1))."
+    - id: subject-information-needed
+      description: "No exception of GDPR Art. 34(3) applies, or the supervisory authority requires the communication (Art. 34(4))."
+  deadlines:
+    - id: communication
+      name: "Communication to the data subjects"
+      kind: target
+      satisfiedByNotice: true
+      offsets:
+        - { anchor: classified, amount: 72, unit: hours }
+        - { anchor: discovered, amount: 144, unit: hours }

@@ -1,0 +1,141 @@
+/* Overlay drawer: docked to the right inside the app frame, below the top bar. */
+.drawer {
+  position: fixed;
+  top: var(--layout-topbar-height);
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-topbar) - 1);
+  width: min(32rem, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+/* "Back to <entity>" on a page reached from the graph (drawer closed, trail kept). */
+.trailReturn {
+  position: fixed;
+  top: calc(var(--layout-topbar-height) + var(--space-2));
+  right: var(--space-4);
+  z-index: calc(var(--z-topbar) - 1);
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.trailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* Entity page: the same panel in the main area. */
+.page {
+  max-width: 48rem;
+}
+
+@media (max-width: 63.99rem) {
+  /* 400px and other narrow screens: the drawer takes the whole width. */
+  .drawer {
+    left: 0;
+    width: 100%;
+    padding: var(--space-4);
+    border-left: 0;
+  }
+}
+
+/* The side peek (RD-011): the same dock as the drawer, as a Workstation window with the
+ * active title bar; the well scrolls, the bar stays. */
+.peek {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--window-padding);
+  background: var(--color-face);
+  box-shadow:
+    inset 1px 1px 0 var(--color-bevel-light-inner),
+    inset -1px -1px 0 var(--color-bevel-dark),
+    var(--shadow-lg);
+}
+
+.peekBar {
+  flex: none;
+  min-width: 0;
+}
+
+.peekIcon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.peekBarTitle {
+  flex: none;
+}
+
+.peekBarNote {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The window's close control: 18 × 16 px, raised, at the right end of the bar. */
+.peekClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--window-control-width);
+  height: var(--window-control-height);
+  margin-left: auto;
+  padding: 0;
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  box-shadow: inset -1px -1px 0 var(--color-bevel-dark);
+  background: var(--color-face);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.peekClose:active {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+}
+
+/* On the green bar the green focus ring would vanish: use the bar's own focus colour. */
+.peekClose:focus-visible {
+  outline-color: var(--color-focus-on-titlebar-active);
+}
+
+.peekWell {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: var(--window-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+@media (max-width: 63.99rem) {
+  .peek {
+    padding: var(--window-padding);
+  }
+
+  .peekWell {
+    padding: var(--space-3);
+  }
+}

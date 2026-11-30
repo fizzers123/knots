@@ -1,0 +1,21 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: A malicious URL click reaches the SOC
+description: >-
+  Why: Defender for Office raises an alert when a user clicks a malicious link. The
+  intake reads it from the activity feed (the source role, a base path of its own) with
+  the user and the domain, and a read changes nothing.
+steps:
+  - id: click-alert
+    inject:
+      kind: alert
+      at: "2026-10-28T07:48:00Z"
+      eventId: mdo-scn-0001
+      entityIds: [user:jmeier, domain:invoices-portal.example]
+      payload: { Name: Malicious URL click (synthetic), Severity: High }
+      target: source
+    expect: { worldChanged: true }
+  - id: intake-reads-it
+    fetch: events
+    role: source
+    since: "2026-10-28T07:00:00Z"
+    expect: { count: 1, ids: [mdo-scn-0001], kinds: [alert], worldChanged: false }

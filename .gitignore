@@ -1,0 +1,26 @@
+# Environments and local config
+.venv/
+node_modules/
+.env
+secrets/
+
+# Build and tool output
+dist/
+build/
+*.egg-info/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+coverage/
+/reports/
+vendor/
+.worktrees/
+.env.local-dev
+
+# The owner's site values and words never published (OS-002, OS-003)
+infra/site/site.env
+infra/site/private-words.txt
+
+# Local run state, reports and screenshots (scripts/orchestration, e2e, demo)
+/var/

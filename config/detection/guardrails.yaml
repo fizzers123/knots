@@ -1,0 +1,32 @@
+# Guardrails for the SOC's suppressions, domain detection, schema 1 (ADR 0025 S3).
+# Floors in code (SG1 to SG13): never high or critical, never a reported mail, a portal
+# report, a DLP hit or a cid signal, never a tier-0 entity, never longer than 90 days.
+# Owner: the team soc-leads (approving role soc_lead), a deployment setting (Q1).
+schemaVersion: 1
+suppressions:
+  severities: [informational, low, medium]
+  outcomes:
+    suppress: [informational, low, medium]
+    downgrade: [medium] # medium becomes low; nothing else has a lower priority to go to
+  expiry:
+    maxDays: 30
+    renewal: { windowDays: 7, maxRenewals: 2 }
+  widths: # the widest scope each role may request; missing means the role cannot create
+    analyst_l1: { width: entities, maxEntities: 5, maxDays: 7 }
+    analyst_l2: { width: service, maxEntities: 20, maxDays: 30 }
+    incident_responder: { width: service, maxEntities: 20, maxDays: 30 }
+    soc_lead: { width: source_rule, maxEntities: 20, maxDays: 30 }
+  approvals:
+    peer: [analyst_l2, soc_lead] # always one, other than the creator (Q2)
+    socLead: # a second step by a SOC lead when any of these holds (SG10 adds to it)
+      widthAtLeast: service
+      daysAbove: 7
+      serviceTiers: [tier1]
+      previewAbovePerDay: 500
+  limits:
+    maxActive: 200
+    maxActivePerSource: 25
+    requestLapseHours: 72
+    volumeReviewPerDay: 5000 # more matches a day suspends it for review (S4)
+  review:
+    lookbackDays: 30

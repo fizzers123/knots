@@ -1,0 +1,172 @@
+# SEC-INC-48267: Domain admin logon on PAY-ZH-APP01 outside any JIT session
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-inc-48267
+summary:
+  The domain admin account da-ops-07 logs on interactively to PAY-ZH-APP01 (Payments Hub PROD)
+  without a CyberArk checkout or JIT session.
+ticket:
+  id: SEC-INC-48267
+  type: incident
+  title: Domain admin logon on PAY-ZH-APP01 outside any JIT session
+  priority: high
+  classification: confidential
+  team: soc-l1
+  source: sentinel
+  services:
+    - AA-1301
+    - AA-1250
+  descriptionMd:
+    The domain admin account `da-ops-07` logged on interactively to `PAY-ZH-APP01` (Payments
+    Hub PROD) at 07:46 from `DC-ZH-01`. CyberArk shows no checkout and no JIT session for the account,
+    and there is no change in the window.
+creation:
+  by: signal
+  actor: vibesoar
+  signal: da-logon
+  routedTeam: soc-l1
+  routedPriority: high
+  title: Domain admin logon on PAY-ZH-APP01 outside any JIT session
+stage: new
+people:
+  - login: da-ops-07
+    displayName: Domain admin (operations 07)
+    department: IT Operations
+    title: Privileged account
+    office: Zurich
+    entra: false
+    groups:
+      - group: domain-admins
+        request: null
+groups:
+  - id: domain-admins
+    name: Domain Admins
+    description: Domain administrators (JIT only, through CyberArk)
+addresses:
+  - name: PAY-ZH-APP01
+    subnet: 198.51.100.31/32
+    comment: Payments Hub PROD application server 1
+  - name: DC-ZH-01
+    subnet: 198.51.100.100/32
+    comment: Domain controller Zurich 1
+policies:
+  - id: 70
+    name: Srv-Payments-to-Directory
+    srcZone: Srv-Payments
+    dstZone: Srv-Directory
+    sources:
+      - PAY-ZH-APP01
+    destinations:
+      - DC-ZH-01
+    services:
+      - ALL
+    action: accept
+    comments: Kerberos, LDAP and DNS to the domain controllers
+    provenance:
+      requestTicketId: FW-REQ-15530
+      businessOwnerId: sbrunner
+      reason: Directory services for Payments Hub PROD.
+    zone: zone:srv-payments
+    hits: 3120441
+hosts:
+  - name: PAY-ZH-APP01
+    defender:
+      osPlatform: WindowsServer2022
+      group: ZH-Servers
+      exposure: Medium
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/10
+      vlan: 320
+      mac: 00:00:5E:00:53:6F
+      zone: zone:srv-payments
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 10
+      aes: 720
+      lastScan: "2026-10-26T01:30:00Z"
+      findings:
+        - pluginId: 233016
+          pluginName: Windows Server 2022 cumulative update 2026-10 missing
+          entityId: vulnerability:tenable-233016
+          severity: high
+          cvss: 8.8
+          vpr: 7.4
+          exploitAvailable: false
+          firstFound: "2026-10-15T02:00:00Z"
+  - name: DC-ZH-01
+    defender:
+      osPlatform: WindowsServer2022
+      group: ZH-Servers
+      exposure: Medium
+    nac:
+      switch: SW-ZH-DC-01
+      port: Te1/0/01
+      vlan: 370
+      mac: 00:00:5E:00:53:70
+      zone: zone:srv-directory
+    tenable:
+      operatingSystem: Microsoft Windows Server 2022 Standard
+      acr: 10
+      aes: 640
+      lastScan: "2026-10-26T01:30:00Z"
+      findings: []
+sections:
+  - endpoint
+  - network
+  - access
+  - vulnerabilities
+notes:
+  - Sentinel's alert name carries the host (alert details override), so the title is the seed's and
+    enrichment finds PAY-ZH-APP01 through its name.
+  - da-ops-07 is not synced to Entra ID; its Domain Admins membership has no request (orphaned), which
+    is the point of the case.
+timeline:
+  - key: kerberos
+    at: -2m
+    kind: traffic
+    policy: 70
+    src: PAY-ZH-APP01
+    dst: DC-ZH-01
+    port: 88
+    app: KERBEROS
+    sentBytes: 1880
+    repeat: 3
+    every: 1m
+  - key: logon
+    at: 0m
+    kind: endpoint
+    device: PAY-ZH-APP01
+    actionType: LogonSuccess
+    details:
+      accountName: da-ops-07
+      accountDomain: PRIVATBANK
+      logonType: RemoteInteractive
+      remoteDeviceName: DC-ZH-01
+      remoteIP: 198.51.100.100
+    entities:
+      - user:da-ops-07
+      - device:dc-zh-01
+  - key: da-logon
+    at: 1m
+    kind: sentinel_alert
+    alertName: Domain admin logon on PAY-ZH-APP01 outside any JIT session
+    severity: High
+    tactic: PrivilegeEscalation
+    techniques:
+      - T1078.002
+    accounts:
+      - da-ops-07
+    ips:
+      - 198.51.100.100
+    compromisedEntity: PAY-ZH-APP01
+    delay: 7m
+    expect:
+      kind: alert
+      severity: high
+      title: Domain admin logon on PAY-ZH-APP01 outside any JIT session
+      entityRefs:
+        - user:da-ops-07
+        - ip:198.51.100.100
+      disposition: creates
+      category: privilegeescalation

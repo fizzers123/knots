@@ -1,0 +1,115 @@
+# SEC-HUN-48256: Hunt: exploitation of CVE-2026-31940 on the VPN appliances
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48256
+summary: Hunt for exploitation of CVE-2026-31940 on the VPN appliances.
+ticket:
+  id: SEC-HUN-48256
+  type: threat_hunt
+  title: "Hunt: exploitation of CVE-2026-31940 on the VPN appliances"
+  priority: high
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  parentId: SEC-ADV-48251
+  requester: rkeller
+  services:
+    - AA-1520
+  descriptionMd: Check the appliances' crash logs, new admin accounts and outbound connections since
+    10-01, as the BACS advisory SEC-ADV-48251 describes.
+creation:
+  by: operator
+  actor: rkeller
+stage: in_progress
+requires:
+  - sec-vul-48254
+addresses:
+  - name: VPN-ZH-01
+    subnet: 198.51.100.90/32
+    comment: VPN appliance Zurich 1
+policies:
+  - id: 95
+    name: VPN-to-Internet-Updates
+    srcZone: DMZ-VPN
+    dstZone: Internet
+    sources:
+      - VPN-ZH-01
+    destinations:
+      - all
+    services:
+      - HTTPS
+    action: accept
+    comments: FortiGuard updates
+    provenance:
+      requestTicketId: FW-REQ-19920
+      businessOwnerId: msteiner
+      reason: Signature and firmware updates.
+    zone: zone:dmz-vpn
+    hits: 40118
+sections:
+  - network
+  - vulnerabilities
+timeline:
+  - key: crash-1
+    at: -3d
+    kind: traffic
+    policy: 95
+    src: VPN-ZH-01
+    dst: 203.0.113.9
+    port: 443
+    app: HTTPS
+    sentBytes: 14220
+    repeat: 2
+    every: 30m
+  - key: probe
+    at: 0m
+    kind: faz_log
+    logtype: ips
+    severity: medium
+    attack: FortiOS.SSL.VPN.Heap.Buffer.Overflow
+    src: 203.0.113.58
+    dst: VPN-ZH-01
+    dstport: 443
+    action: dropped
+    delay: 2m
+    expect:
+      kind: alert
+      severity: medium
+      title: FortiOS.SSL.VPN.Heap.Buffer.Overflow from 203.0.113.58 (ips)
+      entityRefs:
+        - ip:203.0.113.58
+        - ip:198.51.100.90
+      disposition: new
+      category: network-ips
+steps:
+  - action: create
+    actor: rkeller
+    type: threat_hunt
+    title: "Hunt: exploitation of CVE-2026-31940 on the VPN appliances"
+    priority: high
+    classification: confidential
+    team: soc-l2
+    parentId: SEC-ADV-48251
+    requester: rkeller
+    entityRef: device:vpn-zh-01
+    descriptionMd:
+      "Check the appliances' crash logs, new admin accounts and outbound connections since
+      10-01, as the BACS advisory SEC-ADV-48251 describes.
+
+
+      - **Entities:** `device:vpn-zh-01`"
+  - action: assign
+    actor: rkeller
+    assignee: rkeller
+    after: 1m
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 30m
+  - action: comment
+    actor: rkeller
+    textMd:
+      VPN-ZH-02 and VPN-GE-01 clean. VPN-ZH-01 shows two crashes of the SSL-VPN daemon on 10-26;
+      forensic export requested from the vendor.
+    after: 7h
+    entityRef: device:vpn-zh-01

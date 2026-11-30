@@ -1,0 +1,35 @@
+# The bank's step providers suite (FT-061): who detects, investigates and acts.
+suite: providers
+why: A capability's step changes product only with the owner approval (FT-022).
+cases:
+  - id: detection-detects-with-defender-endpoint
+    capability: detection
+    step: detect
+    provider: defender-endpoint
+    pinned: true
+  - id: detection-acts-with-defender-endpoint
+    capability: detection
+    step: act
+    provider: defender-endpoint
+    pinned: true
+  - id: firewall-policy-detects-with-fortigate
+    capability: firewall_policy
+    step: detect
+    provider: fortigate
+  - id: identity-detects-with-entra-id
+    capability: identity
+    step: detect
+    provider: entra-id
+  - id: ueba-detects-builtin
+    why: The built-in score only, until FT-022 switches it with the owner approval.
+    capability: ueba
+    step: detect
+    provider: builtin
+  - id: sandbox-investigates-with-anyrun
+    capability: sandbox
+    step: investigate
+    provider: anyrun
+  - id: ticketing-is-builtin
+    capability: ticketing
+    step: act
+    provider: builtin

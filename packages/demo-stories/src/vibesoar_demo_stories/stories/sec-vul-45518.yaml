@@ -1,0 +1,73 @@
+# SEC-VUL-45518: SMB signing not required on FS-ZH01
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-vul-45518
+summary: SMB signing not required on FS-ZH01 (open for a year; change window 2026-11-14).
+ticket:
+  id: SEC-VUL-45518
+  type: vulnerability
+  title: SMB signing not required on FS-ZH01
+  priority: medium
+  classification: internal
+  team: vulnerability-management
+  assignee: bfrei
+  requester: bfrei
+creation:
+  by: operator
+  actor: bfrei
+stage: in_progress
+sections:
+  - vulnerabilities
+  - endpoint
+  - network
+notes:
+  - "Number 45518 lies far below the live start 48213 and the work item is a year old: LV-020 keeps
+    it seeded (it is open, so not labelled migrated history) or drops it; the story only documents its
+    context (baseline data)."
+  - B. Frei has no login in the demo realm.
+timeline:
+  - key: smb-probe
+    at: 0m
+    kind: faz_log
+    logtype: ips
+    severity: low
+    attack: MS.SMB.Server.Trans.Peeking.Data.Information.Disclosure
+    src: LAPTOP-ZH-0388
+    dst: FS-ZH01
+    dstport: 445
+    action: detected
+    policyid: 88
+    user: msteiner
+    delay: 2m
+    expect:
+      kind: alert
+      severity: low
+      title: MS.SMB.Server.Trans.Peeking.Data.Information.Disclosure from 192.0.2.61 (ips)
+      entityRefs:
+        - ip:192.0.2.61
+        - ip:198.51.100.20
+      disposition: new
+      category: network-ips
+steps:
+  - action: create
+    actor: bfrei
+    type: vulnerability
+    title: SMB signing not required on FS-ZH01
+    priority: medium
+    classification: internal
+    team: vulnerability-management
+    requester: bfrei
+    entityRef: vulnerability:tenable-57608
+    descriptionMd: "- **Entities:** `device:fs-zh01`"
+  - action: assign
+    actor: bfrei
+    assignee: bfrei
+    after: 5m
+  - action: transition
+    actor: bfrei
+    state: in_progress
+    after: 6d1h
+  - action: comment
+    actor: bfrei
+    textMd: Change window agreed with Finance for the weekend of 2026-11-14.
+    after: 350d6h

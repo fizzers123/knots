@@ -1,0 +1,11 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: KNOTS reads one TAXII collection's objects on request
+description: >-
+  Why: a sighting is confirmed only by reading it back (ADR 0030 CT6), and the read-back
+  is the query cti.objects on the collection. A query is a read and never changes the
+  server.
+steps:
+  - id: the-collection
+    query: objects
+    params: { collectionId: ebc76be2-9180-5b2d-810d-269de39a3b17 }
+    expect: { count: 22, worldChanged: false }

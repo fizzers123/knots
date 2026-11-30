@@ -1,0 +1,301 @@
+{
+  "instances": {
+    "active-directory": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "active-directory/api-token"
+      },
+      "tenant": "prod"
+    },
+    "anyrun": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "anyrun/api-token"
+      },
+      "tenant": "prod"
+    },
+    "citrix": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "citrix/api-token"
+      },
+      "tenant": "prod"
+    },
+    "databricks-lakehouse": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": {
+        "clientId": "sp-knots-hunter",
+        "grantEncoding": "form",
+        "scope": "all-apis",
+        "tokenPath": "/databricks/oidc/v1/token",
+        "tokenUrl": null
+      },
+      "secretRefs": {
+        "api-token": "databricks-lakehouse/api-token"
+      },
+      "tenant": "prod"
+    },
+    "defender-endpoint": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "defender-endpoint/api-token"
+      },
+      "tenant": "prod"
+    },
+    "defender-office": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "defender-office/api-token"
+      },
+      "tenant": "prod"
+    },
+    "defender-xdr": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "defender-xdr/api-token"
+      },
+      "tenant": "prod"
+    },
+    "dlp-gateway": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "dlp-gateway/api-token"
+      },
+      "tenant": "prod"
+    },
+    "entra-id": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "entra-id/api-token"
+      },
+      "tenant": "prod"
+    },
+    "entra-id-protection": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "entra-id-protection/api-token"
+      },
+      "tenant": "prod"
+    },
+    "exabeam": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": {
+        "clientId": "knots-ueba-reader",
+        "grantEncoding": "json",
+        "scope": null,
+        "tokenPath": "/exabeam/auth/v1/token",
+        "tokenUrl": null
+      },
+      "secretRefs": {
+        "api-token": "exabeam/api-token"
+      },
+      "tenant": "prod"
+    },
+    "fortianalyzer": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "fortianalyzer/api-token"
+      },
+      "tenant": "prod"
+    },
+    "fortigate": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "fortigate/api-token"
+      },
+      "tenant": "prod"
+    },
+    "fortinac": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "fortinac/api-token"
+      },
+      "tenant": "prod"
+    },
+    "report-phishing": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "report-phishing/api-token"
+      },
+      "tenant": "prod"
+    },
+    "sentinel": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "sentinel/api-token"
+      },
+      "tenant": "prod"
+    },
+    "servicenow-cmdb": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "servicenow-cmdb/api-token"
+      },
+      "tenant": "prod"
+    },
+    "tenable": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "tenable/api-token"
+      },
+      "tenant": "prod"
+    },
+    "threat-intel": {
+      "attributes": {},
+      "enabled": true,
+      "endpoint": {
+        "deployment": "mock-world",
+        "url": null
+      },
+      "oauth": null,
+      "secretRefs": {
+        "api-token": "threat-intel/api-token"
+      },
+      "tenant": "prod"
+    }
+  },
+  "providers": {
+    "detection": {
+      "act": "defender-endpoint",
+      "detect": "defender-endpoint",
+      "investigate": "builtin"
+    },
+    "firewall_policy": {
+      "act": "builtin",
+      "detect": "fortigate",
+      "investigate": "builtin"
+    },
+    "identity": {
+      "act": "builtin",
+      "detect": "entra-id",
+      "investigate": "builtin"
+    },
+    "orchestration": {
+      "act": "builtin",
+      "detect": "builtin",
+      "investigate": "builtin"
+    },
+    "sandbox": {
+      "act": "builtin",
+      "detect": "builtin",
+      "investigate": "anyrun"
+    },
+    "ticketing": {
+      "act": "builtin",
+      "detect": "builtin",
+      "investigate": "builtin"
+    },
+    "ueba": {
+      "act": "builtin",
+      "detect": "builtin",
+      "investigate": "builtin"
+    }
+  },
+  "schemaVersion": 1
+}

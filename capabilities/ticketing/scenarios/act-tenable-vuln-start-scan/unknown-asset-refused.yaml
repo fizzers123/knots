@@ -1,0 +1,18 @@
+# The steps of vuln.start_scan of connectors/tenable/scenarios/unknown-asset-refused.yaml
+# (NB-050). An Act notebook compiles to one action; its query steps run on the
+# source's requests notebook of the same folder. The other actions' steps are not
+# here: none.
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: An unknown asset is refused, no scan starts
+description: >-
+  Why: a scan of an asset Tenable does not know must fail as refused, never scan a
+  different range.
+steps:
+  - id: scan-unknown-asset
+    action: vuln.start_scan
+    params: { deviceIds: [device:laptop-zh-9999], template: basic }
+    expect: { status: refused, worldChanged: false }
+  - id: findings-of-unknown-asset
+    query: asset_vulnerabilities
+    params: { deviceId: device:laptop-zh-9999 }
+    expect: { status: refused, worldChanged: false }

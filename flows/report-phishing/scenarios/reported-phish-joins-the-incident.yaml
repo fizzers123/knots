@@ -1,0 +1,25 @@
+name: A reported phish joins the incident of the same mailbox
+description: >-
+  Defender for Office 365 raises a high alert for the invoice phish in Jana Meier's
+  mailbox, then she reports the mail. The report becomes its own signal (user, message,
+  sender domain, attachment) and joins her incident instead of opening a second one.
+inputs:
+  - product: defender-office
+    kind: alert
+    payloadRef: payloads/phish-alert.json
+    offsetSeconds: 30
+  - product: report-phishing
+    kind: reported_mail
+    payloadRef: payloads/invoice-phish.json
+    offsetSeconds: 90
+expect:
+  signals:
+    - id: reported-mail
+      kind: reported_mail
+      severity: medium
+      entityRefs:
+        - user:jmeier
+        - domain:invoices-portal.example
+        - file:9e2b7c41d8a35f60b1e4c7a92d5f8036b9c1e7a4d2f5b8c0e3a6d9f1b4c7e2a5
+      titlePattern: "^Reported mail: Offene Rechnung"
+  workItem: { id: incident, type: incident, priority: high, assignmentGroupId: soc-l1 }

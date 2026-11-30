@@ -1,0 +1,27 @@
+{
+  "why": "One page of Defender XDR alerts as the Graph security API answers it: the credential theft on LAPTOP-ZH-0412 of SEC-INC-48213 and its C2 connection. The replay test maps each record to an event with its id, kind, time and entities; synthetic data only.",
+  "value": [
+    {
+      "@knots.event": {
+        "id": "xdr-fx-48213",
+        "kind": "alert",
+        "occurredAt": "2026-10-28T07:42:00Z",
+        "entityIds": ["device:laptop-zh-0412", "user:jmeier"]
+      },
+      "title": "Credential theft from browser store (synthetic)",
+      "severity": "high",
+      "category": "CredentialAccess"
+    },
+    {
+      "@knots.event": {
+        "id": "xdr-fx-48214",
+        "kind": "alert",
+        "occurredAt": "2026-10-28T07:44:00Z",
+        "entityIds": ["device:laptop-zh-0412", "ip:203.0.113.47"]
+      },
+      "title": "Connection to a known command and control server (synthetic)",
+      "severity": "high",
+      "category": "CommandAndControl"
+    }
+  ]
+}

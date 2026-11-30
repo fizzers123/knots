@@ -1,0 +1,111 @@
+/* Admin → Layers (LY-021). Tokens only, both themes, no inline style (strict CSP). */
+
+.section > * + * {
+  margin-top: var(--space-3);
+}
+
+/* BD-007: one section per layer, headed by its name; the border colour only repeats it,
+   as in the bands of Admin → Flows. */
+.layer {
+  padding-left: var(--space-3);
+  border-left: var(--space-1) solid var(--color-border);
+}
+
+.layerHeading {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.layer-bronze {
+  border-left-color: var(--color-warning);
+}
+
+.layer-silver {
+  border-left-color: var(--color-border-strong);
+}
+
+.layer-gold {
+  border-left-color: var(--color-accent);
+}
+
+.caption {
+  text-align: start;
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.h4 {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.facts > div {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.facts dd {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.text {
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.backend {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.backend > * + * {
+  margin-top: var(--space-2);
+}
+
+.reports,
+.cases {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cases {
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+
+.report {
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--space-1) solid var(--color-border-strong);
+}

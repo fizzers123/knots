@@ -1,0 +1,9 @@
+{
+  "sourceId": "anyrun",
+  "fileId": "file:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "taskId": "0b1c2d3e-0000-4000-8000-000000000044",
+  "verdict": "no_threats",
+  "score": 0,
+  "reportRef": "anyrun-report-nb043-clean",
+  "completedAt": "2026-10-28T08:56:00Z"
+}

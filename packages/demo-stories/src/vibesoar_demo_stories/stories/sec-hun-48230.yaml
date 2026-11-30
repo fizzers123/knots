@@ -1,0 +1,60 @@
+# SEC-HUN-48230: Hunt: VaultLeech indicators on Zurich clients
+# Story of the live demo (LV-011). Fictional: documentation IP ranges, .example
+# domains and the demo people only. Offsets are relative to the story's start.
+id: sec-hun-48230
+summary: Hunt for the VaultLeech indicators on the Zurich clients.
+ticket:
+  id: SEC-HUN-48230
+  type: threat_hunt
+  title: "Hunt: VaultLeech indicators on Zurich clients"
+  priority: medium
+  classification: confidential
+  team: soc-l2
+  assignee: rkeller
+  parentId: SEC-INC-48213
+  requester: rkeller
+  descriptionMd:
+    "Indicators from SEC-INC-48213: `203.0.113.47`, `update-check.example`, `invoices-portal.example`
+    and the SHA-256 of `Rechnung_2026-10.pdf.exe`."
+creation:
+  by: operator
+  actor: rkeller
+stage: in_progress
+requires:
+  - sec-inc-48213
+sections:
+  - endpoint
+  - network
+  - email
+  - sandbox
+steps:
+  - action: create
+    actor: rkeller
+    type: threat_hunt
+    title: "Hunt: VaultLeech indicators on Zurich clients"
+    priority: medium
+    classification: confidential
+    team: soc-l2
+    parentId: SEC-INC-48213
+    requester: rkeller
+    descriptionMd:
+      "Indicators from SEC-INC-48213: `203.0.113.47`, `update-check.example`, `invoices-portal.example`
+      and the SHA-256 of `Rechnung_2026-10.pdf.exe`.
+
+
+      - **Entities:** `device:laptop-zh-0412`, `ip:203.0.113.47`"
+    entityRef: device:laptop-zh-0412
+  - action: assign
+    actor: rkeller
+    assignee: rkeller
+    after: 30s
+  - action: transition
+    actor: rkeller
+    state: in_progress
+    after: 10m
+  - action: comment
+    actor: rkeller
+    textMd:
+      No hits for `203.0.113.47` or `update-check.example` outside LAPTOP-ZH-0412 in 30 days of
+      proxy logs. Checking the EXE hash next.
+    after: 1d1h

@@ -1,0 +1,15 @@
+name: Without a CVSS the KNOTS default decides
+description: The scanner gave no CVSS for a finding on a tier-0 PROD application server. The flow declines the item; the KNOTS default (the SLA by environment and criticality) keeps the priority someone set (high), proposes 7 days and says the CVSS is missing.
+decisionInputs:
+  - subject: ticket:SEC-VUL-91001
+    contextRef: payloads/ebanking-prod-without-cvss.json
+lookupsRef: payloads/inventory.json
+expect:
+  decisions:
+    - id: missing-cvss-fallback
+      subject: ticket:SEC-VUL-91001
+      status: fallback
+      verdict: acceptable
+      riskClass: high
+      findingKinds: [cvss_missing, environment, service_criticality, sla]
+      absentFindingKinds: [cvss, known_exploited, internet_exposure]

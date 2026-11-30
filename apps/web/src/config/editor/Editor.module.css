@@ -1,0 +1,67 @@
+/* The matrix editor (CF-031): cells are buttons; inherited values are muted, changed and
+   refused cells carry a word as well as a colour (theme tokens only). */
+
+.cellButton {
+  display: block;
+  width: 100%;
+  min-width: 6rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cellButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.cellButton[data-inherited="true"] {
+  color: var(--color-text-muted);
+  background: var(--color-surface-sunken);
+}
+
+.cellButton[data-changed="true"] {
+  border-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.cellButton[data-refused="true"] {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.flag,
+.flagDanger {
+  display: block;
+  font-family: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+.flagDanger {
+  color: var(--color-danger);
+}
+
+.stepRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block: var(--space-2);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

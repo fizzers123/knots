@@ -1,0 +1,13 @@
+name: A leaver loses every entitlement
+description: An IT Operations employee leaves the bank. Every group and application role they hold is proposed for removal, the network security group flagged as privileged; nothing is granted. IAM approves the leaver as before.
+decisionInputs:
+  - subject: ticket:ACC-LVR-910001
+    contextRef: payloads/leaver-it-operations.json
+expect:
+  decisions:
+    - id: everything-removed
+      subject: ticket:ACC-LVR-910001
+      verdict: review
+      riskClass: high
+      findingKinds: [removal_proposed, privileged_entitlement]
+      absentFindingKinds: [grant_proposed, nothing_to_change]

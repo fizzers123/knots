@@ -1,0 +1,168 @@
+/* The window chrome (ADR 0020 U1, docs/history/redesign/REDESIGN_BACKLOG.md section 3.2). The frame, bevels and
+ * title bar colours come from the global classes in src/styles (windowFace, bevelRaised,
+ * titlebar, titlebarActive, bevelWell); this module adds the layout. */
+.window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bar {
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--font-size-titlebar);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.barActions {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.note + .barActions {
+  margin-left: var(--space-2);
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  gap: var(--window-control-gap);
+  margin-left: auto;
+}
+
+.note ~ .controls,
+.barActions ~ .controls {
+  margin-left: var(--space-2);
+}
+
+/* 18 × 16 px raised controls, centres 24 px apart (section 3.2). */
+.control {
+  display: grid;
+  place-items: center;
+  width: var(--window-control-width);
+  height: var(--window-control-height);
+  padding: 0;
+  border: var(--bevel-width) solid;
+  border-color: var(--color-bevel-light) var(--color-bevel-darker) var(--color-bevel-darker)
+    var(--color-bevel-light);
+  box-shadow: inset -1px -1px 0 var(--color-bevel-dark);
+  background: var(--color-face);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-press) linear,
+    box-shadow var(--duration-press) linear;
+}
+
+.control:active,
+.control[aria-pressed="true"] {
+  border-color: var(--color-bevel-darker) var(--color-bevel-light) var(--color-bevel-light)
+    var(--color-bevel-darker);
+  box-shadow: inset 1px 1px 0 var(--color-bevel-dark);
+}
+
+.control svg {
+  width: 0.5625rem;
+  height: 0.5625rem;
+}
+
+/* On the green bar the green focus ring would vanish: use the bar's own focus colour. */
+.window[data-active="true"] .bar :focus-visible {
+  outline-color: var(--color-focus-on-titlebar-active);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  margin-top: var(--window-padding);
+  padding: var(--space-3) var(--space-3);
+  background: var(--color-well);
+  color: var(--color-text);
+  /* Tabs and strips inside the well use these to sit flush with its edges. */
+  --ui-well-pad-y: var(--space-3);
+  --ui-well-pad-x: var(--space-3);
+}
+
+.body[hidden] {
+  display: none;
+}
+
+.flush {
+  padding: 0;
+  --ui-well-pad-y: 0px;
+  --ui-well-pad-x: 0px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.flush > .toolbar {
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+/* Open over the main area (U2): the measured area of `main`, inset by 8 px. */
+.window[data-maximized="true"] {
+  position: fixed;
+  top: calc(var(--ui-area-top, 0px) + var(--space-2));
+  left: calc(var(--ui-area-left, 0px) + var(--space-2));
+  z-index: calc(var(--z-sidebar) - 5);
+  width: calc(var(--ui-area-width, 100vw) - 2 * var(--space-2));
+  height: calc(var(--ui-area-height, 100vh) - 2 * var(--space-2));
+  box-shadow:
+    inset 1px 1px 0 var(--color-bevel-light-inner),
+    inset -1px -1px 0 var(--color-bevel-dark),
+    var(--shadow-lg);
+}
+
+.window[data-maximized="true"] .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+@media (max-width: 40rem) {
+  .note {
+    display: none;
+  }
+
+  .note ~ .controls {
+    margin-left: auto;
+  }
+}

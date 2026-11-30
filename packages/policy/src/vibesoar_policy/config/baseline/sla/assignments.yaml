@@ -1,0 +1,28 @@
+# KNOTS SLA assignments, domain sla, schema 1 (FT-040).
+# The policy a new work item gets, per ticket type and priority. null: no SLA, written out
+# so that it is a reviewed choice (a missing priority is refused). Version 1 is the choice
+# KNOTS made before configuration: incident-* for incidents, request-* for every other
+# type, and no policy for a critical request or task (there is no request-critical).
+# A promoted version applies to work items created after it; running clocks keep theirs.
+schemaVersion: 1
+ticketTypes:
+  incident:
+    { critical: incident-critical, high: incident-high, medium: incident-medium, low: incident-low }
+  threat_hunt: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  problem: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  firewall_change: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  firewall_request: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  access_request: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  joiner: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  mover: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  leaver: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  access_review: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  rule_recertification:
+    { critical: null, high: request-high, medium: request-medium, low: request-low }
+  vulnerability: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  service_request: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  security_report: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  threat_advisory: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  finding: { critical: null, high: request-high, medium: request-medium, low: request-low }
+  security_exception:
+    { critical: null, high: request-high, medium: request-medium, low: request-low }

@@ -1,0 +1,11 @@
+{
+  "sourceId": "tenable",
+  "deviceId": "device:fs-zh01",
+  "vulnerabilityId": "vulnerability:cve-2026-90043",
+  "pluginId": 57608,
+  "name": "SMB Signing not required",
+  "cves": ["CVE-2026-90043"],
+  "severity": "medium",
+  "exploitAvailable": false,
+  "state": "ACTIVE"
+}

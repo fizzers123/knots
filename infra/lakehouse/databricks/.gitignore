@@ -1,0 +1,9 @@
+# Terraform working files: never commit state, plans, real variable files or caches.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!example.tfvars
+.terraform-ci.tfrc

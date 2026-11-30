@@ -1,0 +1,905 @@
+/* Ticket view as windows (ADR 0020 U1). Tokens only (src/styles/tokens.css); the window
+ * chrome, tabs and buttons come from src/ui. Laid out for 1440px and 390px. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--layout-content-max);
+  min-width: 0;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.errorText {
+  color: var(--color-danger);
+}
+
+.warningText {
+  color: var(--color-warning);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plainList > li + li {
+  margin-top: var(--space-2);
+}
+
+/* The breadcrumb and, when the work item came from a list, Previous and Next (BrowseNav). */
+.pageTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+/* Header */
+
+/* The raised header panel around the kit's PageHeader (bevel from bevelRaised). */
+.header {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-raised);
+}
+
+.header > [data-page-header] {
+  gap: var(--space-3);
+}
+
+/* The test item banner spans the chip line; nothing is left when there is none. */
+.bannerRow {
+  flex-basis: 100%;
+}
+
+.bannerRow:empty {
+  display: none;
+}
+
+.ticketId {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+/* One compact row of facts; wraps on narrow screens. */
+.headerFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.headerFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.headerFact dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.headerFact dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.assigneeValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slaChip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.slaList {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.slaList[hidden] {
+  display: none;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inlineForm label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.inlineForm select {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.inlineForm .errorText {
+  flex-basis: 100%;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chipLink {
+  text-decoration: none;
+  border-radius: var(--radius-full);
+}
+
+/* Badges and chips */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+}
+
+/* NFR-07 placeholder */
+
+.cid,
+.cidBlock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.cidBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.cidBlock > span:first-child {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Layout: main column and rail side by side on wide screens, stacked below. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 75rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+
+  /* The rail stays in view while the main column scrolls, and scrolls on its own. */
+  .rail {
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - var(--layout-topbar-height) - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Tabs (the kit's Tabs in the Context window): the page's own count box and status mark. */
+
+.tabMark {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+
+.tabMark[data-tone="warning"] {
+  background: var(--color-warning);
+}
+
+.tabMark[data-tone="info"] {
+  background: var(--color-accent);
+}
+
+/* A tab panel's content, inside the flush Context window. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  min-width: 0;
+}
+
+/* The details of a work item without tabs: the window's well already has the padding. */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.panelHeading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Section frame */
+
+.sectionFrame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.notice {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.degraded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-subtle);
+}
+
+.degradedTitle {
+  color: var(--color-warning);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Cards, facts, tables */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.subHeading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.fact {
+  min-width: 0;
+}
+
+.fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.fact dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+.tableScroll:focus-visible {
+  outline-offset: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 5.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stat[data-tone="danger"] {
+  border-color: var(--color-danger);
+}
+
+.statValue {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.statLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.sectionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionListItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.entityLink {
+  overflow-wrap: anywhere;
+}
+
+/* Zone diagram: zones as boxes, rules as labelled edges. */
+
+.zoneDiagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.zoneHosts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zoneHost {
+  font-size: var(--font-size-sm);
+}
+
+.flows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.zone {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.flow[data-used="true"] .zone {
+  border-color: var(--color-accent);
+}
+
+.flowEdge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+/* The arrow is decoration; the text says "to" for screen readers. */
+.flowEdge::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0;
+  border-top: 2px solid var(--color-border-strong);
+}
+
+.flowEdge::before {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -5px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 8px solid var(--color-border-strong);
+}
+
+.flow[data-action="deny"] .flowEdge::after {
+  border-top-style: dashed;
+  border-top-color: var(--color-danger);
+}
+
+.flow[data-used="true"] .flowEdge::after {
+  border-top-color: var(--color-accent);
+}
+
+.flow[data-used="true"] .flowEdge::before {
+  border-left-color: var(--color-accent);
+}
+
+.flowLabel {
+  font-weight: var(--font-weight-semibold);
+}
+
+.flowSessions {
+  color: var(--color-text-muted);
+}
+
+.provenance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Right rail */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The anchor around a rail window (`#ticket-rail-reporting`). */
+.railCard {
+  min-width: 0;
+  scroll-margin-top: var(--space-4);
+}
+
+.railCard:focus-visible {
+  outline-offset: 0;
+}
+
+.reportingSummary > button {
+  margin-left: auto;
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.pageError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 48rem;
+}
+
+/* Narrow screens (400px): tighter padding, the zone diagram stacks vertically. */
+@media (max-width: 40rem) {
+  .header,
+  .panel {
+    padding: var(--space-3);
+  }
+
+  .title {
+    font-size: var(--font-size-xl);
+  }
+
+  .card {
+    padding: var(--space-3);
+  }
+
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flowEdge::after {
+    display: none;
+  }
+
+  .flowEdge::before {
+    position: static;
+    border-top: 8px solid var(--color-border-strong);
+    border-right: 6px solid transparent;
+    border-bottom: 0;
+    border-left: 6px solid transparent;
+  }
+
+  .flow[data-used="true"] .flowEdge::before {
+    border-top-color: var(--color-accent);
+    border-left-color: transparent;
+  }
+
+  .flowEdge {
+    padding-bottom: 0;
+  }
+}
+
+/* Confirmation dialog */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-overlay);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 36rem;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialogTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dialogBody > * + * {
+  margin-top: var(--space-2);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.fieldLabel {
+  font-weight: var(--font-weight-semibold);
+}
+
+.textarea {
+  min-height: 5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+/* State buttons */
+
+.stateButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepList {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+/* Summary strip (cases) */
+
+/* The plain strip of the side peek (RD-011). */
+.summary {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.summaryFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.summaryFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.summaryTerm {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.summaryTerm:hover {
+  color: var(--color-accent);
+}
+
+/* In the Summary window: cells with rule lines, three per row (the mockup's strip). */
+.summaryCells {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.summaryCells > .summaryFact {
+  padding: var(--space-2) var(--space-3);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.summaryCells > .summaryFact:nth-child(3n) {
+  border-right: 0;
+}
+
+/* Two cells per row on a tablet, one on a phone. */
+@media (max-width: 64rem) {
+  .summaryCells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summaryCells > .summaryFact:nth-child(3n) {
+    border-right: 1px solid var(--color-border);
+  }
+
+  .summaryCells > .summaryFact:nth-child(2n) {
+    border-right: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .summaryCells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summaryCells > .summaryFact:nth-child(n) {
+    border-right: 0;
+  }
+}
+
+.summaryValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Tabs: the count box, as the kit's tabs draw it. */
+
+.tabCount {
+  padding: 2px 4px;
+  border: var(--bevel-width) solid var(--color-border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.railFacts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* Request progress */
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.step[data-phase="done"] {
+  border-color: var(--color-success);
+}
+
+.step[data-phase="current"] {
+  border-width: 2px;
+  border-color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}

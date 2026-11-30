@@ -1,0 +1,18 @@
+{
+  "sys_class_name": "cmdb_ci_service_business",
+  "number": "AA-9036",
+  "name": "Finance File Services",
+  "short_description": "File shares of Finance.",
+  "busines_criticality": "9 - unheard of",
+  "u_data_classification": "Confidential",
+  "owned_by": {
+    "user_name": "rhuber",
+    "name": "R. Huber"
+  },
+  "u_business_unit": "Finance",
+  "@knots.entity": {
+    "entityId": "service:aa-9036",
+    "kind": "service",
+    "displayName": "Finance File Services"
+  }
+}

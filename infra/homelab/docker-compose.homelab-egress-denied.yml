@@ -1,0 +1,13 @@
+# AN-037 (ADR 0018 CG2, CN-R4, docs/runbook.md section 15): the KNOTS service networks that
+# a connector never reaches, however its allowlist reads. scripts/homelab/lib.sh adds this
+# file when infra/homelab/.env.homelab has KNOTS_CONNECTOR_EGRESS_DENIED_NETWORKS, which
+# make homelab-init derives: the edge network (Caddy, the web app, the API, Keycloak) plus
+# KNOTS_CONNECTOR_EGRESS_DENIED. The default network stays reachable by name only: it
+# carries the mock world, the demo's instance (docs/homelab.md section 13).
+services:
+  api:
+    environment:
+      VIBESOAR_CONNECTOR_EGRESS_DENIED: ${KNOTS_CONNECTOR_EGRESS_DENIED_NETWORKS:?run make homelab-init}
+  worker:
+    environment:
+      VIBESOAR_CONNECTOR_EGRESS_DENIED: ${KNOTS_CONNECTOR_EGRESS_DENIED_NETWORKS:?run make homelab-init}

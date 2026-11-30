@@ -1,0 +1,12 @@
+name: A clean request has no conflict
+description: A Finance employee asks for read-only access to the Payments Hub. Nothing she holds conflicts with it; the request is acceptable at its own low risk and the approvers decide as usual.
+decisionInputs:
+  - subject: ticket:ACC-REQ-910003
+    contextRef: payloads/viewer-for-finance-staff.json
+expect:
+  decisions:
+    - id: viewer-is-acceptable
+      subject: ticket:ACC-REQ-910003
+      verdict: acceptable
+      riskClass: low
+      absentFindingKinds: [sod_conflict, privileged_entitlement, input_missing]

@@ -1,0 +1,63 @@
+suite: triggers
+why: >-
+  What a case may open from, and about whom (ADR 0029 IR2, IRG1, IRG4, IRG8): never from
+  UEBA, only from a trigger kind the version enables, about a subject of a legal entity it
+  covers.
+cases:
+  - id: dlp-incident-opens-for-the-bank
+    why: SEC-INC-48198's kind, a subject of Example Privatbank AG in the trigger.
+    pinned: true
+    trigger: { kind: dlp_incident, reference: SEC-INC-48198, legalEntity: example-privatbank-ag }
+  - id: security-incident-opens
+    trigger:
+      { kind: security_incident, reference: SEC-INC-48213, legalEntity: example-privatbank-ag }
+  - id: hr-referral-opens
+    trigger: { kind: hr_referral, reference: HR-REF-2026-014, legalEntity: example-privatbank-ag }
+  - id: whistleblowing-report-opens
+    trigger:
+      { kind: whistleblowing_report, reference: WB-2026-0031, legalEntity: example-privatbank-ag }
+  - id: legal-request-opens
+    trigger: { kind: legal_request, reference: LEG-2026-0102, legalEntity: example-privatbank-ag }
+  - id: eu-subsidiary-under-swiss-rules
+    why: ADR 0029 Q5 (decided B), with the warning in the LU entry's notes.
+    pinned: true
+    trigger: { kind: dlp_incident, reference: SEC-INC-48198, legalEntity: eu-subsidiary }
+  - id: never-from-a-ueba-score
+    why: IRG1, whatever the version says.
+    pinned: true
+    trigger:
+      {
+        kind: ueba_score,
+        reference: REF-0001,
+        legalEntity: example-privatbank-ag,
+        refused: trigger_ueba_not_allowed,
+      }
+  - id: never-from-a-ueba-reference
+    pinned: true
+    trigger:
+      {
+        kind: hr_referral,
+        reference: UEBA-SCORE-87,
+        legalEntity: example-privatbank-ag,
+        refused: trigger_ueba_not_allowed,
+      }
+  - id: subject-must-be-in-the-ticket-trigger
+    pinned: true
+    trigger:
+      kind: dlp_incident
+      reference: SEC-INC-48198
+      legalEntity: example-privatbank-ag
+      subjectInTrigger: false
+      refused: subject_not_in_trigger
+  - id: no-legal-entity-no-case
+    why: IRG8, for example an external contractor's employee.
+    pinned: true
+    trigger: { kind: hr_referral, reference: HR-REF-2026-015, refused: legal_entity_not_covered }
+  - id: unlisted-legal-entity-no-case
+    trigger:
+      {
+        kind: hr_referral,
+        reference: HR-REF-2026-016,
+        legalEntity: contractor-gmbh,
+        refused: legal_entity_not_covered,
+      }

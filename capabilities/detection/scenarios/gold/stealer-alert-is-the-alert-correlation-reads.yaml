@@ -1,0 +1,21 @@
+name: A Defender for Endpoint alert on LAPTOP-ZH-0412 is the alert correlation reads
+description: >-
+  The Silver endpoint alert of SEC-INC-48213's credential stealer becomes the Gold alert:
+  the product is the provider and the connector, the laptop is the primary entity.
+goldInputs:
+  - {
+      dataset: silver.endpoint_alerts,
+      source: defender-endpoint,
+      payloadRef: payloads/stealer-alert.json,
+    }
+expect:
+  goldRecords:
+    - id: the-alert
+      dataset: gold.detection.alerts
+      fields:
+        provider: defender-endpoint
+        externalId: da-0001
+        via: defender-endpoint
+        severity: high
+        primaryEntityId: "device:laptop-zh-0412"
+        category: credentialaccess

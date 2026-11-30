@@ -1,0 +1,18 @@
+name: The CTI indicator of the C2 address is a Gold indicator of taxii-cti
+description: >-
+  Why: Detection's consumers read every indicator of compromise from one Gold dataset; the
+  CTI source is named (AN-032, ADR 0030 CT3).
+goldInputs:
+  - {
+      dataset: silver.cti_indicators,
+      source: taxii-cti,
+      payloadRef: payloads/cti-c2-indicator.json,
+    }
+expect:
+  goldRecords:
+    - id: the-indicator
+      dataset: gold.detection.indicators
+      fields:
+        sourceId: taxii-cti
+        entityId: "ip:203.0.113.47"
+        confidence: 85

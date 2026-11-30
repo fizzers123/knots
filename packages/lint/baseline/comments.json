@@ -1,0 +1,5 @@
+{
+  "rule": "VL-1",
+  "unit": "comment lines per file",
+  "files": {}
+}

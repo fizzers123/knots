@@ -1,0 +1,36 @@
+# KNOTS approval steps, domain rbac, schema 1.
+# Steps run in order. Requester, creator and the person a request is for never approve,
+# one person fills at most one step, one rejection ends it: code, not here (G4). The
+# floors are code too: medium 1, high 1, critical 2 with the last an approver; firewall
+# request and change 2 with the data owner, access request 2, leaver 0, every other
+# approvable type 1. Platform changes always need a second platform admin (G5).
+schemaVersion: 1
+roleSets:
+  approver: [approver]
+  senior: [analyst_l2, incident_responder, soc_lead, approver]
+  responder_or_approver: [incident_responder, approver]
+actionRuns: # by the action's risk class
+  low: []
+  medium: [{ roles: senior }]
+  high: [{ roles: responder_or_approver }]
+  critical: [{ roles: responder_or_approver }, { roles: approver }]
+  blastRadiusStep: { roles: responder_or_approver } # always added over the limit (NFR-16)
+requests: # scope: any | assignment_group | data_owner (assigned only in routed)
+  firewall_request:
+    [{ roles: approver, scope: data_owner }, { roles: approver, scope: assignment_group }]
+  firewall_change:
+    [{ roles: approver, scope: data_owner }, { roles: approver, scope: assignment_group }]
+  rule_recertification: [{ roles: approver, scope: data_owner }]
+  access_request: [{ roles: approver, scope: data_owner }, { roles: approver }]
+  joiner: [{ roles: approver }]
+  mover: [{ roles: approver, scope: data_owner }]
+  leaver: [] # only removes access
+  access_review: [{ roles: approver, scope: data_owner }]
+  service_request: [{ roles: approver }]
+  security_exception: [{ roles: approver }] # a risk acceptance, decided while assessing
+routed: # when routing assigned every step to a distinct person (ADR 0012)
+  access_request:
+    - { roles: [employee, approver], scope: assigned } # line manager
+    - { roles: [employee, approver], scope: assigned } # service owner
+accessSession: [{ roles: approver }] # JIT access that is not auto-approved
+reclassifyDowngrade: [{ roles: approver, scope: data_owner }]

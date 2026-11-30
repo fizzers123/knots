@@ -1,0 +1,19 @@
+# AN-037 (NFR-09): the CA bundle of an internal product's certificate, which the API's and
+# the worker's connector transports trust in addition to certifi's bundle (never instead,
+# never for anything but connector egress). scripts/homelab/lib.sh adds this file when
+# infra/homelab/.env.homelab has KNOTS_CONNECTOR_CA_FILE: the file's name in
+# infra/homelab/connector-ca/. The directory is mounted read-only (a new file replaces the
+# old one atomically; a single-file bind mount would not follow it); the processes read and
+# check the file at start and refuse to start on a bad one (docs/homelab.md section 13).
+services:
+  api:
+    environment:
+      VIBESOAR_CONNECTOR_CA_FILE: /run/knots/connector-ca/${KNOTS_CONNECTOR_CA_FILE:?run make homelab-init}
+    volumes:
+      # Paths resolve against infra/ (the first compose file).
+      - ./homelab/connector-ca:/run/knots/connector-ca:ro
+  worker:
+    environment:
+      VIBESOAR_CONNECTOR_CA_FILE: /run/knots/connector-ca/${KNOTS_CONNECTOR_CA_FILE:?run make homelab-init}
+    volumes:
+      - ./homelab/connector-ca:/run/knots/connector-ca:ro

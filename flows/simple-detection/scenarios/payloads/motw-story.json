@@ -1,0 +1,27 @@
+{
+  "sourceId": "defender-endpoint",
+  "kind": "device_event",
+  "eventId": "mde-evt-00001",
+  "occurredAt": "2026-10-27T07:37:10+00:00",
+  "entityRefs": [
+    "device:laptop-zh-0412",
+    "process:laptop-zh-0412-7zfm-5124",
+    "file:3b7d1e9a5c2f8046b1d7e3a9c5f2086b4d1e7a3c9f5b2068d4a1e7c3b9f50261",
+    "application:7-zip",
+    "user:jmeier"
+  ],
+  "payload": {
+    "timestamp": "2026-10-27T07:37:10Z",
+    "deviceId": "4f1c9e7a2b6d8035c1e4a9f70b2d6c8e1a3f5b79",
+    "actionType": "FileCreated",
+    "fileName": "Rechnung_2026-10.pdf.exe",
+    "folderPath": "C:\\Users\\jmeier\\AppData\\Local\\Temp\\7zO4A21.tmp",
+    "sha256": "e4a92c7f1b5d3086a2e4c9f71b5d3a08e6c2a4f9d1b7e305c8a2e6f4d0b9c713",
+    "initiatingProcessFileName": "7zFM.exe",
+    "initiatingProcessVersionInfoProductVersion": "24.07",
+    "initiatingProcessId": 5124,
+    "initiatingProcessAccountName": "jmeier",
+    "archive": "Rechnung_2026-10.zip",
+    "zoneIdentifierPropagated": false
+  }
+}

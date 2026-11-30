@@ -1,0 +1,9 @@
+{
+  "sourceId": "threat-intel",
+  "entityId": "ip:203.0.113.47",
+  "indicatorType": "ip",
+  "value": "203.0.113.47",
+  "labels": ["c2"],
+  "confidence": 90,
+  "tlp": "amber"
+}

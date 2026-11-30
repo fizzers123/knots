@@ -1,0 +1,232 @@
+{
+  "domain": "lint",
+  "rules": {
+    "rules": [
+      {
+        "appliesTo": [
+          "action_script"
+        ],
+        "bad": {
+          "actions": null,
+          "cells": [
+            "from urllib.parse import quote\n\nfrom knots.connector import ActionContext\n\n\ndef run(ctx: ActionContext) -> None:\n    ctx.request(\"machines_by_name\", name=quote(ctx.params[\"name\"]))\n"
+          ],
+          "kind": "action_script",
+          "knots": null,
+          "stem": null
+        },
+        "example": "connectors/defender-endpoint/connector.yaml",
+        "fix": "Pass the values as the named params of ctx.request; the connector definition builds the URL and encodes it, so every request stays inside the definition's uses.",
+        "good": {
+          "actions": null,
+          "cells": [
+            "from knots.connector import ActionContext\n\n\ndef run(ctx: ActionContext) -> None:\n    ctx.request(\"machines_by_name\", name=ctx.params[\"name\"])\n"
+          ],
+          "kind": "action_script",
+          "knots": null,
+          "stem": null
+        },
+        "id": "BL-1",
+        "kind": "forbidden_import",
+        "message": "The script imports urllib.parse to build or take apart a URL itself.",
+        "modules": [
+          "urllib.parse"
+        ],
+        "origin": "example rule of the shipped configuration",
+        "severity": "warning",
+        "title": "An action script builds a URL by hand",
+        "why": "A URL built in a script bypasses the request templates the owner approved with the connector definition, and encoding mistakes turn into wrong targets."
+      },
+      {
+        "appliesTo": [
+          "notebook",
+          "legacy_flow",
+          "action_script"
+        ],
+        "bad": {
+          "actions": null,
+          "cells": [
+            "import hashlib\n\nimport knots\n\nfor alert in knots.read(\"bronze.defender-xdr\"):\n    alert[\"key\"] = hashlib.md5(alert[\"id\"].encode()).hexdigest()\n    knots.emit(\"silver.signals\", alert)\n"
+          ],
+          "kind": "notebook",
+          "knots": {
+            "capability": "detection",
+            "inputs": [
+              {
+                "dataset": "bronze.defender-xdr"
+              }
+            ],
+            "kind": "silver",
+            "outputs": [
+              "silver.signals"
+            ],
+            "source": "defender-xdr"
+          },
+          "stem": "silver-defender-xdr"
+        },
+        "calls": [
+          "hashlib.md5",
+          "hashlib.sha1"
+        ],
+        "example": "capabilities/detection/silver/silver-defender-xdr.ipynb",
+        "fix": "Use hashlib.sha256 for every fingerprint and key the code computes; read an MD5 or SHA-1 that a product reports as a field of the record instead of computing one.",
+        "good": {
+          "actions": null,
+          "cells": [
+            "import hashlib\n\nimport knots\n\nfor alert in knots.read(\"bronze.defender-xdr\"):\n    alert[\"key\"] = hashlib.sha256(alert[\"id\"].encode()).hexdigest()\n    knots.emit(\"silver.signals\", alert)\n"
+          ],
+          "kind": "notebook",
+          "knots": {
+            "capability": "detection",
+            "inputs": [
+              {
+                "dataset": "bronze.defender-xdr"
+              }
+            ],
+            "kind": "silver",
+            "outputs": [
+              "silver.signals"
+            ],
+            "source": "defender-xdr"
+          },
+          "stem": "silver-defender-xdr"
+        },
+        "id": "BL-2",
+        "kind": "forbidden_call",
+        "message": "The code computes a hash with MD5 or SHA-1.",
+        "origin": "example rule of the shipped configuration",
+        "severity": "blocking",
+        "title": "A fingerprint is computed with MD5 or SHA-1",
+        "why": "MD5 and SHA-1 collide, so a fingerprint made with them can join two different records; the bank's cryptography standard allows SHA-256 and above."
+      },
+      {
+        "appliesTo": [
+          "notebook",
+          "legacy_flow",
+          "action_script"
+        ],
+        "bad": {
+          "actions": null,
+          "cells": [
+            "from knots.connector import ActionContext\n\n\ndef run(ctx: ActionContext) -> None:\n    ctx.request(\"machines_by_name\", name=\"srv01.corp.example\")\n"
+          ],
+          "kind": "action_script",
+          "knots": null,
+          "stem": null
+        },
+        "example": "config/connectors/instances.yaml",
+        "fix": "Take the host from the connector instance (config/connectors) or from the input record, never from the code, so TEST and PROD each reach their own systems.",
+        "good": {
+          "actions": null,
+          "cells": [
+            "from knots.connector import ActionContext\n\n\ndef run(ctx: ActionContext) -> None:\n    ctx.request(\"machines_by_name\", name=ctx.params[\"name\"])\n"
+          ],
+          "kind": "action_script",
+          "knots": null,
+          "stem": null
+        },
+        "id": "BL-3",
+        "ignoreCase": true,
+        "kind": "forbidden_literal",
+        "message": "A string literal of the code names a host of the internal domain.",
+        "origin": "example rule of the shipped configuration",
+        "pattern": "[a-z0-9-]+\\.corp\\.example",
+        "severity": "blocking",
+        "title": "An internal host name is written into the code",
+        "why": "A host written into code reaches the same system from TEST and PROD, and moves with the code into every copy of it."
+      },
+      {
+        "appliesTo": [
+          "legacy_flow"
+        ],
+        "bad": {
+          "actions": null,
+          "cells": [
+            "import knots\n\nknots.fetch(knots.cursor())\n"
+          ],
+          "kind": "legacy_flow",
+          "knots": {
+            "name": "Service context",
+            "stage": "normalise"
+          },
+          "stem": null
+        },
+        "example": "flows/cmdb-service-context/flow.ipynb",
+        "field": "description",
+        "fix": "Write one or two sentences in metadata.knots.description: what the flow reads, what it decides or writes, and for whom.",
+        "good": {
+          "actions": null,
+          "cells": [
+            "import knots\n\nknots.fetch(knots.cursor())\n"
+          ],
+          "kind": "legacy_flow",
+          "knots": {
+            "description": "Reads the service records and adds their owner to each signal.",
+            "name": "Service context",
+            "stage": "normalise"
+          },
+          "stem": null
+        },
+        "id": "BL-4",
+        "kind": "required_metadata",
+        "message": "The flow has no description in metadata.knots.description.",
+        "origin": "example rule of the shipped configuration",
+        "severity": "warning",
+        "title": "A flow does not say what it does",
+        "why": "The capability page, the promotion card and the reviewer read the description; a flow without one is promoted without anyone saying what it is for."
+      },
+      {
+        "actions": [
+          "pam.checkout_account",
+          "pam.start_recorded_session"
+        ],
+        "appliesTo": [
+          "playbook"
+        ],
+        "bad": {
+          "actions": {
+            "pam.checkout_account": {
+              "risk": "high",
+              "supportsDryRun": true
+            }
+          },
+          "cells": [
+            "id: privileged-checkout\nversion: 1\ntitle: Check out a privileged account for the responder\nappliesTo: [incident]\ninputs:\n  - {name: account, title: Privileged account, type: entity_id}\nsteps:\n  - id: checkout\n    type: action\n    title: Check out the account\n    actionId: pam.checkout_account\n    params: {accountId: \"{{ inputs.account }}\", reason: \"{{ ticket.id }}\"}\n"
+          ],
+          "kind": "playbook",
+          "knots": null,
+          "stem": null
+        },
+        "example": "apps/worker/src/vibesoar_worker/playbooks/library/credential-stealer-response.yaml",
+        "fix": "Put an approval step before the checkout on every path, so a second person sees the preview first, and use the catalog's PAM actions, which have a dry run.",
+        "good": {
+          "actions": {
+            "pam.checkout_account": {
+              "risk": "high",
+              "supportsDryRun": true
+            }
+          },
+          "cells": [
+            "id: privileged-checkout\nversion: 1\ntitle: Check out a privileged account for the responder\nappliesTo: [incident]\ninputs:\n  - {name: account, title: Privileged account, type: entity_id}\nsteps:\n  - id: approve-checkout\n    type: approval\n    title: A second person approves the checkout\n  - id: checkout\n    type: action\n    title: Check out the account\n    actionId: pam.checkout_account\n    params: {accountId: \"{{ inputs.account }}\", reason: \"{{ ticket.id }}\"}\n"
+          ],
+          "kind": "playbook",
+          "knots": null,
+          "stem": null
+        },
+        "id": "BL-5",
+        "kind": "playbook_action",
+        "message": "A playbook step checks out a privileged account without an approval step before it on every path, or with an action that has no dry run.",
+        "origin": "example rule of the shipped configuration",
+        "requires": [
+          "approval",
+          "dry_run"
+        ],
+        "severity": "blocking",
+        "title": "A playbook checks out a privileged account unattended",
+        "why": "A privileged session is the bank's most sensitive access; JIT access needs a person who approves it, never only the risk class a configuration sets."
+      }
+    ],
+    "schemaVersion": 1
+  },
+  "schemaVersion": 1
+}

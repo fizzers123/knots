@@ -1,0 +1,25 @@
+{
+  "//": "2026-11-11: the agents' worktrees (.worktrees/, about 70 checkouts with their own node_modules and .venv) and the run logs (var/) made the editor's watcher, search and Python analysis exhaust the WSL memory. Keep them out.",
+  "files.watcherExclude": {
+    "**/.worktrees/**": true,
+    "**/var/**": true,
+    "**/node_modules/**": true,
+    "**/.venv/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/.pytest_cache/**": true
+  },
+  "search.exclude": {
+    "**/.worktrees": true,
+    "**/var": true,
+    "**/node_modules": true,
+    "**/.venv": true
+  },
+  "search.followSymlinks": false,
+  "files.exclude": {
+    "**/.worktrees": true
+  },
+  "python.analysis.exclude": ["**/.worktrees/**", "**/var/**", "**/node_modules/**", "**/.venv/**"],
+  "git.detectSubmodules": false,
+  "git.repositoryScanMaxDepth": 0
+}

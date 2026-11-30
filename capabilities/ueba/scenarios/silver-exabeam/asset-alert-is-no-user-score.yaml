@@ -1,0 +1,12 @@
+# Silver scenario (FT-021), synthetic data only.
+name: An alert grouped by an asset is nobody's user score
+description: >-
+  Why: Exabeam groups some alerts by the laptop, not the person; such a score must never
+  appear on a user's risk page.
+silverInputs:
+  - { request: search_alerts, payloadRef: payloads/asset-alert.json }
+expect:
+  records:
+    - { id: no-score, dataset: silver.ueba_risk_alerts, count: 0 }
+  rejected:
+    - { id: rejected, reason: not_a_user }

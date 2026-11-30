@@ -1,0 +1,72 @@
+{
+  "alertId": "5a75c2ae-23af-5633-9ca6-98bfc4df6f43",
+  "alertName": "Malware on Asset",
+  "creationTimestamp": "2026-10-28T08:12:00.000Z",
+  "priority": "HIGH",
+  "riskScore": 40,
+  "users": [],
+  "groupedbyKey": "Asset",
+  "groupedbyValue": "laptop-zh-0412",
+  "useCases": ["Compromised Credentials", "Abnormal Authentication & Access", "Malware"],
+  "mitres": [
+    {
+      "tacticKey": "TA0001",
+      "tactic": "Initial Access",
+      "techniqueKey": "T1078",
+      "technique": "Valid Accounts"
+    },
+    {
+      "tacticKey": "TA0011",
+      "tactic": "Command and Control",
+      "techniqueKey": "T1090",
+      "technique": "Proxy"
+    },
+    {
+      "tacticKey": "TA0011",
+      "tactic": "Command and Control",
+      "techniqueKey": "T1071",
+      "technique": "Application Layer Protocol"
+    },
+    {
+      "tacticKey": "TA0006",
+      "tactic": "Credential Access",
+      "techniqueKey": "T1555",
+      "technique": "Credentials from Password Stores"
+    }
+  ],
+  "rules": [
+    {
+      "ruleSource": "AA",
+      "ruleId": "FL-UA-F-ext",
+      "ruleName": "Failed sign-in from an address never seen for this user",
+      "ruleReason": "Failed sign-in for jmeier@privatbank.example from 203.0.113.88, an address never seen for the user",
+      "ruleSeverity": "20",
+      "ruleType": "rule_sequence",
+      "riskScore": 20,
+      "baseRiskScore": 20,
+      "approxLogTime": "2026-10-28T07:12:00.000Z"
+    },
+    {
+      "ruleSource": "AA",
+      "ruleId": "WEB-UD-F",
+      "ruleName": "First connection to this domain for the user's peer group",
+      "ruleReason": "First connection to update-check.example through PRX-ZH-01 for the peer group Finance ZH",
+      "ruleSeverity": "15",
+      "ruleType": "rule_sequence",
+      "riskScore": 15,
+      "baseRiskScore": 15,
+      "approxLogTime": "2026-10-28T07:42:00.000Z"
+    },
+    {
+      "ruleSource": "AA",
+      "ruleId": "EPA-UH-AV",
+      "ruleName": "Malware alert on the user's own asset",
+      "ruleReason": "Credential stealer VaultLeech on LAPTOP-ZH-0412, the user's own asset",
+      "ruleSeverity": "26",
+      "ruleType": "rule_alert",
+      "riskScore": 26,
+      "baseRiskScore": 26,
+      "approxLogTime": "2026-10-28T08:12:00.000Z"
+    }
+  ]
+}

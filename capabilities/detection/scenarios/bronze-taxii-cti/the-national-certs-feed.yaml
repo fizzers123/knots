@@ -1,0 +1,13 @@
+# Author scenario (ADR 0018 section 5 step 4), synthetic data only.
+name: Detection reads the national CERT's TAXII collection once, as served
+description: >-
+  Why: the fictional national CERT shares the indicators of the 7-Zip invoice campaign
+  behind SEC-INC-48213 (the C2 address and domain, the stealer's hash, the phishing domain)
+  and its report over TAXII 2.1. The intake reads every object of the types KNOTS reads,
+  TLP:RED included (Silver refuses it, never the server's filter); a read never changes
+  the server.
+steps:
+  - id: the-feed
+    fetch: events
+    since: "2026-01-01T00:00:00Z"
+    expect: { count: 19, worldChanged: false }

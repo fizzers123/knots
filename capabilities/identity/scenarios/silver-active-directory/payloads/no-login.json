@@ -1,0 +1,10 @@
+{
+  "sAMAccountName": "J. Meier",
+  "displayName": "J. Meier",
+  "department": "Finance ZH",
+  "@knots.entity": {
+    "entityId": "user:j-meier",
+    "kind": "user",
+    "displayName": "J. Meier"
+  }
+}

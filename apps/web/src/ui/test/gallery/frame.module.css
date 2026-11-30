@@ -1,0 +1,6 @@
+/* The gallery's stand-in for the shell's main area, on the chassis. */
+.main {
+  min-height: 100vh;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg);
+}
