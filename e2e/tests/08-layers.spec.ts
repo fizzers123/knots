@@ -153,14 +153,29 @@ async function backend(page: Page): Promise<JsonObject> {
  * configuration and secrets, as an operator would run them. Never the developer's stack
  * outside CI (the CI job's throwaway stack has that name).
  */
+const DEVELOPER_PROJECT = "knots";
+
+/** The developer's project before OS-014, until its owner moves it (scripts/knots_move/move.sh). */
+const LEGACY_DEVELOPER_PROJECT = "vibesoar";
+
+/**
+ * Whether `name` is the developer's worker under either project name: any container of the
+ * legacy project, or `knots-worker-<n>` (an isolated stack's project has its own name, such
+ * as `knots-e2e` or `knots-an-2`).
+ */
+function isTheDevelopersWorker(name: string): boolean {
+  const developers = new RegExp(`^${DEVELOPER_PROJECT}[-_]worker[-_]\\d+$`);
+  return name.startsWith(`${LEGACY_DEVELOPER_PROJECT}-`) || developers.test(name);
+}
+
 function workerContainer(): string {
   const ci = process.env["CI"] === "true";
-  const project = process.env["COMPOSE_PROJECT_NAME"] ?? (ci ? "vibesoar" : "");
+  const project = process.env["COMPOSE_PROJECT_NAME"] ?? (ci ? DEVELOPER_PROJECT : "");
   const name = process.env["E2E_WORKER_CONTAINER"] ?? (project === "" ? "" : `${project}-worker-1`);
   if (!/^[a-z0-9][a-z0-9_.-]*$/.test(name)) {
     throw new Error("set E2E_WORKER_CONTAINER (or COMPOSE_PROJECT_NAME) to the stack's worker");
   }
-  const isTheDevelopersStack = name.startsWith("vibesoar-") && !ci;
+  const isTheDevelopersStack = isTheDevelopersWorker(name) && !ci;
   if (isTheDevelopersStack) {
     throw new Error("the developer's stack is never used; set E2E_WORKER_CONTAINER");
   }

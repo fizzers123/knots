@@ -10099,9 +10099,53 @@ INVALID[breaches.BreachRegisterEntry] += [
         ],
     },
 ]
-INVALID[compliance.ComputedDeadline].append(
-    {**SUBJECTS_NOT_REQUIRED, "notRequired": WITHHELD_NO_NOTICE}
-)
+WITHHELD_SUBJECTS: Json = {**SUBJECTS_NOT_REQUIRED, "notRequired": WITHHELD_NO_NOTICE}
+"""AN-110: a deadline of an obligation whose breach masks its dates for the reader; the
+obligation names the withheld time."""
+VALID[compliance.ComputedDeadline].append(WITHHELD_SUBJECTS)
+PRIVACY_OBLIGATION: Json = {
+    **OBLIGATION,
+    "ticketId": "SEC-PDB-48301",
+    "regimeId": "fadp-art24",
+    "deadlines": [SUBJECTS_NOT_REQUIRED],
+    "submissions": [],
+}
+VALID[compliance.ReportingObligation] += [
+    PRIVACY_OBLIGATION,
+    {
+        **PRIVACY_OBLIGATION,
+        "deadlines": [WITHHELD_SUBJECTS],
+        "maskedFields": ["deadlines.notRequired.decidedAt"],
+    },
+]
+INVALID[compliance.ReportingObligation] += [
+    {**PRIVACY_OBLIGATION, "deadlines": [WITHHELD_SUBJECTS]},
+    {**PRIVACY_OBLIGATION, "maskedFields": ["deadlines.notRequired.decidedAt"]},
+    {**OBLIGATION, "maskedFields": ["deadlines.notRequired.decidedAt"]},
+]
+OVERVIEW_NOT_REQUIRED: Json = {
+    "ticketId": "SEC-PDB-48301",
+    "regimeId": "fadp-art24",
+    **SUBJECTS_NOT_REQUIRED,
+    "maskedFields": [],
+}
+VALID[compliance.DeadlineOverviewItem] += [
+    OVERVIEW_NOT_REQUIRED,
+    {
+        **OVERVIEW_NOT_REQUIRED,
+        "notRequired": WITHHELD_NO_NOTICE,
+        "maskedFields": ["notRequired.decidedAt"],
+    },
+]
+INVALID[compliance.DeadlineOverviewItem] += [
+    {**OVERVIEW_NOT_REQUIRED, "notRequired": WITHHELD_NO_NOTICE},
+    {**OVERVIEW_NOT_REQUIRED, "maskedFields": ["notRequired.decidedAt"]},
+    {
+        **_without(OVERVIEW_NOT_REQUIRED, "notRequired"),
+        "maskedFields": ["notRequired.decidedAt"],
+    },
+    {**OVERVIEW_NOT_REQUIRED, "maskedFields": ["notRequired.decidedAt", "notRequired.decidedAt"]},
+]
 
 WITHHELD_SIGN_OFF: Json = {**BREACH_SIGN_OFF, "decidedAt": None}
 VALID[breaches.BreachSignOff].append(WITHHELD_SIGN_OFF)

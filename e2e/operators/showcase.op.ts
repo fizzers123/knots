@@ -318,7 +318,9 @@ test(DEMO_SHOWCASE, async ({ browser }) => {
         await openVersion(page, fixedVersion.version);
         const card = versionCard(page, `TEST v${String(fixedVersion.version)}`);
         await card.getByRole("button", { name: "Start a shadow run against PROD" }).click();
-        await expect(card.getByRole("status")).toContainText("The shadow run compares");
+        await expect(
+          card.getByRole("status").filter({ hasText: "The shadow run compares" }),
+        ).toBeVisible();
       }
       const done = await until("the shadow run's PROD batches", SHADOW_WAIT_MS, async () =>
         (await shadow()).find((r) => r["status"] === "completed" && r["recorded"] !== true),

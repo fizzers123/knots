@@ -26,30 +26,26 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Final
 
-from pydantic import JsonValue, ValidationError
+from pydantic import ValidationError
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from vibesoar_api.entities.masking import load_tickets
+from vibesoar_api.entities.masking import dates_masked, load_tickets, mask_attributes
 from vibesoar_api.firewall import store
 from vibesoar_api.firewall.changes import to_model
 from vibesoar_api.firewall.importer import REVIEW_INTERVAL
 from vibesoar_api.kernel.principal import Principal
-from vibesoar_api.tickets.service import LoadedTicket, masked_for
+from vibesoar_api.tickets.service import LoadedTicket
 from vibesoar_contracts.entities import (
     ATTRIBUTES_PREFIX,
-    MASKED_TEXT_ATTRIBUTES,
     Entity,
     EntityMaskedField,
     Provenance,
     ProvenanceMaskedField,
-    attribute_at,
 )
 from vibesoar_contracts.enums import Classification, EntityKind
 from vibesoar_contracts.firewall import FirewallChangeMaskedField
 from vibesoar_db.models import Entity as EntityRow
-from vibesoar_policy import CID_MASK
-from vibesoar_policy.masking import masks_dates
 
 RECORD_KEY: Final = "record"
 TICKET_KEY: Final = "ticketId"
@@ -86,40 +82,6 @@ def _ticket_of(entity: Entity) -> str | None:
     return ticket if isinstance(ticket, str) else None
 
 
-def _replaced(
-    container: dict[str, JsonValue], steps: Sequence[str], value: JsonValue
-) -> dict[str, JsonValue]:
-    """A copy of ``container`` with ``value`` at the path ``steps``; the input is never
-    changed."""
-    head, *rest = steps
-    result = dict(container)
-    if not rest:
-        result[head] = value
-        return result
-    child = result.get(head)
-    if isinstance(child, dict):
-        result[head] = _replaced(child, rest, value)
-    return result
-
-
-def _withheld(
-    attributes: dict[str, JsonValue], names: Sequence[EntityMaskedField]
-) -> tuple[dict[str, JsonValue], list[EntityMaskedField]]:
-    """``attributes`` with each named attribute that holds a value replaced: a free text by
-    the marker, anything else by ``null``. Returns the names it replaced; an absent or
-    ``null`` attribute is left as it is and not named."""
-    result = attributes
-    replaced: list[EntityMaskedField] = []
-    for name in names:
-        path = name.removeprefix(ATTRIBUTES_PREFIX)
-        if attribute_at(result, path) is None:
-            continue
-        masked: JsonValue = CID_MASK if name in MASKED_TEXT_ATTRIBUTES else None
-        result = _replaced(result, path.split("."), masked)
-        replaced.append(name)
-    return result, replaced
-
-
 def _change_names(
     principal: Principal, entity: Entity, ticket: LoadedTicket | None
 ) -> tuple[list[EntityMaskedField], bool]:
@@ -138,7 +100,7 @@ def _change_names(
 def _recertification_names(
     principal: Principal, ticket: LoadedTicket | None
 ) -> list[EntityMaskedField]:
-    if ticket is None or masks_dates(masked_for(principal, ticket)):
+    if dates_masked(principal, ticket):
         return [APPLIED_AT]
     return []
 
@@ -169,19 +131,7 @@ async def mask_records(
                 unmasked_cid[ticket.row.id] = ticket
         else:
             names = _recertification_names(principal, ticket)
-        attributes, replaced = _withheld(entity.attributes, names)
-        if not replaced:
-            result.append(entity)
-            continue
-        result.append(
-            Entity.model_validate(
-                {
-                    **entity.model_dump(mode="json", by_alias=True),
-                    "attributes": attributes,
-                    "maskedFields": [str(name) for name in replaced],
-                }
-            )
-        )
+        result.append(mask_attributes(entity, names))
     return MaskedEntities(entities=result, unmasked_cid=list(unmasked_cid.values()))
 
 
@@ -226,8 +176,7 @@ async def masked_next_reviews(
     tickets = await load_tickets(session, [t for ids in behind.values() for t in ids], now)
 
     def masked(ticket_id: str) -> bool:
-        ticket = tickets.get(ticket_id)
-        return ticket is None or masks_dates(masked_for(principal, ticket))
+        return dates_masked(principal, tickets.get(ticket_id))
 
     return frozenset(o for o, ids in behind.items() if any(masked(t) for t in ids))
 

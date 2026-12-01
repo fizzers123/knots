@@ -1,0 +1,14 @@
+# knots_move: the one-time move to the compose project knots (OS-014)
+
+Until OS-014 the local stack's compose project was called `vibesoar`, so its containers, network and volumes carried that name. It is `knots` now (`name:` in `infra/docker-compose.yml`), and the images built here are `knots-backend`, `knots-web`, `knots-editor` and `knots-editor-egress`. Compose would start the new project on new, empty volumes. These scripts keep an existing install's data. The steps for the owner of an install are in `docs/runbook.md`, section "Moving an install to the knots project".
+
+| File | What it does |
+|---|---|
+| `projects.sh` | The two project names, `KNOTS_PROJECT=knots` and `KNOTS_LEGACY_PROJECT=vibesoar`: the only shell definition of the legacy name. `scripts/homelab/lib.sh` refuses both for a homelab project. |
+| `check.sh` | Run by `make db-up` and `make docker-up` (so also by `make dev`) before compose starts. Refuses while the old project runs. Refuses when the old project has volumes and the new one has no `knots_pgdata`, unless `KNOTS_IGNORE_OLD_PROJECT=1` (start empty, the old volumes stay). Prints a note while old volumes remain after a move. Says nothing without a Docker daemon. Never run by `make check`, the merge queue or a test against a real stack. |
+| `move.sh [--yes]` | The move, run once by the owner. Refuses when the new project already has a container or a target volume, or when the copy image is missing. Prints what it will stop and copy, then asks for the new project's name. Stops the old project's running containers and keeps them. Copies each `vibesoar_<v>` into `knots_<v>` with the same driver and labels, offline, in the pinned PostgreSQL image, and compares owner, mode, type, link target and SHA-256 of every file. Never removes anything, and prints the commands that remove the old project once the new one is checked. |
+| `lib.sh` | Shared by both: the project names (`KNOTS_MOVE_FROM`, `KNOTS_MOVE_TO`, for tests), validated, and listings that filter by the exact compose project label only. |
+
+The copied volume keeps every label of its source except two. The project label names the new project. The compose config hash is dropped, because it is computed with the old volume's name, and compose would otherwise offer to recreate the new volume empty.
+
+**Tests** (`tests/test_knots_move.py`): a stand-in `docker` on PATH checks the refusals, the order of the steps, the plan printed before the question, and that nothing is ever removed, started or restarted. The real-Docker test moves a scratch project with a random name (`os014-scratch-old-<hex>`) into another (`os014-scratch-new-<hex>`), checks the data, owners, modes and links, that compose adopts the copies without a warning, and that `check.sh` refuses before and notes after. It is skipped when Docker does not answer or the pinned image is not here, and it removes both scratch projects in a `finally`.

@@ -19,6 +19,9 @@ required** (``notRequired``) while the signed-off revision decides that nobody i
 (``privacy.NoticeState``): the obligation, the overview and the breach register show it so,
 as the breach's closure counts it. Nothing is stored: a later revision lapses the
 dispensation and the clock runs again with the due time its anchors give, never a later one.
+Where the breach masks its dates for the reader, the dispensation's ``decidedAt`` (the
+breach's sign-off time) is withheld (``null``) and named in ``maskedFields``, unless the
+reader signed it off (AN-110, ``privacy.BreachRecords.withholds_dispensation_time``).
 
 Work items tagged ``testing`` (canaries, LIVE L9) have no reporting obligation at all
 (``vibesoar_policy.testing.reporting_applies``): no regime applies to them, they have no
@@ -61,8 +64,10 @@ from vibesoar_contracts.compliance import (
     Assessment,
     AssessmentDecision,
     ComputedDeadline,
+    DeadlineDispensation,
     DeadlineKind,
     DeadlineOverviewItem,
+    DeadlineOverviewMaskedField,
     ObligationMaskedField,
     ReportDraft,
     ReportingObligation,
@@ -74,12 +79,14 @@ from vibesoar_db.models import ReportingObligation as ObligationRow
 from vibesoar_db.models import ReportSubmission as SubmissionRow
 from vibesoar_db.models import Ticket as TicketRow
 from vibesoar_db.models import TicketTag
-from vibesoar_policy import CID_MASK
+from vibesoar_policy import CID_MASK, mask_fields
 from vibesoar_policy.testing import reporting_applies
 
 ASSESSED = "reporting.assessed"
 DRAFTED = "reporting.draft_created"
 SUBMITTED = "reporting.submitted"
+NOT_REQUIRED = "notRequired"
+DECIDED_AT = "decidedAt"
 CLOCK_SKEW = timedelta(minutes=5)
 """A submission may be recorded at most this far in the future (clock differences)."""
 STATUS_TEXT = {
@@ -281,7 +288,53 @@ async def notice_states(
     return await breach_records().notice_states(session, breaches)
 
 
+def _sign_off_time_withheld(
+    principal: Principal, ticket: LoadedTicket, dispensation: DeadlineDispensation | None
+) -> bool:
+    """The dispensation's sign-off time is withheld from ``principal`` (AN-110)."""
+    return dispensation is not None and breach_records().withholds_dispensation_time(
+        principal, ticket, dispensation
+    )
+
+
+def _without_sign_off_time(deadline: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    dispensation = deadline.get(NOT_REQUIRED)
+    if not isinstance(dispensation, dict):
+        return deadline
+    return {**deadline, NOT_REQUIRED: mask_fields(dispensation, [DECIDED_AT], reveal=False)}
+
+
+def _sign_off_time_masked(
+    item: ReportingObligation, principal: Principal, ticket: LoadedTicket
+) -> ReportingObligation:
+    """Without the dispensation's sign-off time where it is withheld (AN-110). The time is
+    replaced before the answer is validated again, so no error can carry it."""
+    dispensations = [d.not_required for d in item.deadlines if d.not_required is not None]
+    if not any(_sign_off_time_withheld(principal, ticket, d) for d in dispensations):
+        return item
+    payload: dict[str, JsonValue] = item.model_dump(mode="json", by_alias=True)
+    deadlines = payload.get("deadlines")
+    if isinstance(deadlines, list):
+        payload["deadlines"] = [
+            _without_sign_off_time(d) if isinstance(d, dict) else d for d in deadlines
+        ]
+    payload["maskedFields"] = [
+        *(str(name) for name in item.masked_fields),
+        str(ObligationMaskedField.DEADLINES_NOT_REQUIRED_DECIDED_AT),
+    ]
+    return ReportingObligation.model_validate(payload)
+
+
 def _masked(
+    item: ReportingObligation, principal: Principal, ticket: LoadedTicket
+) -> ReportingObligation:
+    """What the reader has no need to know (NFR-07): the free text of a ``cid`` ticket
+    (:func:`_free_text_masked`), and a dispensation's sign-off time where the breach masks
+    its dates (:func:`_sign_off_time_masked`, AN-110)."""
+    return _sign_off_time_masked(_free_text_masked(item, principal, ticket), principal, ticket)
+
+
+def _free_text_masked(
     item: ReportingObligation, principal: Principal, ticket: LoadedTicket
 ) -> ReportingObligation:
     """The rationale and the reasons for a delay are free text: on a ``cid`` ticket they
@@ -677,6 +730,10 @@ async def deadline_overview(
     items: list[DeadlineOverviewItem] = []
     for ticket in tickets:
         begun = started.get(ticket.model.id)
+        notice = notices.get(ticket.model.id)
+        withheld = _sign_off_time_withheld(
+            principal, ticket, None if notice is None else notice.dispensation
+        )
         for doc in regimes_in_flight(catalog, begun, ticket.model.type.value):
             key = (ticket.model.id, doc.id)
             row = stored.rows.get(key)
@@ -692,19 +749,32 @@ async def deadline_overview(
                 row,
                 stored.submissions.get(key, []),
                 started.get(ticket.model.id),
-                notices.get(ticket.model.id),
+                notice,
             )
             items += [
-                DeadlineOverviewItem(
-                    ticket_id=ticket.model.id,
-                    regime_id=doc.id,
-                    rule_id=d.rule_id,
-                    due_at=d.due_at,
-                    kind=d.kind,
-                    not_required=d.not_required,
-                )
+                _overview_item(item, d, d.due_at, withheld=withheld)
                 for d in item.deadlines
                 if d.due_at is not None and d.met_at is None
             ]
     items.sort(key=lambda i: (i.due_at, i.ticket_id, i.regime_id, i.rule_id))
     return items
+
+
+def _overview_item(
+    item: ReportingObligation, deadline: ComputedDeadline, due_at: datetime, *, withheld: bool
+) -> DeadlineOverviewItem:
+    """One open deadline of the overview; a dispensation's sign-off time is withheld and
+    named where ``withheld`` (AN-110), replaced before the item is validated."""
+    shown = DeadlineOverviewItem(
+        ticket_id=item.ticket_id,
+        regime_id=item.regime_id,
+        rule_id=deadline.rule_id,
+        due_at=due_at,
+        kind=deadline.kind,
+        not_required=deadline.not_required,
+    )
+    if not withheld or deadline.not_required is None:
+        return shown
+    payload = _without_sign_off_time(shown.model_dump(mode="json", by_alias=True))
+    payload["maskedFields"] = [str(DeadlineOverviewMaskedField.NOT_REQUIRED_DECIDED_AT)]
+    return DeadlineOverviewItem.model_validate(payload)

@@ -39572,7 +39572,7 @@
               }
             ],
             "title": "Decidedat",
-            "description": "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107)."
+            "description": "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110)."
           }
         },
         "additionalProperties": false,
@@ -39668,12 +39668,27 @@
               }
             ],
             "description": "Set when the clock needs no notice (status ``not_required``, AN-059): the decision, its ground, the revision and the DPO who signed it off. Left out of the JSON otherwise."
+          },
+          "maskedFields": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineOverviewMaskedField"
+            },
+            "type": "array",
+            "maxItems": 1,
+            "title": "Maskedfields",
+            "description": "The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": ["ticketId", "regimeId", "ruleId", "dueAt"],
         "title": "DeadlineOverviewItem"
+      },
+      "DeadlineOverviewMaskedField": {
+        "type": "string",
+        "enum": ["notRequired.decidedAt"],
+        "title": "DeadlineOverviewMaskedField",
+        "description": "What an overview item masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): where the breach's ``updatedAt`` or ``closedAt`` is\nmasked for the reader, when its dispensation was signed off (``null``, AN-110). The\nsigner keeps it."
       },
       "DeadlineRule": {
         "properties": {
@@ -40460,7 +40475,7 @@
               "$ref": "#/components/schemas/EntityMaskedField"
             },
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 10,
             "title": "Maskedfields",
             "description": "The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value."
           }
@@ -40514,10 +40529,15 @@
           "attributes.push.pushedAt",
           "attributes.verification.verifiedAt",
           "attributes.assessment",
-          "attributes.appliedAt"
+          "attributes.appliedAt",
+          "attributes.updatedAt",
+          "attributes.temporaryRemoval.reason",
+          "attributes.temporaryRemoval.restoredAt",
+          "attributes.temporaryRemoval.approvedBy",
+          "attributes.pending.approvedBy"
         ],
         "title": "EntityMaskedField",
-        "description": "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant."
+        "description": "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant.\n\nA membership ``group:<g>:member:<u>`` (AN-118) masks exactly what the identity answer\nmasks (``MembershipMaskedField``, each name prefixed with ``attributes.``): ``updatedAt``\nand the removal's ``restoredAt`` are withheld, the removal's ``reason`` keeps the marker.\nThe approvers it stores (``pending.approvedBy``, ``temporaryRemoval.approvedBy``) follow\nthe rule of a provenance's approvals: withheld unless the reader reads the ticket they\napproved unmasked."
       },
       "Environment": {
         "type": "string",
@@ -48909,9 +48929,13 @@
       },
       "ObligationMaskedField": {
         "type": "string",
-        "enum": ["assessment.rationale", "submissions.delayReason"],
+        "enum": [
+          "assessment.rationale",
+          "submissions.delayReason",
+          "deadlines.notRequired.decidedAt"
+        ],
         "title": "ObligationMaskedField",
-        "description": "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason."
+        "description": "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.\nWhere the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when\nthe dispensation of its data-subject clocks was signed off (``null``, AN-110): signing\noff moves the breach's ``updatedAt`` in the same instant. The signer keeps it."
       },
       "Page_ActivityEntry_": {
         "properties": {
@@ -51191,7 +51215,7 @@
               "$ref": "#/components/schemas/ObligationMaskedField"
             },
             "type": "array",
-            "maxItems": 2,
+            "maxItems": 3,
             "title": "Maskedfields",
             "description": "The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value."
           }

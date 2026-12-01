@@ -33,7 +33,7 @@ scripts/kernel_bench/run.sh growth      # 35 kernels, 5 s ticks for one hour (--
 scripts/kernel_bench/run.sh quick       # 3 kernels, half a minute
 ```
 
-`run.sh` builds `vibesoar-backend:nb-1` from the checkout if the image is missing (`KNOTS_BENCH_BUILD=1` forces a build). It then runs the benchmark in a container with these settings:
+`run.sh` builds `knots-backend:nb-1` from the checkout if the image is missing (`KNOTS_BENCH_BUILD=1` forces a build). It then runs the benchmark in a container with these settings:
 
 - named `knots-nb-1-bench-<mode>` (slot 1 of `docs/history/notebooks/NOTEBOOKS_BACKLOG.md`);
 - `--cpus 4 --memory 7g`, the size of the homelab VMs, without swap (`--memory-swap 7g`), so a page the host swaps out cannot pass for freed memory;

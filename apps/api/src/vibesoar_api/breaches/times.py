@@ -7,7 +7,9 @@ answer's ``maskedFields``:
 
 - the register's ``closedAt``, a copy of the ticket's;
 - the sign-off's time (the register's ``signedOffAt``, the assessment's
-  ``signOff.decidedAt``, the dispensations' ``notRequired.decidedAt``) and the
+  ``signOff.decidedAt``, the dispensations' ``notRequired.decidedAt``, also in the
+  compliance obligations and overview through :func:`dispensation_time_withheld`, AN-110)
+  and the
   assessment's ``assessedAt``: signing off and saving a revision move the breach's
   ``updatedAt`` in the same instant;
 - the discovery's ``requests.decidedAt`` and ``corrections.appliedAt``: deciding a
@@ -42,6 +44,7 @@ from vibesoar_contracts.breaches import (
     BreachRegisterEntry,
     BreachRegisterMaskedField,
 )
+from vibesoar_contracts.compliance import DeadlineDispensation
 from vibesoar_policy import mask_fields
 from vibesoar_policy.masking import masks_dates
 
@@ -52,9 +55,23 @@ APPLIED_AT: Final = "appliedAt"
 ASSESSED_AT: Final = "assessedAt"
 
 
+def ticket_dates_masked(principal: Principal, ticket: tickets.LoadedTicket) -> bool:
+    """The breach's ticket masks one of its dates for ``principal``."""
+    return masks_dates(tickets.masked_for(principal, ticket))
+
+
 def dates_masked(principal: Principal, breach: Breach) -> bool:
     """The breach masks one of its dates for ``principal``."""
-    return masks_dates(tickets.masked_for(principal, breach.ticket))
+    return ticket_dates_masked(principal, breach.ticket)
+
+
+def dispensation_time_withheld(
+    principal: Principal, ticket: tickets.LoadedTicket, dispensation: DeadlineDispensation
+) -> bool:
+    """The dispensation's ``decidedAt``, the breach's sign-off time, is withheld from
+    ``principal`` in the compliance answers (AN-110), as in the register: the breach masks
+    its dates for them, and they did not sign it off (their own act keeps its time)."""
+    return ticket_dates_masked(principal, ticket) and dispensation.decided_by != principal.user_id
 
 
 def _without(value: JsonValue, names: Sequence[str]) -> JsonValue:

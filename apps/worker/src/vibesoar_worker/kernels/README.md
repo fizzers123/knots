@@ -107,7 +107,7 @@ A Gold kernel (`gold:<capability>`) starts with its lease. `vibesoar_worker.capa
 ```sh
 cp e2e/stack/isolated.env.example var/isolated-nb-2.env   # then the ports below
 # E2E_PORT_POSTGRES=60633 ... (the GAPS ports + 5200), VIBESOAR_DATABASE_URL on 60633
-docker build -q -f infra/docker/backend.Dockerfile -t vibesoar-backend:nb-2 .
+docker build -q -f infra/docker/backend.Dockerfile -t knots-backend:nb-2 .
 export E2E_IMAGE_TAG=nb-2
 docker compose -p knots-nb-2 -f infra/docker-compose.yml -f e2e/stack/docker-compose.isolated.yml \
   --env-file var/isolated-nb-2.env --profile full up -d migrate db-roles

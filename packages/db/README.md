@@ -51,6 +51,8 @@ The connection comes from `VIBESOAR_DATABASE_URL` (see `.env`). The worker's `/r
 
 Migrations after `0010` run under `SET LOCAL ROLE vibesoar_owner` (`migrations/env.py`), so the objects they create belong to the owner role and get the default grants for `app_rw` and `readonly`. The migration login must be a member of `vibesoar_owner`; `0010` grants it to the login that applies it.
 
+Roles and role memberships are cluster-wide, while each upgrade is one transaction. Parallel migrations of several databases on one server (the test workers' scratch databases on a new server) therefore meet a role another upgrade created and has not committed yet: `0002` (`create_role_once`) and `0010` (`owner_role_for_current_user`) wait for it and tolerate the `unique_violation` or `duplicate_object`, and `vs-db login-roles` retries such a role once (AN-130). The `IF NOT EXISTS` checks stay, so a login without `CREATEROLE` migrates when the roles exist. A PostgreSQL advisory lock would not help here: advisory locks are per database. Test: `tests/test_role_race.py`.
+
 Write new migrations by hand or run `alembic revision --autogenerate` through `vibesoar_db.migrate.alembic_config()`, then review the result. Autogenerate repeats enum CHECK constraints, and those must be removed. A test fails if the models and the migrated schema differ.
 
 ## Security in the database

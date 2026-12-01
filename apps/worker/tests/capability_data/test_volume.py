@@ -17,9 +17,9 @@ from vibesoar_layers.datasets import RecordWrite
 from vibesoar_worker.capability_data.catalog import StaticNotebooks
 from vibesoar_worker.capability_data.notify import SilverChange, notify_silver_changed
 from vibesoar_worker.capability_data.port import GoldPort
-from vibesoar_worker.capability_data.runtime import GoldTickResult, GoldTickStatus
+from vibesoar_worker.capability_data.runtime import GoldState, GoldTickResult, GoldTickStatus
 from vibesoar_worker.capability_data.settings import GoldSettings
-from vibesoar_worker.kernels.tick import PortRefusedError
+from vibesoar_worker.kernels.tick import JsonObject, PortRefusedError
 
 from .conftest import (
     PROJECT,
@@ -62,6 +62,50 @@ def settings(chunk: int = 5000) -> GoldSettings:
     return GoldSettings(debounce_ms=200, poll_seconds=0.2, chunk_records=chunk)
 
 
+def idle(world: World, state: GoldState) -> bool:
+    """No tick due, waiting for a retry or running, and the debounce window of the last one
+    over: the next Silver change ticks at once, and no tick left over from before (the
+    catch-up of the lease, a late notification) is counted as the next one (AN-121)."""
+    finished = sum(1 for r in world.results if r.status is not GoldTickStatus.NOT_RUN)
+    window_over = (
+        state.last_start is None
+        or world.clock() >= state.last_start + world.runtime.settings.debounce_seconds
+    )
+    return (
+        not state.dirty
+        and not state.wake.is_set()
+        and state.retry_at is None
+        and state.ticks == finished
+        and window_over
+    )
+
+
+async def settled(world: World) -> None:
+    """Until the detection Gold kernel is idle."""
+    state = detection_state(world)
+    await until(lambda: idle(world, state), 30)
+
+
+def detection_state(world: World) -> GoldState:
+    state = world.runtime.state(Capability.DETECTION)
+    assert state is not None
+    return state
+
+
+def watch_reads(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
+    """Set once a Gold tick has read an input, from the moment it is cleared."""
+    done = asyncio.Event()
+    original = GoldPort.read
+
+    async def read(port: GoldPort, dataset: str, source: str | None) -> list[JsonObject]:
+        found = await original(port, dataset, source)
+        done.set()
+        return found
+
+    monkeypatch.setattr(GoldPort, "read", read)
+    return done
+
+
 async def test_changes_bootstrap_once_in_chunks_then_follow_the_commits(
     worlds: Worlds, sessions: Sessions, owner: Sessions
 ) -> None:
@@ -84,10 +128,11 @@ async def test_changes_bootstrap_once_in_chunks_then_follow_the_commits(
 
 
 async def test_a_silver_commit_landing_during_a_tick_is_taken_by_the_next_exactly_once(
-    worlds: Worlds, sessions: Sessions, owner: Sessions
+    worlds: Worlds, sessions: Sessions, owner: Sessions, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The write is in flight when a tick starts; the slow tick runs while the write
-    commits."""
+    commits. The test waits for the events, not for wall-clock guesses: the runtime idle
+    before the write, the tick's read before the commit (AN-121)."""
     world = await worlds.start(
         StaticNotebooks(gold=[gold_notebook(PROJECT + SLOW, read="changes")]),
         settings=settings(),
@@ -95,21 +140,25 @@ async def test_a_silver_commit_landing_during_a_tick_is_taken_by_the_next_exactl
     await bootstrapped(world)
     await write_silver(sessions, [signal(1)])
     await stored(owner, "sig-1")
-    await asyncio.sleep(0.3)
+    await settled(world)
     seen = len(world.results)
+    tick_read = watch_reads(monkeypatch)
     prepared, _ = SILVER_WRITER.prepare_all(
         [RecordWrite("silver.signals", signal(2), observed_at=T0 + timedelta(seconds=2))]
     )
     async with sessions() as late, late.begin():
         await SILVER_WRITER.write(late, prepared)
         await notify_silver_changed(late, [SilverChange("signals", SOURCE)])
+        tick_read.clear()
         world.runtime.silver_changed(SilverChange("signals", SOURCE))
-        await asyncio.sleep(0.05)
+        async with asyncio.timeout(30):
+            await tick_read.wait()
     first = await world.next_result() if len(world.results) == seen else world.results[seen]
     assert first.status is GoldTickStatus.WRITTEN
     await stored(owner, "sig-2")
     assert sorted(await gold_records(owner)) == ["sig-1", "sig-2"]
     await asyncio.sleep(0.5)
+    await settled(world)
     reads = [r.records_read for r in written(world, seen)]
     assert sum(reads) == 1, f"sig-2 is read exactly once: {reads}"
     assert first.records_read == 0, "the tick that ran during the commit could not see it"
@@ -122,6 +171,7 @@ async def test_a_failed_tick_keeps_its_watermark_and_reads_the_change_again(
         StaticNotebooks(gold=[gold_notebook(read="changes")]), settings=settings()
     )
     await bootstrapped(world)
+    await settled(world)
     seen = len(world.results)
     await write_silver(sessions, [signal(1, title="FAIL")])
     assert (await world.next_result()).status is GoldTickStatus.FAILED
@@ -171,6 +221,7 @@ async def test_a_window_reads_only_its_window_and_keeps_the_gold_outside(
     first = written(world)[0]
     assert first.records_read == 5, "observed at T0+5 min to T0+9 min"
     assert sorted(await gold_records(owner)) == [f"sig-{60 * n}" for n in range(5, 10)]
+    await settled(world)
     current = now + timedelta(minutes=3)
     seen = len(world.results)
     world.runtime.silver_changed(None)

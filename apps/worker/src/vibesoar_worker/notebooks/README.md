@@ -47,7 +47,13 @@ the API's life cycle (NB-015) creates. Nothing here runs at PROD runtime.
   run it unchanged with both hashes checked.
 - `checks.py` and `cli.py`: `make notebooks-test` (`python -m vibesoar_worker.notebooks test
   --root capabilities [<capability>/<stem> ...]`), in `make check` and CI `notebooks:test`.
-  An empty or missing `capabilities/` prints `0 notebooks` and passes.
+  An empty or missing `capabilities/` prints `0 notebooks` and passes. The flow scenarios'
+  scratch database server comes from `flows.scenarios.check_server()` (AN-133):
+  `VIBESOAR_TEST_DATABASE_URL`, else `VIBESOAR_SCENARIOS_SERVER_URL`, else a local
+  `VIBESOAR_DATABASE_URL` (a fresh clone's `.env`; loopback hosts and the `local` profile
+  only, one `scenario server: VIBESOAR_DATABASE_URL ...` line without its value). A refused
+  server is printed once as `scenario server: <reason>`; the notebooks that need no server
+  still run (flows README, "CI and local").
 - `jobs.py`: the Procrastinate tasks on queue `notebooks`.
 - `gold.py` (NB-042, every Gold notebook of wave J4): a Gold notebook's scenarios. The
   YAML names Silver records as `goldInputs` (`dataset`, `source`, `payloadRef`: the

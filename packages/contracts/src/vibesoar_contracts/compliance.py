@@ -180,9 +180,10 @@ class DeadlineDispensation(ContractModel):
     revision: int = Field(ge=1, description="The signed-off revision that decided it.")
     decided_by: UserId = Field(description="The DPO who signed the revision off.")
     decided_at: AwareDatetime | None = Field(
-        description="When the DPO signed it off. Always set on an obligation; ``null`` only "
-        "in the breach register exactly where its ``maskedFields`` names "
-        "``obligations.deadlines.notRequired.decidedAt`` (AN-107)."
+        description="When the DPO signed it off. ``null`` exactly where the answer's "
+        "``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the "
+        "breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and "
+        "``notRequired.decidedAt`` on an overview item (AN-110)."
     )
 
     @model_validator(mode="after")
@@ -197,10 +198,14 @@ class DeadlineDispensation(ContractModel):
         return self
 
 
-def _signed_off_time(dispensation: DeadlineDispensation | None) -> None:
-    """Outside the breach register a dispensation always says when it was signed off."""
-    if dispensation is not None and dispensation.decided_at is None:
-        msg = "a dispensation of an obligation says when it was signed off"
+def _signed_off_time(dispensations: list[DeadlineDispensation], *, withheld: bool) -> None:
+    """A dispensation's sign-off time is ``null`` exactly where ``maskedFields`` names it,
+    and it is named only where there is a dispensation (AN-110)."""
+    if withheld and not dispensations:
+        msg = "notRequired.decidedAt is withheld only on a dispensation"
+        raise ValueError(msg)
+    if any((d.decided_at is None) != withheld for d in dispensations):
+        msg = "a dispensation's decidedAt is null exactly where maskedFields names it"
         raise ValueError(msg)
 
 
@@ -229,7 +234,6 @@ class ComputedDeadline(ContractModel):
         if self.met_at is not None and self.not_required is not None:
             msg = "a deadline is met or not required, never both"
             raise ValueError(msg)
-        _signed_off_time(self.not_required)
         return self
 
 
@@ -251,10 +255,14 @@ class Submission(ContractModel):
 
 class ObligationMaskedField(StrEnum):
     """What an obligation of a ``cid`` ticket masks without need to know (NFR-07,
-    :mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason."""
+    :mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.
+    Where the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when
+    the dispensation of its data-subject clocks was signed off (``null``, AN-110): signing
+    off moves the breach's ``updatedAt`` in the same instant. The signer keeps it."""
 
     ASSESSMENT_RATIONALE = "assessment.rationale"
     SUBMISSIONS_DELAY_REASON = "submissions.delayReason"
+    DEADLINES_NOT_REQUIRED_DECIDED_AT = "deadlines.notRequired.decidedAt"
 
 
 class ReportingObligation(ContractModel):
@@ -272,6 +280,10 @@ class ReportingObligation(ContractModel):
     @model_validator(mode="after")
     def _masked(self) -> "ReportingObligation":
         unique_masked(self.masked_fields)
+        _signed_off_time(
+            [d.not_required for d in self.deadlines if d.not_required is not None],
+            withheld=ObligationMaskedField.DEADLINES_NOT_REQUIRED_DECIDED_AT in self.masked_fields,
+        )
         return self
 
 
@@ -308,6 +320,15 @@ class SubmissionCreate(ContractModel):
     )
 
 
+class DeadlineOverviewMaskedField(StrEnum):
+    """What an overview item masks without need to know (NFR-07,
+    :mod:`vibesoar_contracts.masked`): where the breach's ``updatedAt`` or ``closedAt`` is
+    masked for the reader, when its dispensation was signed off (``null``, AN-110). The
+    signer keeps it."""
+
+    NOT_REQUIRED_DECIDED_AT = "notRequired.decidedAt"
+
+
 class DeadlineOverviewItem(ContractModel):
     ticket_id: TicketId
     regime_id: Slug
@@ -322,11 +343,20 @@ class DeadlineOverviewItem(ContractModel):
     not_required: DeadlineDispensation | None = Field(
         default=None, exclude_if=_is_none, description=_NOT_REQUIRED
     )
+    masked_fields: list[DeadlineOverviewMaskedField] = Field(
+        default_factory=list,
+        max_length=len(DeadlineOverviewMaskedField),
+        description=MASKED_FIELDS_DESCRIPTION,
+    )
 
     @model_validator(mode="after")
     def _met_or_not_required(self) -> "DeadlineOverviewItem":
         if self.met_at is not None and self.not_required is not None:
             msg = "a deadline is met or not required, never both"
             raise ValueError(msg)
-        _signed_off_time(self.not_required)
+        unique_masked(self.masked_fields)
+        _signed_off_time(
+            [] if self.not_required is None else [self.not_required],
+            withheld=DeadlineOverviewMaskedField.NOT_REQUIRED_DECIDED_AT in self.masked_fields,
+        )
         return self

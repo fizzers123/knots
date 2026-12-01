@@ -17,6 +17,7 @@ from vibesoar_connector_sdk import (
 )
 from vibesoar_connector_sdk.http import HttpPolicy
 from vibesoar_connectors_mock.remote.admin import FaultMode, TenantDigest, WorldAdmin
+from vibesoar_connectors_mock.remote.client import RemoteSuite, connect_suite, world_transport
 from vibesoar_connectors_mock.remote.wire import (
     ADMIN_TOKEN_REF,
     SCENARIO_TOKEN_REF,
@@ -25,11 +26,17 @@ from vibesoar_connectors_mock.remote.wire import (
 )
 from vibesoar_mockworld.world import Fault
 
-from .conftest import BASE_URL, Served, serve, tokens
+from .conftest import BASE_URL, NO_RETRIES, Served, serve, tokens
 
 ISOLATE = "/mde/api/actions/endpoint.isolate"
 HEALTH = "/mde/api/health"
 MARKER = "cn022-marker-7f3a91"
+HANG_SECONDS = 2.0
+TIMED_CALL = HttpPolicy(max_retries=0, timeout_seconds=0.5)
+"""The deadline of the one call that must time out, far below the fault's hang. Every other
+call (the set-up, the unaffected product, the answer after the fault) runs on
+``NO_RETRIES``: a loaded machine must not turn a set-up call into the timeout under test
+(AN-121)."""
 
 
 def _bearer(value: str, tenant: str | None = None) -> dict[str, str]:
@@ -44,9 +51,17 @@ def _scenarios(served: Served, provider: DevFileSecretsProvider) -> WorldAdmin:
         BASE_URL,
         provider,
         token_ref=SCENARIO_TOKEN_REF,
-        policy=HttpPolicy(max_retries=0, timeout_seconds=0.5),
+        policy=NO_RETRIES,
         transport=served.asgi,
     )
+
+
+def _timed_suite(served: Served, scenarios: WorldAdmin, tenant: str) -> RemoteSuite:
+    """The tenant's products on ``TIMED_CALL``, with the tenant's own tokens."""
+    transport = world_transport(
+        BASE_URL, scenarios.tenant_secrets(tenant), policy=TIMED_CALL, transport=served.asgi
+    )
+    return connect_suite(transport, tenant=tenant)
 
 
 async def _own_tenant(served: Served, scenario_token: str) -> tuple[str, dict[str, str]]:
@@ -179,10 +194,14 @@ async def test_a_fault_fails_the_next_answer_of_one_product_then_it_answers(
     tenant = (await scenarios.create_tenant()).tenant_id
     product = scenarios.suite(tenant).get("defender-endpoint")
     unaffected_product = scenarios.suite(tenant).get("fortigate")
-    result = await scenarios.inject_fault(tenant, "defender-endpoint", mode, hang_seconds=2.0)
+    under_test = _timed_suite(served, scenarios, tenant).get("defender-endpoint")
+    result = await scenarios.inject_fault(
+        tenant, "defender-endpoint", mode, hang_seconds=HANG_SECONDS
+    )
     assert (result.mode, result.times) == (mode, 1)
     await unaffected_product.health()
-    call = product.fetch_inventory() if mode == "malformed" else product.health()
+    faulted = under_test if mode == "timeout" else product
+    call = faulted.fetch_inventory() if mode == "malformed" else faulted.health()
     with pytest.raises(family):
         await call
     await product.health()

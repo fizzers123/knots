@@ -3,7 +3,7 @@
 code-server (VS Code in the browser) with the Jupyter, Python and Claude Code extensions, for platform admins who edit capability notebooks on drafts ([ADR 0022](../../docs/adr/0022-notebook-editor-with-claude.md)). It runs as the compose service `editor` (profile `editor`) and is reached only through the web container's `/editor/`, behind the KNOTS session.
 
 ```sh
-infra/editor/build.sh                  # fetch and verify the inputs once, build vibesoar-editor:dev offline
+infra/editor/build.sh                  # fetch and verify the inputs once, build knots-editor:dev offline
 docker compose -f infra/docker-compose.yml --profile full --profile editor up -d
 ```
 
@@ -83,7 +83,7 @@ uv run pytest infra/editor/tests          # unit tests and the kernel end to end
 # On a running stack with the editor (profiles full and editor):
 KNOTS_EDITOR_STACK=<compose project> uv run pytest infra/editor/tests/test_stack.py
 # nginx of a web image in front of an editor image, with a stand-in for the guard route:
-KNOTS_EDITOR_GUARD_IMAGES=vibesoar-web:dev,vibesoar-editor:dev uv run pytest infra/editor/tests/test_stack.py
+KNOTS_EDITOR_GUARD_IMAGES=knots-web:dev,knots-editor:dev uv run pytest infra/editor/tests/test_stack.py
 ```
 
 ## Next

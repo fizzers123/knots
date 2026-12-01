@@ -2,7 +2,7 @@
 # Claude Code extensions, and one kernel spec, "KNOTS sandbox (fixtures)". Built by
 # infra/editor/build.sh with --network=none from a context of pinned, verified inputs
 # (editor_inputs.py context): nothing is downloaded here (NFR-01, NFR-10).
-#   docker build --network=none -t vibesoar-editor:dev var/editor/build
+#   docker build --network=none -t knots-editor:dev var/editor/build
 # EXTERNAL(Docker legacy builder): plain docker build on a host without buildx takes no COPY --chmod, so every copied file and tree is normalised by chmod -R u=rwX,go=rX in a build stage, git's executables get chmod 0755 there, and the image takes them with COPY --from
 FROM python:3.13.18-slim-trixie AS context
 COPY knots_editor /context/knots_editor

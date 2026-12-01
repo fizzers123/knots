@@ -16,8 +16,13 @@ function stubScrolling(): void {
   window.scrollTo = () => undefined;
 }
 
-/** findBy/waitFor wait up to 5 s instead of 1 s: same assertions, less flake under load. */
-const ASYNC_UTIL_TIMEOUT_MS = 5000;
+/**
+ * findBy/waitFor wait up to 15 s instead of 1 s: same assertions, less flake under load.
+ * They return as soon as the DOM matches, so a passing test is no slower; on a starved CPU
+ * (a load average around 20) the first render of the full app alone took over 5 s (AN-121).
+ * It stays below the 20 s test timeout of vite.config.ts.
+ */
+const ASYNC_UTIL_TIMEOUT_MS = 15_000;
 
 /** Vitest setup for the whole web app (configured in vite.config.ts). */
 async function setUpJsdom(): Promise<void> {

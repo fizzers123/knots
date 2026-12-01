@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { useT } from "../i18n";
 import { routePaths } from "../shell/paths";
+import { isMasked } from "../ticket/masked";
 import { DataTable, PageHeader, Window } from "../ui";
 import styles from "./Compliance.module.css";
 import {
@@ -96,7 +97,10 @@ export function DeadlinesPage() {
                     </td>
                     <td data-label={head.remaining} data-align="end">
                       {row.notRequired != null ? (
-                        <NotRequired dispensation={row.notRequired} />
+                        <NotRequired
+                          dispensation={row.notRequired}
+                          timeMasked={isMasked(row, "notRequired.decidedAt")}
+                        />
                       ) : row.metAt != null ? (
                         <MetAt iso={row.metAt} />
                       ) : (

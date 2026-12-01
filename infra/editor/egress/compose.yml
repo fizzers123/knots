@@ -17,7 +17,7 @@ services:
   egress:
     profiles: ["editor"]
     restart: unless-stopped
-    image: ${KNOTS_EGRESS_IMAGE:-vibesoar-editor-egress:dev}
+    image: ${KNOTS_EGRESS_IMAGE:-knots-editor-egress:dev}
     pull_policy: never
     user: "10002:10002"
     read_only: true

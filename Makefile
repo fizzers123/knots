@@ -41,6 +41,7 @@ setup-offline: .env ## Reinstall from local caches without network (NFR-01)
 
 .PHONY: db-up
 db-up: .env ## Start postgres and keycloak
+	scripts/knots_move/check.sh
 	$(COMPOSE) up -d --wait postgres keycloak
 
 .PHONY: dev-mfa-off dev-mfa-on
@@ -48,6 +49,10 @@ dev-mfa-off: .env ## Local dev only: no TOTP code at login (Keycloak + API)
 	scripts/dev_mfa.sh off
 dev-mfa-on: .env ## Restore the TOTP code at login (default)
 	scripts/dev_mfa.sh on
+
+.PHONY: demo-login
+demo-login: ## Local demo: every demo user with password, roles and current TOTP code (WATCH=1 refreshes, ONLY=rkeller,msteiner)
+	@uv run python scripts/demo_login/demo_login.py $(if $(WATCH),--watch) $(if $(ONLY),--only $(ONLY))
 
 .PHONY: db-down
 db-down: ## Stop postgres and keycloak (data is kept)
@@ -110,6 +115,26 @@ else
 	SHOWCASE_STEP=$(STEP) $(OPERATORS_PW) stage.op.ts
 endif
 
+# The README's demo video (OS-013, OS-015, README "Demo video"): a fresh demo reset, the
+# narration from the pinned voice (scripts/demo_video/voice.py fetches it into the git-ignored
+# var/cache/demo-voice, the only download, never in make check or CI), then the operator
+# records the take on that world and scripts/demo_video builds the narrated WebM and its
+# silent GIF preview into docs/media/. Only on an isolated stack (e2e/stack/README.md), never on
+# the developer's: without DEMO_COMPOSE_OVERLAY both targets refuse.
+.PHONY: demo-video demo-video-record
+demo-video: .env ## Isolated stack only: reset the demo, record docs/media/knots-demo.webm and its GIF preview (CONFIRM=yes)
+	@if [ -z "$${DEMO_COMPOSE_OVERLAY:-}" ]; then echo "demo-video: only on an isolated stack, set DEMO_COMPOSE_OVERLAY (e2e/stack/README.md)" >&2; exit 2; fi
+	@if [ "$(CONFIRM)" != yes ]; then echo "demo-video: it resets the demo first, pass CONFIRM=yes" >&2; exit 2; fi
+	$(MAKE) --no-print-directory demo-reset CONFIRM=yes
+	$(MAKE) --no-print-directory demo-video-record
+demo-video-record: ## Isolated stack only: record the demo video on a freshly reset world and build both files
+	@if [ -z "$${DEMO_COMPOSE_OVERLAY:-}" ]; then echo "demo-video-record: only on an isolated stack, set DEMO_COMPOSE_OVERLAY (e2e/stack/README.md)" >&2; exit 2; fi
+	uv run python scripts/demo_video/voice.py fetch
+	uv run python scripts/demo_video/narrate.py
+	pnpm --filter @vibesoar/e2e exec playwright install chromium >/dev/null
+	$(OPERATORS_PW) video/demo-video.op.ts
+	uv run python scripts/demo_video/knots_video.py
+
 .PHONY: db-roles
 db-roles: .env ## Create or update the app, worker (system writer) and audit login roles (after migrate)
 	@$(DEV_DB_ENV); uv run vs-db login-roles
@@ -140,7 +165,7 @@ build: ## Build the web app
 
 .PHONY: typecheck py-typecheck ts-typecheck
 typecheck: py-typecheck ts-typecheck ## mypy (strict) and tsc
-py-typecheck:
+py-typecheck: ## mypy (strict) on every Python member and the infra and script tests
 	@for m in $(PY_MEMBERS); do echo "mypy $$m"; uv run mypy $$m/src $$m/tests; done
 	@echo "mypy infra/lakehouse/databricks"
 	@MYPYPATH=infra/lakehouse/databricks/jobs uv run mypy infra/lakehouse/databricks/tests
@@ -157,13 +182,19 @@ py-typecheck:
 	@uv run mypy scripts/security/fetch_semgrep_packs.py
 	@echo "mypy scripts/release (OS-006: the public export's tests)"
 	@uv run mypy scripts/release/tests
+	@echo "mypy scripts/demo_login (AN-124)"
+	@uv run mypy scripts/demo_login
 	@echo "mypy scripts/check_licenses.py (ADR 0026)"
 	@uv run mypy scripts/check_licenses.py scripts/licenses/tests
 	@echo "mypy scripts/demo_capabilities (NB-051)"
 	@uv run mypy scripts/demo_capabilities/tests scripts/demo_capabilities/detection/tests
 	@echo "mypy scripts/orchestration (OS-004: the merge queue's tests)"
 	@uv run mypy scripts/orchestration/union_conflicts.py scripts/orchestration/tests
-ts-typecheck:
+	@echo "mypy scripts/demo_video (OS-013, OS-015: the demo video's narration and build steps)"
+	@MYPYPATH=scripts/demo_video uv run mypy scripts/demo_video/knots_video.py scripts/demo_video/narrate.py scripts/demo_video/phonemes.py scripts/demo_video/voice.py scripts/demo_video/tests
+	@echo "mypy scripts/knots_move (OS-014: the move's tests)"
+	@uv run mypy scripts/knots_move/tests
+ts-typecheck: ## tsc (strict) on the web app, contracts-ts and e2e
 	pnpm typecheck
 
 .PHONY: lint py-lint ts-lint lint-bans repo-lint
@@ -444,6 +475,7 @@ docker-build: .env ## Build the backend and web images
 
 .PHONY: docker-up
 docker-up: .env ## Run the whole stack in containers
+	scripts/knots_move/check.sh
 	$(COMPOSE) --profile full up -d --wait
 
 .PHONY: docker-down

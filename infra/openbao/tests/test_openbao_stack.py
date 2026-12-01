@@ -127,7 +127,7 @@ def test_the_api_keeps_the_dev_file_and_sees_nothing_of_openbao() -> None:
 
 def test_the_bootstrap_runs_after_openbao_and_the_dev_secrets() -> None:
     bootstrap = SERVICES["openbao-bootstrap"]
-    assert bootstrap["image"] == "vibesoar-backend:dev"
+    assert bootstrap["image"] == "knots-backend:dev"
     assert bootstrap["restart"] == "no"
     assert bootstrap["depends_on"] == {
         "openbao": {"condition": "service_healthy"},
@@ -141,7 +141,7 @@ def test_the_bootstrap_runs_after_openbao_and_the_dev_secrets() -> None:
 
 def test_the_isolated_stack_runs_the_bootstrap_on_its_own_image() -> None:
     services = ISOLATED["services"]
-    assert services["openbao-bootstrap"]["image"] == "vibesoar-backend:${E2E_IMAGE_TAG:-e2e}"
+    assert services["openbao-bootstrap"]["image"] == "knots-backend:${E2E_IMAGE_TAG:-e2e}"
     assert "openbao" not in services, "the pinned image and no port, as in the base file"
 
 

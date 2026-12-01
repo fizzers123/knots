@@ -11,7 +11,7 @@ editor ──(editor-egress, internal)──▶ egress ──(egress-out)──�
 |---|---|
 | `allowlist.toml` | **The reviewed list:** one `[[host]]` per host, each with why it is needed and its source in Claude Code's [network requirements](https://code.claude.com/docs/en/network-config#network-access-requirements). The comment at the top lists the hosts the docs name that are left out on purpose, and why |
 | `egress_proxy.py` | The proxy, standard library only. `--check` lists the hosts; `sbom` writes the image's SBOM |
-| `Dockerfile`, `build.sh` | The image `vibesoar-editor-egress:dev` (`KNOTS_EGRESS_IMAGE`), on the editor's pinned base `python:3.13.18-slim-trixie`, nothing installed, built with `--network=none`. The two files go through a `context` stage that runs `chmod -R u=rwX,go=rX` (AN-087), so the image builds on the legacy builder too (AN-095). `build.sh` writes `reports/sbom-editor-egress.cdx.json` |
+| `Dockerfile`, `build.sh` | The image `knots-editor-egress:dev` (`KNOTS_EGRESS_IMAGE`), on the editor's pinned base `python:3.13.18-slim-trixie`, nothing installed, built with `--network=none`. The two files go through a `context` stage that runs `chmod -R u=rwX,go=rX` (AN-087), so the image builds on the legacy builder too (AN-095). `build.sh` writes `reports/sbom-editor-egress.cdx.json` |
 | `compose.yml` | The switch: a compose overlay that adds the proxy, its two networks, and the editor's and API's switch settings |
 
 ## What the proxy allows

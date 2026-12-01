@@ -6,14 +6,16 @@ the working tree (``make notebooks-test``, in ``make check`` and CI ``notebooks:
 check's result, below it the failed test ids, expectation ids and reason codes and the
 uncovered ``cell <n>: line <m>``. Folders and notebooks that are refused are failures. An
 empty or missing root has ``0 notebooks`` and passes. Flow scenarios need a scratch
-database server: ``VIBESOAR_TEST_DATABASE_URL``, else ``VIBESOAR_SCENARIOS_SERVER_URL``.
-Exit code 0 only if every notebook passed every check.
+database server (``vibesoar_worker.flows.scenarios.check_server``):
+``VIBESOAR_TEST_DATABASE_URL``, else ``VIBESOAR_SCENARIOS_SERVER_URL``, else a local
+``VIBESOAR_DATABASE_URL`` (a fresh clone's ``.env``, one line says so). A refused server
+is printed once; the notebooks that need none still run. Exit code 0 only if every
+notebook passed every check.
 """
 
 import argparse
 import asyncio
 import logging
-import os
 import sys
 import time
 from collections.abc import Sequence
@@ -44,17 +46,23 @@ def _refused(label: str, error: NotebookFilesError) -> list[str]:
 
 
 async def _server() -> str | None:
-    """The scratch database server: resolved in the CLI's own loop, where
-    ``scenario_server()`` would nest a second one."""
-    found = os.environ.get("VIBESOAR_TEST_DATABASE_URL")
-    if found:
-        return found
-    from vibesoar_worker.flows.scenarios import ScenarioRunError, resolve_server
+    """The scratch database server (``check_server``), resolved in the CLI's own loop;
+    its one line, the local fallback or the refusal, goes to stdout first."""
+    from vibesoar_worker.flows.scenarios import (
+        ScenarioRunError,
+        check_server,
+        describe_check_server,
+    )
 
     try:
-        return await resolve_server()
-    except ScenarioRunError:
+        server = await check_server()
+    except ScenarioRunError as error:
+        sys.stdout.write(f"scenario server: {error.summary}\n")
         return None
+    line = describe_check_server(server)
+    if line is not None:
+        sys.stdout.write(f"{line}\n")
+    return server.url
 
 
 async def _run(root: Path, names: Sequence[str]) -> int:

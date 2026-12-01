@@ -22,8 +22,10 @@ load_env() {
   . "$ENV_FILE"
   set +a
   [ -n "${KNOTS_PUBLIC_URL:-}" ] || die "$ENV_FILE has no KNOTS_PUBLIC_URL: run make homelab-init"
+  # The local stack's project and its name before OS-014, as in scripts/knots_move/projects.sh
+  # (test_homelab.py keeps them alike): a homelab never shares a project with it.
   case ${KNOTS_COMPOSE_PROJECT:-} in
-    '' | vibesoar) die "KNOTS_COMPOSE_PROJECT must be set and must not be vibesoar" ;;
+    '' | knots | vibesoar) die "KNOTS_COMPOSE_PROJECT must be set and must be neither knots nor vibesoar (the local stack's project)" ;;
   esac
   # demo_reset.sh reads COMPOSE_PROJECT_NAME; every compose call here passes -p as well.
   export COMPOSE_PROJECT_NAME=$KNOTS_COMPOSE_PROJECT

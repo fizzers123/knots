@@ -73,7 +73,11 @@ password as a second factor: the API's explicit demo switch
 (``VIBESOAR_AUTH_DEMO_PASSWORD_ONLY``, LV-040) accepts the password-only sign-in, records
 it as demo-no-mfa and the web app says "Demo: no MFA"."""
 DEMO_PASSWORD_ONLY_ACK = "mfa-off-demo-only"  # noqa: S105 - an acknowledgement, no secret
-FORBIDDEN_PROJECTS = frozenset({"vibesoar"})
+DEVELOPER_PROJECT = "knots"
+LEGACY_DEVELOPER_PROJECT = "vibesoar"
+FORBIDDEN_PROJECTS = frozenset({DEVELOPER_PROJECT, LEGACY_DEVELOPER_PROJECT})
+"""The local stack's compose project (infra/docker-compose.yml) and its name before OS-014
+(scripts/knots_move/projects.sh): a homelab never shares a project with it."""
 LABEL = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
 HOSTNAME = re.compile(rf"^(?=.{{1,253}}$){LABEL}(\.{LABEL})+$")
 PROJECT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
@@ -222,7 +226,10 @@ def validate(values: dict[str, str]) -> None:
         raise ConfigError("KNOTS_BIND_ADDRESS must be an IP address") from None
     project = values.get("KNOTS_COMPOSE_PROJECT", "")
     if not PROJECT.match(project) or project in FORBIDDEN_PROJECTS:
-        raise ConfigError("KNOTS_COMPOSE_PROJECT must be a compose project name, not vibesoar")
+        raise ConfigError(
+            "KNOTS_COMPOSE_PROJECT must be a compose project name, "
+            f"neither {DEVELOPER_PROJECT} nor {LEGACY_DEVELOPER_PROJECT}"
+        )
     if not TAG.match(values.get("KNOTS_IMAGE_TAG", "")):
         raise ConfigError("KNOTS_IMAGE_TAG must be a Docker image tag")
     if values.get("KNOTS_MFA") not in MFA_AMR:

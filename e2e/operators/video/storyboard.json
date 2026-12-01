@@ -1,0 +1,49 @@
+{
+  "scenes": [
+    {
+      "id": "queue",
+      "caption": "KNOTS: every security process is a work item. R. Keller's queue in the SOC.",
+      "narration": "KNOTS turns every security process into a work item. This is the queue of analyst Keller, in the security operations center."
+    },
+    {
+      "id": "alert",
+      "caption": "The unified alert SEC-INC-48213: the device, user, C2 address, rule, mail and sandbox verdict, resolved once from the integrated products.",
+      "narration": "The unified alert brings the incident together: the device, the user, the command and control address, the firewall rule, the phishing mail and the sandbox verdict, each resolved once from the integrated products."
+    },
+    {
+      "id": "activity",
+      "caption": "The activity feed: a system note for every action, with the person and the product that did it.",
+      "narration": "The activity feed writes a system note for every action, naming the person and the product that did it."
+    },
+    {
+      "id": "action",
+      "caption": "Containment: a high-risk mail purge. The dry run lists both mailboxes before anything is requested.",
+      "narration": "Containment. Purging the mail is a high risk action, so the dry run first lists both mailboxes, before anything is requested."
+    },
+    {
+      "id": "approval",
+      "caption": "Four eyes: M. Steiner, a different person, approves in the Approvals inbox. The worker runs it once.",
+      "narration": "Four eyes. Steiner, a different person, approves the purge in the approvals inbox. The worker then runs it, exactly once."
+    },
+    {
+      "id": "provenance",
+      "caption": "Rule #88 knows why it exists: FW-REQ-31402 from 2022, its owners and the approval, \"Finance staff only, until FSSO is live.\"",
+      "narration": "Firewall rule eighty eight knows why it exists. It links to its request from twenty twenty two, with its owners and its approval: finance staff only, until F S S O is live."
+    },
+    {
+      "id": "reporting",
+      "caption": "The reporting clocks of FINMA, BACS and DORA started at discovery. KNOTS suggests, a person decides.",
+      "narration": "The reporting clocks for FINMA, BACS and DORA started at discovery. The platform suggests a duty, and a person decides."
+    },
+    {
+      "id": "end",
+      "caption": "KNOTS: self-hosted, open source under Apache-2.0. All data in this video is fictional.",
+      "narration": "Everything you saw is fictional. KNOTS runs on your own servers, as open source under the Apache license."
+    }
+  ],
+  "lexicon": {
+    "bacs": "B IY1 EY1 S IY1 EH1 S",
+    "finma": "F IH1 N M AH0",
+    "firewall": "F AY1 ER0 W AO2 L"
+  }
+}

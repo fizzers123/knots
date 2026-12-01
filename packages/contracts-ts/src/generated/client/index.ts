@@ -2669,7 +2669,7 @@ export interface DeadlineDispensation {
    * @pattern ^[a-z][a-z0-9_.-]{1,63}$
    */
   decidedBy: string;
-  /** When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107). */
+  /** When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110). */
   decidedAt: string | null;
 }
 
@@ -6479,6 +6479,19 @@ export interface DeadlineOffset {
   submissionRef?: string | null;
 }
 
+/**
+ * What an overview item masks without need to know (NFR-07,
+ * :mod:`vibesoar_contracts.masked`): where the breach's ``updatedAt`` or ``closedAt`` is
+ * masked for the reader, when its dispensation was signed off (``null``, AN-110). The
+ * signer keeps it.
+ */
+export type DeadlineOverviewMaskedField =
+  (typeof DeadlineOverviewMaskedField)[keyof typeof DeadlineOverviewMaskedField];
+
+export const DeadlineOverviewMaskedField = {
+  notRequireddecidedAt: "notRequired.decidedAt",
+} as const;
+
 export interface DeadlineOverviewItem {
   /** @pattern ^(SEC|FW|ACC|SVC)-[A-Z]{3}-[0-9]{4,9}$ */
   ticketId: string;
@@ -6492,6 +6505,11 @@ export interface DeadlineOverviewItem {
   kind?: DeadlineKind;
   /** Set when the clock needs no notice (status ``not_required``, AN-059): the decision, its ground, the revision and the DPO who signed it off. Left out of the JSON otherwise. */
   notRequired?: DeadlineDispensation | null;
+  /**
+   * The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value.
+   * @maxItems 1
+   */
+  maskedFields?: DeadlineOverviewMaskedField[];
 }
 
 export interface DeadlineRule {
@@ -6833,6 +6851,13 @@ export type EntityAttributes = { [key: string]: unknown };
  * the verification and the assessment are withheld (``null``). A recertification record
  * ``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying
  * moves the ticket to ``implemented`` in the same instant.
+ *
+ * A membership ``group:<g>:member:<u>`` (AN-118) masks exactly what the identity answer
+ * masks (``MembershipMaskedField``, each name prefixed with ``attributes.``): ``updatedAt``
+ * and the removal's ``restoredAt`` are withheld, the removal's ``reason`` keeps the marker.
+ * The approvers it stores (``pending.approvedBy``, ``temporaryRemoval.approvedBy``) follow
+ * the rule of a provenance's approvals: withheld unless the reader reads the ticket they
+ * approved unmasked.
  */
 export type EntityMaskedField = (typeof EntityMaskedField)[keyof typeof EntityMaskedField];
 
@@ -6842,6 +6867,11 @@ export const EntityMaskedField = {
   attributesverificationverifiedAt: "attributes.verification.verifiedAt",
   attributesassessment: "attributes.assessment",
   attributesappliedAt: "attributes.appliedAt",
+  attributesupdatedAt: "attributes.updatedAt",
+  attributestemporaryRemovalreason: "attributes.temporaryRemoval.reason",
+  attributestemporaryRemovalrestoredAt: "attributes.temporaryRemoval.restoredAt",
+  attributestemporaryRemovalapprovedBy: "attributes.temporaryRemoval.approvedBy",
+  attributespendingapprovedBy: "attributes.pending.approvedBy",
 } as const;
 
 export interface Entity {
@@ -6858,7 +6888,7 @@ export interface Entity {
   sources?: string[];
   /**
    * The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value.
-   * @maxItems 5
+   * @maxItems 10
    */
   maskedFields?: EntityMaskedField[];
 }
@@ -10660,6 +10690,9 @@ export interface NotebookVersionDetail {
 /**
  * What an obligation of a ``cid`` ticket masks without need to know (NFR-07,
  * :mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.
+ * Where the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when
+ * the dispensation of its data-subject clocks was signed off (``null``, AN-110): signing
+ * off moves the breach's ``updatedAt`` in the same instant. The signer keeps it.
  */
 export type ObligationMaskedField =
   (typeof ObligationMaskedField)[keyof typeof ObligationMaskedField];
@@ -10667,6 +10700,7 @@ export type ObligationMaskedField =
 export const ObligationMaskedField = {
   assessmentrationale: "assessment.rationale",
   submissionsdelayReason: "submissions.delayReason",
+  deadlinesnotRequireddecidedAt: "deadlines.notRequired.decidedAt",
 } as const;
 
 export interface PageActivityEntry {
@@ -11728,7 +11762,7 @@ export interface ReportingObligation {
   submissions?: Submission[];
   /**
    * The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value.
-   * @maxItems 2
+   * @maxItems 3
    */
   maskedFields?: ObligationMaskedField[];
 }

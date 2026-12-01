@@ -268,7 +268,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if len(args_in) not in (2, 3):
             sys.stderr.write("usage: egress_proxy.py sbom <out.json> [image]\n")
             return 2
-        sbom(Path(args_in[1]), args_in[2] if len(args_in) == 3 else "vibesoar-editor-egress:dev")
+        sbom(Path(args_in[1]), args_in[2] if len(args_in) == 3 else "knots-editor-egress:dev")
         return 0
     parser = argparse.ArgumentParser(prog="egress_proxy.py")
     parser.add_argument("--allowlist", type=Path, required=True)

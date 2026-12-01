@@ -32,6 +32,10 @@ services:
   postgres:
     ports: !reset []
     restart: unless-stopped
+    # AN-131: without the base file's init folder, which marks a fresh local volume's
+    # database as the demo's (LR-9); up.sh marks this stack's database explicitly.
+    volumes: !override
+      - pgdata:/var/lib/postgresql/data
 
   keycloak:
     ports: !reset []

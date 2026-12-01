@@ -128,7 +128,10 @@ function RegimeClocks({
                     {t("breaches.clock.due")} <DateTime iso={deadline.dueAt} />
                   </span>
                   {deadline.notRequired != null ? (
-                    <NotRequired dispensation={deadline.notRequired} />
+                    <NotRequired
+                      dispensation={deadline.notRequired}
+                      timeMasked={isMasked(obligation, "deadlines.notRequired.decidedAt")}
+                    />
                   ) : deadline.metAt == null ? (
                     <DueClock dueAt={deadline.dueAt} now={now} warnWithinDays={0.5} />
                   ) : (

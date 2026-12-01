@@ -42,6 +42,10 @@ dev = [
   "types-pyyaml==6.0.12.20260906",
   "pytest-xdist==3.8.0",
   "stix2==3.0.2",
+  # OS-015: the demo video's narration (scripts/demo_video/narrate.py), dev only, never in
+  # an image (--no-dev); the voice itself is a pinned download (scripts/demo_video/voice.py).
+  "onnxruntime==1.31.0",
+  "numpy==2.5.4",
 ]
 # LAYERS L11: the optional Databricks layer backend, only in the image variant
 # <tag>-lakehouse (infra/docker/backend.Dockerfile, KNOTS_LAKEHOUSE=1). The default and the
@@ -73,6 +77,12 @@ strict = true
 disallow_any_explicit = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
+
+# OS-015: ONNX Runtime ships no type information; scripts/demo_video/narrate.py types the
+# one call it makes through a Protocol.
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -112,8 +122,11 @@ testpaths = [
   "infra/editor/egress/tests",
   "infra/openbao/tests",
   "scripts/release/tests",
+  "scripts/demo_login/tests",
   "scripts/licenses/tests",
   "scripts/kernel_bench/tests",
   "scripts/demo_capabilities/tests",
   "scripts/orchestration/tests",
+  "scripts/demo_video/tests",
+  "scripts/knots_move/tests",
 ]

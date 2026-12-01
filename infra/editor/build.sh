@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The editor image (NB-073, ADR 0022 E1, E6), built offline from pinned inputs.
 #   infra/editor/build.sh [--offline]
-#   KNOTS_EDITOR_IMAGE   the tag to build (default vibesoar-editor:dev)
+#   KNOTS_EDITOR_IMAGE   the tag to build (default knots-editor:dev)
 #   KNOTS_EDITOR_VENDOR  the vendored cache (default vendor/editor, git-ignored)
 # 1. The pinned files (code-server, the .vsix files) into the cache, each checked against
 #    its SHA-256 in inputs.toml; nothing is downloaded when the cache is complete, and
@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../.."
 
 offline=no
 [ "${1:-}" = --offline ] && offline=yes
-image=${KNOTS_EDITOR_IMAGE:-vibesoar-editor:dev}
+image=${KNOTS_EDITOR_IMAGE:-knots-editor:dev}
 vendor=${KNOTS_EDITOR_VENDOR:-vendor/editor}
 wheels=$vendor/wheels
 build=var/editor/build

@@ -56,7 +56,8 @@
 # Refuses anything but a database that libpq reaches on 127.0.0.1, localhost or ::1 (the
 # URL's host, hostaddr and service parameters are refused), and drops or seeds only a
 # database that is missing, empty or carries the demo marker (COMMENT ON DATABASE ... IS
-# 'knots-demo'), which the database step sets on the database it creates (LR-9). Without
+# 'knots-demo'), which the database step sets on the database it creates (LR-9), as the
+# local compose's PostgreSQL does on the one it creates with a fresh volume (AN-131). Without
 # --yes it asks for the database name before the database step.
 set -euo pipefail
 
@@ -147,6 +148,7 @@ if [ -n "${DEMO_COMPOSE_OVERLAY:-}" ]; then
   for overlay in "${overlays[@]}"; do compose+=(-f "$overlay"); done
 fi
 compose+=(--env-file "$env_file")
+hint_compose=("${compose[@]}")
 [ -f .env.local-dev ] && [ "$env_file" = .env ] && compose+=(--env-file .env.local-dev)
 apps=(api worker activity-consumer identity-reconciler audit-writer)
 api_url=${DEMO_API_URL:-http://127.0.0.1:8000}
@@ -183,10 +185,13 @@ db_state() {
   fi
   echo "$state"
 }
+# The one hint (AN-131), the same line as docs/runbook.md's, with this stack's compose files
+# and env file (the MFA overrides of .env.local-dev play no part in it): the local compose
+# marks the database it creates (infra/postgres/initdb); any other needs it by hand.
 refuse_unmarked() {
   echo "demo_reset: database '$db' is not marked as a KNOTS demo database; nothing was changed." >&2
   echo "If it is the local demo database, mark it once and run the reset again:" >&2
-  echo "  docker compose -f infra/docker-compose.yml exec postgres psql -U $user -d $db -c \"COMMENT ON DATABASE $db IS '$demo_marker'\"" >&2
+  echo "  ${hint_compose[*]} exec -T postgres psql -U $user -d postgres -c \"COMMENT ON DATABASE $db IS '$demo_marker'\"" >&2
   exit 1
 }
 mark_demo_database() {

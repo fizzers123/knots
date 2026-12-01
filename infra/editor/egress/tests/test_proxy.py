@@ -228,7 +228,7 @@ def test_the_image_is_pinned_offline_and_in_the_sbom(tmp_path: Path) -> None:
     assert "apt" not in dockerfile
     assert "--network=none" in (EGRESS / "build.sh").read_text()
     out = tmp_path / "sbom.json"
-    assert egress_proxy.main(["sbom", str(out), "vibesoar-editor-egress:test"]) == 0
+    assert egress_proxy.main(["sbom", str(out), "knots-editor-egress:test"]) == 0
     document = json.loads(out.read_text())
     assert document["bomFormat"] == "CycloneDX"
     names = {c["name"] for c in document["components"]}

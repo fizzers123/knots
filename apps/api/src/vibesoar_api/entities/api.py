@@ -18,7 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from vibesoar_api.authz import apply_row_security
 from vibesoar_api.entities import service
-from vibesoar_api.entities.masking import load_tickets, reason_masked
+from vibesoar_api.entities.masking import dates_masked, load_tickets, reason_masked
+from vibesoar_api.entities.memberships import is_membership, mask_memberships
 from vibesoar_api.entities.restricted import redact_entities
 from vibesoar_api.entities.visibility import VisibilityRule, get_visibility_rule
 from vibesoar_api.kernel.db import get_session
@@ -59,17 +60,26 @@ async def _masked_records(
     session: AsyncSession, principal: Principal, request: Request, entities: Sequence[Entity]
 ) -> list[Entity]:
     """The firewall records among ``entities`` masked like their tickets (NFR-07, AN-109),
-    read under the caller's row level security, every ticket once; one read audit per
-    ``cid`` change shown unmasked, as ``search`` does. The firewall module is imported in
-    the call: it imports this package at load."""
+    and the memberships like the identity answer (AN-118), read under the caller's row level
+    security, every ticket once; one read audit per ``cid`` change shown unmasked, as
+    ``search`` does. An answer without either runs no statement. The firewall module is
+    imported in the call: it imports this package at load."""
     from vibesoar_api.firewall import record_masking
 
-    if not any(record_masking.record_kind(e) is not None for e in entities):
+    has_records = any(record_masking.record_kind(e) is not None for e in entities)
+    has_memberships = any(is_membership(e) for e in entities)
+    if not has_records and not has_memberships:
         return list(entities)
     await apply_row_security(session, principal, keep=True)
-    masked = await record_masking.mask_records(session, principal, entities, datetime.now(UTC))
-    await tickets_service.audit_reads(session, principal, request, masked.unmasked_cid)
-    return masked.entities
+    now = datetime.now(UTC)
+    result = list(entities)
+    if has_records:
+        masked = await record_masking.mask_records(session, principal, result, now)
+        await tickets_service.audit_reads(session, principal, request, masked.unmasked_cid)
+        result = masked.entities
+    if has_memberships:
+        result = await mask_memberships(session, principal, result, now)
+    return result
 
 
 def _require_staff(principal: Principal) -> None:
@@ -155,8 +165,20 @@ async def get_entity_provenance(
         """The reason follows the request ticket's description (AN-109)."""
         return reason_masked(principal, await request_ticket(ticket_id))
 
+    async def masks_next_review(entity: Entity, ticket_id: str) -> bool:
+        """A membership's next review is the instant the pass implemented its request plus
+        the review interval: withheld where the request masks its dates, as the identity
+        answer does (AN-112, AN-118). A firewall rule's follows its recertification
+        (:func:`_without_next_review`)."""
+        return is_membership(entity) and dates_masked(principal, await request_ticket(ticket_id))
+
     result = await service.get_provenance(
-        session, entity_id, rule.entities(principal), may_read_ticket, masks_reason
+        session,
+        entity_id,
+        rule.entities(principal),
+        may_read_ticket,
+        masks_reason,
+        masks_next_review,
     )
     if result is None:
         raise _not_found("Provenance")

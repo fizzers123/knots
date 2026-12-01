@@ -173,9 +173,21 @@ test("a sign-in that comes back refused offers one new sign-in, no raw error (FT
 /**
  * The Keycloak-down test stops and starts the stack's Keycloak container itself, so it
  * runs only when E2E_KEYCLOAK_CONTAINER names it (an isolated stack's, never the
- * developer's `vibesoar-*`): for example `knots-gp-003-keycloak-1`.
+ * developer's, under its project name `knots` or its legacy one): for example
+ * `knots-gp-003-keycloak-1`.
  */
 const KEYCLOAK_CONTAINER = process.env["E2E_KEYCLOAK_CONTAINER"] ?? "";
+
+/** The developer's project before OS-014, until its owner moves it (scripts/knots_move/move.sh). */
+const LEGACY_DEVELOPER_PROJECT = "vibesoar";
+
+/**
+ * Whether the container is the developer's Keycloak: any container of the legacy project,
+ * or `knots-keycloak-<n>` (an isolated stack's project has its own name).
+ */
+function isTheDevelopersKeycloak(name: string): boolean {
+  return name.startsWith(`${LEGACY_DEVELOPER_PROJECT}-`) || /^knots[-_]keycloak[-_]\d+$/.test(name);
+}
 
 function docker(...args: string[]): void {
   execFileSync("docker", args, { stdio: "ignore", timeout: 120_000 });
@@ -233,7 +245,7 @@ test("sign out with Keycloak stopped: the KNOTS session still ends and the page 
   browser,
 }) => {
   test.skip(KEYCLOAK_CONTAINER === "", "set E2E_KEYCLOAK_CONTAINER (isolated stack only)");
-  expect(KEYCLOAK_CONTAINER.startsWith("vibesoar-"), "never the developer's stack").toBe(false);
+  expect(isTheDevelopersKeycloak(KEYCLOAK_CONTAINER), "never the developer's stack").toBe(false);
   const context = withTimeouts(await browser.newContext(CONTEXT_OPTIONS));
   const page = await context.newPage();
   await login(page, "avogel");

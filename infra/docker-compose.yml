@@ -6,10 +6,18 @@
 # Long-running services restart unless stopped; one-shot init services use restart "no".
 # Third-party images are pinned by version and digest and listed in licenses-allowlist.toml
 # [images] (ADR 0026); scripts/check_licenses.py --images checks both.
+# The project is knots (OS-014): an install from before keeps its volumes under the old
+# project name until its owner runs scripts/knots_move/move.sh (docs/runbook.md 4.5).
 
-name: vibesoar
+name: knots
 
 services:
+  # LR-9, AN-131: the image runs postgres/initdb/ only when it initialises an empty data
+  # volume, so the one database it creates then (POSTGRES_DB, the local demo database) is
+  # marked 'knots-demo' and `make demo-reset` may drop it after `make dev` or `make
+  # docker-up`. A database created later (createdb), a volume initialised before this
+  # mount and any other server stay unmarked: the reset refuses them. The homelab overlay
+  # removes the mount (its up.sh marks its database explicitly).
   postgres:
     image: postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
     environment:
@@ -20,6 +28,7 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U vibesoar -d vibesoar"]
       interval: 5s
@@ -45,7 +54,7 @@ services:
 
   migrate:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     build:
       context: ..
       dockerfile: infra/docker/backend.Dockerfile
@@ -61,7 +70,7 @@ services:
   # Login roles per process (vs-db login-roles): only migrate runs as the owner.
   db-roles:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["vs-db", "login-roles"]
     environment:
       VIBESOAR_DATABASE_URL: postgresql://vibesoar:${VIBESOAR_DB_PASSWORD}@postgres:5432/vibesoar
@@ -82,7 +91,7 @@ services:
   # Existing tokens are kept; nothing is in the image or the repository.
   dev-secrets:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     user: "0:0" # only to hand the fresh volumes to the app user (10001)
     command:
       - sh
@@ -107,7 +116,7 @@ services:
   mock-world:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["vs-mockworld", "serve"]
     environment:
       VIBESOAR_MOCK_WORLD_HOST: 0.0.0.0 # inside the container; published on 127.0.0.1 only
@@ -141,7 +150,7 @@ services:
   # server's bootstrap superuser, which no service gets. Existing values are kept.
   scenario-db-secrets:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     user: "0:0" # only to hand the fresh volume to the app user (10001)
     command:
       - sh
@@ -207,7 +216,7 @@ services:
   api:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["python", "-m", "vibesoar_api"]
     environment:
       VIBESOAR_API_HOST: 0.0.0.0
@@ -276,7 +285,7 @@ services:
     restart: unless-stopped
     # KNOTS_WORKER_VARIANT=-lakehouse: the image variant with the Databricks adapter
     # (LAYERS L11, built with KNOTS_LAKEHOUSE=1); empty for the default image.
-    image: vibesoar-backend:dev${KNOTS_WORKER_VARIANT:-}
+    image: knots-backend:dev${KNOTS_WORKER_VARIANT:-}
     command: ["python", "-m", "vibesoar_worker"]
     environment:
       VIBESOAR_WORKER_HEALTH_HOST: 0.0.0.0
@@ -388,7 +397,7 @@ services:
   # issues a new secret id and destroys the old one (docs/runbook.md section 8.4).
   openbao-bootstrap:
     profiles: ["${KNOTS_OPENBAO:-openbao}"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     user: "0:0" # only to hand the worker's files to uid 10001 and read the seeder's file
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
@@ -425,7 +434,7 @@ services:
   # user of the backend image and of the editor (a fresh named volume is root's).
   content-volumes:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     user: "0:0"
     cap_drop: [ALL]
     cap_add: [CHOWN]
@@ -436,39 +445,21 @@ services:
       - editor-drafts:/var/lib/knots/drafts
     restart: "no"
 
-  # NB-076: the content repository the API writes, bare, made once from the demo content
-  # repository (var/flows-repo). It is never the source tree (the drafts refuse that,
-  # content_repository_refused) and never a working copy (a submit moves the branch with
-  # update-ref). NB-060: the demo scripts commit in var/flows-repo and fetch its main into
-  # this volume with `run -e KNOTS_CONTENT_FETCH content-repo`: "reset" after the reset's
-  # commit (a new world: main is replaced), "fast-forward" after a later demo commit
-  # (refused when main moved here, for example by a draft's submit). Without it (every
-  # `up`) only a missing repository is cloned; main is never moved. The source belongs to
-  # the host user: safe.directory names it in a global git config of this one-shot
-  # container's own temporary HOME, which git's local upload-pack reads too (it ignores
-  # `-c` there).
+  # NB-076: the content repository the API writes, bare, in its own volume: a bare clone of
+  # the demo content repository (var/flows-repo), or empty with HEAD on main on a fresh clone
+  # (AN-131), until the demo reset's first commit is fetched into it. NB-060: the demo
+  # scripts fetch var/flows-repo's main into it with `run -e KNOTS_CONTENT_FETCH
+  # content-repo` (reset or fast-forward); without it (every `up`) only a missing
+  # repository is made and main is never moved. The rules are in content-repo/content-repo.sh.
   content-repo:
     profiles: ["full"]
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     user: "10001:10001"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    entrypoint: ["sh", "-ec"]
-    command:
-      - >-
-        export HOME=/tmp/content-repo; mkdir -p "$$HOME";
-        git config --global --add safe.directory /flows-repo/var/flows-repo;
-        git config --global --add safe.directory /flows-repo/var/flows-repo/.git;
-        test -f /var/lib/knots/content.git/HEAD ||
-        git clone --bare --quiet /flows-repo/var/flows-repo /var/lib/knots/content.git/;
-        fetch="git -C /var/lib/knots/content.git fetch --quiet --no-tags /flows-repo/var/flows-repo";
-        case "$${KNOTS_CONTENT_FETCH:-}" in
-        "") ;;
-        reset) $$fetch +refs/heads/main:refs/heads/main ;;
-        fast-forward) $$fetch refs/heads/main:refs/heads/main ;;
-        *) echo "KNOTS_CONTENT_FETCH is reset or fast-forward" >&2; exit 2 ;;
-        esac
+    entrypoint: ["sh", "/opt/knots-content-repo/content-repo.sh"]
     volumes:
+      - ./content-repo:/opt/knots-content-repo:ro
       - ..:/flows-repo:ro
       - content-repo:/var/lib/knots/content.git
     depends_on:
@@ -479,7 +470,7 @@ services:
   activity-consumer:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["python", "-m", "vibesoar_api.activity"]
     environment:
       VIBESOAR_DATABASE_URL: *app-db
@@ -491,7 +482,7 @@ services:
   identity-reconciler:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["python", "-m", "vibesoar_api.identity"]
     environment:
       VIBESOAR_DATABASE_URL: *app-db
@@ -509,7 +500,7 @@ services:
   audit-writer:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-backend:dev
+    image: knots-backend:dev
     command: ["vs-audit", "append", "--follow", "--interval", "2"]
     environment:
       VIBESOAR_DATABASE_URL: postgresql://vibesoar_audit:${VIBESOAR_AUDIT_DB_PASSWORD:-local-dev-only}@postgres:5432/vibesoar
@@ -519,7 +510,7 @@ services:
   web:
     profiles: ["full"]
     restart: unless-stopped
-    image: vibesoar-web:dev
+    image: knots-web:dev
     build:
       context: ..
       dockerfile: infra/docker/web.Dockerfile
@@ -543,7 +534,7 @@ services:
   editor:
     profiles: ["editor"]
     restart: unless-stopped
-    image: ${KNOTS_EDITOR_IMAGE:-vibesoar-editor:dev}
+    image: ${KNOTS_EDITOR_IMAGE:-knots-editor:dev}
     pull_policy: never
     user: "10001:10001"
     read_only: true

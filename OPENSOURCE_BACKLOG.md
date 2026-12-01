@@ -212,3 +212,63 @@ KNOTS will be published as open source. The bank it was built for decided not to
 - **Build:** the CTI example in `docs/homelab.md`, `infra/homelab/.env.homelab.example` and the tests uses port 9443; `docs/history/notebooks/NOTEBOOKS_PROGRESS.md` no longer dates the demo; `docs/threat-model.md` names no OpenCTI on the test host; `CODE_OF_CONDUCT.md` names the private contact. The `ANALYST_*` files are the orchestrator's and change on main.
 - **Owns:** the files named above.
 - **Acceptance:** VL-11 with the owner's files; the tests that read the changed files pass; `make check`.
+
+#### OS-012 Public updates fast-forward on top of the published history
+
+- **Added 2026-11-30.** KNOTS was published on 2026-11-30 as one fresh commit (`461cb7ff` on `github.com/fizzers123/knots` `main`). The private repository keeps its own history, so every later export is a new root commit, and pushing it would need a force push that rewrites the public history. Contributors who cloned it would break. Public updates must be ordinary commits on top of what is published.
+- **Build:** design report first.
+  - `scripts/release/export-public.sh --onto <commit>`: the new export's commit gets the published commit as its parent, with the same tree rules, scan, setup and check as today. Its message says what changed in words (from the private commit titles since the last export, scrubbed by the same scan), never a private commit id.
+  - Where the export reads the published commit from: a local clone or fetch of the public repository into the export folder, never a remote added to the private repository.
+  - A local, untracked record of which private `main` commit each public commit was exported from, so the next export knows where to start.
+  - Refuses when the published commit is not an ancestor of what it would push, so a push never needs force.
+  - Tests beside the existing export tests (a scratch "published" repository, two exports in a row, a refused case).
+- **Owns:** `scripts/release/` and its tests.
+- **Acceptance:** two exports in a row give a two-commit history whose second commit has the first as parent; `git push` without force succeeds against a scratch bare repository; the scan still runs on the new tree; `make check`.
+
+#### OS-013 A short demo video in the README
+
+- **Added 2026-11-30.** The owner asked for "a short video demo of knots in the readme". A visitor on GitHub should see in under two minutes what KNOTS is: the unified alert view, its entities, activity feed and actions.
+- **Build:** design report first: the storyboard, the tools, the sizes, and how the README shows it.
+  - **Story:** 60 to 120 seconds of the demo scenario from `docs/demo-script.md`: `SEC-INC-48213` (the alert with its entities and activity feed, a containment action with its dry-run and four-eyes approval), then firewall rule `#88` and the request ticket that created it (provenance), and one compliance clock. Fictional seed data only.
+  - **Recording:** a reproducible script (a Playwright spec or operator with video recording) against an isolated stack on slot 2, after a fresh demo reset. A make target runs it end to end. Never the owner's stack.
+  - **README:** GitHub shows an image inline but not a video file from the repository. So the README shows an animated preview (GIF or animated WebP) that links to the full video file in the repository. The README says how to regenerate both.
+  - **Size and licence:** the preview at most 8 MB and the video at most 20 MB. No new tool with a GPL licence, every new dependency pinned and allowed by the licence check, no CDN or runtime download (NFR-01, NFR-10).
+- **Also in the README (the owner, 2026-11-30):** no semicolons in its prose (rewrite each as two sentences, a comma or a list; code blocks and inline code keep theirs where the syntax needs them), and no mention of a bank as the design customer (README line 7): describe who KNOTS is for without it.
+- **Owns:** `docs/media/` (new), the recording script and its test, `README.md`; a make target as a contract diff.
+- **Acceptance:** the make target produces both files from a fresh reset; the README shows the preview and links the video; the files are within their sizes; VL-11 passes on them (no private value in frames or metadata, checked by the orchestrator); `make check`.
+
+#### OS-014 The containers are named knots
+
+- **Added 2026-11-30.** The owner: "it's okay if we use vibesoar inside some code, but the containers should be named knots". The local compose project is `name: vibesoar` (`infra/docker-compose.yml`), so a newcomer sees `vibesoar-api-1`, `vibesoar-postgres-1`, the network `vibesoar_default` and the volume `vibesoar_pgdata`, and the images are tagged `vibesoar-backend:dev`. The homelab already uses `knots-homelab`; the isolated e2e stack already uses `knots-e2e`.
+- **Build:** design report first.
+  - The compose project is `knots`, so containers, network and volumes say knots. The locally built images are tagged `knots-backend:dev` (and `knots-web` where one exists) everywhere they are named: compose files, the Makefile, the homelab scripts, CI and the docs.
+  - Internal names stay: Python packages `vibesoar_*`, `VIBESOAR_*` settings, database and role names (`vibesoar`, `vibesoar_worker`), the Keycloak client id.
+  - **An existing install keeps its data.** On a machine that already has the `vibesoar` project (the owner's PC), a plain rename would start on empty volumes. Provide a one-time, documented move (a script the owner runs, never run by an agent or a test against a real stack) that stops the old project, copies each `vibesoar_*` volume into its `knots_*` counterpart, and leaves the old volumes in place until the owner removes them. `make dev` and `make docker-up` say so when they find the old project's containers or volumes.
+  - The homelab: check that its project and image names need no move; if images are renamed there, the next deploy builds them under the new name.
+  - Tests and docs that name containers or images (for example `vibesoar-worker-1`, `vibesoar-backend:dev`) follow.
+- **Owns:** `infra/docker-compose.yml`, `infra/docker/`, `e2e/stack/`, the docs that name containers or images, the move script and its test; the `Makefile`, the homelab scripts and `.gitlab-ci.yml` as contract diffs.
+- **Owns extended 2026-11-30 (design review):** `scripts/dev_mfa.sh`, `infra/editor/`, `scripts/kernel_bench/`, `scripts/check_licenses.py` and `scripts/licenses/tests/`, the tests `test_compose_reset.py`, `test_openbao_stack.py` and `test_homelab.py`, `e2e/tests/08-layers.spec.ts` and `11-sign-out.spec.ts`, and `scripts/orchestration/AGENT_BRIEF.md` and `README.md`. The `Makefile`, `pyproject.toml`, `.gitlab-ci.yml` and `scripts/homelab/lib.sh` stay contract diffs. The guards refuse both `knots` and the legacy `vibesoar` through one named constant; the move check runs from `db-up`, `docker-up` and `dev`, never from `make check`.
+- **Acceptance:** `docker compose config` shows project `knots` and only `knots-*` image tags for built images; no tracked file outside `docs/history/` names a `vibesoar-*` container, network, volume or image, except the move script's source names; the move script's test runs on scratch volumes of a scratch project; the runbook and README describe the move. `make check`.
+
+#### OS-015 The demo video's pointer is never behind the caption, with a voiceover
+
+- **Added 2026-11-30.** The owner, watching OS-013's video: in the alert scene the drawn pointer clicks the Context tabs (Endpoint, Network) behind the caption bar, so the viewer cannot see what is clicked. `glideAndClick` (`e2e/operators/video/overlay.ts`) uses `scrollIntoViewIfNeeded`, which counts an element under the caption bar as visible.
+- **Build:** before the pointer glides to a target, scroll so the target's box ends above the caption band with a margin (the band's height is the overlay's own, one constant). The take fails, rather than records, when a pointer target or a highlighted element would still intersect the band (a check in the operator, plus a unit test of the geometry). Check every scene's stills for the same problem, then record a new take on an isolated slot and rebuild both files (`make demo-video CONFIRM=yes`). The size limits stay.
+- **Voiceover (the owner, 2026-11-30: "also add a voiceover"):** the video gets a spoken narration. It is generated offline on the developer's machine by a local text-to-speech engine, never a cloud service, so `make demo-video` stays reproducible without an account or a key. The engine and the voice are pinned, and their licences allow redistributing the generated audio in an Apache-2.0 repository (for example a public-domain voice); the design report names them with their licence texts. The narration script lives in the storyboard beside the captions (the captions stay, for viewers without sound). Each scene lasts as long as its spoken line, and the audio track is muxed into the WebM (Opus). The GIF stays silent.
+- **Design stop:** the engine, the voice and their licences, how the narration is installed (a pinned download into a git-ignored cache, never at runtime of the product), and the narration script per scene.
+- **Owns:** `e2e/operators/video/`, `scripts/demo_video/`, `docs/media/knots-demo.webm`, `docs/media/knots-demo.gif`, the README's "Demo video" section; the `Makefile` and lockfiles as contract diffs.
+- **Acceptance:** no scene shows the pointer or its target behind the caption (one still per click, not only per scene, sent with the report); the geometry test; the WebM carries the narration, in sync with the captions (a test checks every scene is at least as long as its line); the sizes within their limits; VL-11 clean; `make check`. The next public update does not wait for it (the owner, 2026-11-30: the GitHub update is more important); a synthetic voice is fine.
+
+#### OS-016 A second demo video: the admin interface
+
+- **Added 2026-11-30.** The owner: "can you also add the admin interface to it, maybe a separate video". A second video, `docs/media/knots-admin.webm`, with OS-015's narration and pointer rules, shows what a platform admin (`admin1`, `platform_admin`) does in KNOTS: for example the capabilities and their step providers, connectors and their health, a flow or notebook version promoted to PROD by a second admin (`admin2`, four eyes), roles and the work-role activation, the audit trail and its verification. The admin sees no business data by default (NFR-04), and the video says so.
+- **Build:** after OS-015, on the same tooling (a second storyboard and operator, one `make` target per video or a `VIDEO=` choice). **Design stop:** the storyboard (scenes, captions, narration, 90 to 150 seconds) from what the admin interface really offers today.
+- **Owns:** `e2e/operators/video/`, `scripts/demo_video/`, `docs/media/knots-admin.*`, the README's "Demo video" section; the `Makefile` as a contract diff.
+- **Acceptance:** the video from a fresh reset on an isolated slot, one still per click with the report, VL-11 clean, the README links it (a small preview GIF only if both previews stay within 12 MB together), `make check`.
+
+#### OS-017 The public update finds the private commit the published one came from by its tree
+
+- **Added 2026-12-01.** The first real update with OS-012's `export-public.sh --onto 461cb7ff` refused: "no commit of main has its tree (name it with --since)". Yet `1c213baa`, on main's first-parent line, has exactly the published tree. The tree search at `export-public.sh` (the `git log --first-parent --format='%H %T' | awk '… { print $1; exit }'` pipe) stops `awk` at the first match, `git log` dies of SIGPIPE, and under `pipefail` the substitution fails, so a match is only found when it is the last commit `git log` writes. The update went out with `--since 1c213baa`.
+- **Fix:** a search that cannot fail on its own early exit (for example `awk` that reads to the end, or `git rev-list` with the tree compared in the shell), and a test whose matching commit has many first-parent commits after it (enough to fill the pipe), which fails today.
+- **Owns:** `scripts/release/`.
+- **Acceptance:** the new test fails before and passes after; the record-first, tree-second, `--since`-third order is unchanged; `make check`.

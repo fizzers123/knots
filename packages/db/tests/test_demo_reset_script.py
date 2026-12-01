@@ -34,6 +34,12 @@ NO_HOST_A_SOCKET_OR_PGHOST = "postgresql://vibesoar:secret-value@/vibesoar"
 DEMO_MARKER_CHECK = "exec -T postgres psql -U vibesoar -d postgres -tAX"
 """The demo marker (LR-9)."""
 MARK_THE_NEW_DATABASE = "exec -T postgres psql -U vibesoar -d postgres -q"
+RUNBOOK = SCRIPT.parents[1] / "docs" / "runbook.md"
+RUNBOOK_HINT = (
+    "docker compose -f infra/docker-compose.yml --env-file .env exec -T postgres"
+    " psql -U vibesoar -d postgres -c \"COMMENT ON DATABASE vibesoar IS 'knots-demo'\""
+)
+"""AN-131: the one command that marks the local demo database by hand."""
 CAPABILITIES_BEFORE_THE_STACK = "uv run python scripts/demo_capabilities.py"
 """NB-060: one step for capabilities/, before the stack starts; its commit and the access
 rules' reach the stack's content repository (NB-076)."""
@@ -167,6 +173,48 @@ def test_refuses_an_unmarked_database_with_data(tmp_path: Path) -> None:
         assert "COMMENT ON DATABASE vibesoar IS 'knots-demo'" in result.stderr
         assert not any("dropdb" in c or "createdb" in c or "vs-db" in c for c in calls), calls
         (tmp_path / "calls").unlink()
+
+
+def test_the_hint_is_the_one_line_of_the_runbook(tmp_path: Path) -> None:
+    """AN-131: one hint text. The command the refusal prints for the local stack (the
+    default compose file and env file) is the runbook's, line for line, and it names the
+    env file, without which compose cannot read infra/docker-compose.yml."""
+    result, _ = _run(
+        tmp_path,
+        LOCAL,
+        "--only",
+        "seed",
+        succeed=True,
+        env={"FAKE_DB_STATE": "unmarked", "DEMO_ENV_FILE": ".env"},
+    )
+    assert result.returncode == 1
+    lines = result.stderr.splitlines()
+    hint = lines[_index(lines, "mark it once") + 1].strip()
+
+    assert hint == RUNBOOK_HINT
+    assert RUNBOOK_HINT in RUNBOOK.read_text(encoding="utf-8").splitlines()
+
+
+def test_the_hint_names_the_stacks_own_compose_files(tmp_path: Path) -> None:
+    """An isolated stack's hint marks that stack's database, not the developer's."""
+    overlay = "e2e/stack/docker-compose.isolated.yml"
+    result, _ = _run(
+        tmp_path,
+        LOCAL,
+        "--only",
+        "seed",
+        succeed=True,
+        env={
+            "FAKE_DB_STATE": "unmarked",
+            "DEMO_COMPOSE_OVERLAY": overlay,
+            "DEMO_ENV_FILE": "var/isolated.env",
+        },
+    )
+    assert result.returncode == 1
+    assert (
+        f"docker compose -f infra/docker-compose.yml -f {overlay} --env-file var/isolated.env"
+        " exec -T postgres psql -U vibesoar -d postgres" in result.stderr
+    )
 
 
 def test_an_empty_or_missing_database_is_created_and_marked(tmp_path: Path) -> None:

@@ -250,6 +250,30 @@ def test_merge_refuses_a_main_checkout_on_another_branch(queued: Scratch) -> Non
     assert queued.refs() == refs_before
 
 
+def test_each_attempt_keeps_its_logs_beside_the_latest(queued: Scratch) -> None:
+    """A rerun overwrites ``merge-<branch>.log``; attempt n stays as ``.<n>.log``. A log the
+    attempt did not write (a check log of an earlier run) is not kept as this attempt's."""
+    queued.write(".env", "VIBESOAR_DATABASE_URL=postgresql://scratch@127.0.0.1:1/none\n")
+    logs = queued.root / "var/orchestration"
+    queued.write("var/orchestration/worktree-check-vs-t1-good.log", "an earlier run\n")
+    queued.git("checkout", "-q", "-b", "elsewhere")
+
+    for _ in range(2):
+        done = queued.kit("mergeseq.sh", "vs-t1-good", OWNED, "[T-1] A good branch")
+        assert done.code == 0, done.out
+
+    refused = "SETUP FAILED: the main checkout is on 'elsewhere', not on MERGE_BASE 'main'"
+    first = (logs / "merge-vs-t1-good.1.log").read_text(encoding="utf-8")
+    second = (logs / "merge-vs-t1-good.2.log").read_text(encoding="utf-8")
+    assert refused in first
+    assert refused in second
+    assert (logs / "merge-vs-t1-good.log").read_text(encoding="utf-8") == second
+    assert not (logs / "merge-vs-t1-good.3.log").exists()
+    assert sorted(p.name for p in logs.glob("worktree-check-*")) == [
+        "worktree-check-vs-t1-good.log"
+    ]
+
+
 def common_setting(name: str) -> str:
     done = run(
         [BASH, "-c", f'. scripts/orchestration/common.sh; printf %s "${name}"'],

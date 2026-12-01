@@ -15,7 +15,7 @@ export COMPOSE_PROJECT_NAME=knots-e2e DEMO_COMPOSE_OVERLAY=e2e/stack/docker-comp
   DEMO_ENV_FILE=var/isolated.env DEMO_API_URL=http://127.0.0.1:18000 \
   DEMO_MOCK_WORLD_URL=http://127.0.0.1:18010
 docker compose -f infra/docker-compose.yml -f "$DEMO_COMPOSE_OVERLAY" --env-file "$DEMO_ENV_FILE" \
-  --profile full build migrate web                    # vibesoar-backend:e2e, vibesoar-web:e2e
+  --profile full build migrate web                    # knots-backend:e2e, knots-web:e2e
 VIBESOAR_DATABASE_URL=$(grep '^VIBESOAR_DATABASE_URL=' var/isolated.env | cut -d= -f2-) \
   make demo-reset CONFIRM=yes                         # the live reset, docs/runbook.md 2.1
 docker compose -f infra/docker-compose.yml -f "$DEMO_COMPOSE_OVERLAY" --env-file "$DEMO_ENV_FILE" \
@@ -55,10 +55,10 @@ make e2e                              # 09-audit runs vs-audit against VIBESOAR_
 make demo-play                        # again: 0 failed steps; blocked ones are product rules
 ```
 
-`08-layers` (LY-040) needs the worker on the image variant with the Databricks adapter: build it next to the others and start the stack with `KNOTS_WORKER_VARIANT=-lakehouse` (the overlay's worker image is `vibesoar-backend:${E2E_IMAGE_TAG}${KNOTS_WORKER_VARIANT}`), and name the worker for the spec:
+`08-layers` (LY-040) needs the worker on the image variant with the Databricks adapter: build it next to the others and start the stack with `KNOTS_WORKER_VARIANT=-lakehouse` (the overlay's worker image is `knots-backend:${E2E_IMAGE_TAG}${KNOTS_WORKER_VARIANT}`), and name the worker for the spec:
 
 ```sh
-docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t vibesoar-backend:e2e-lakehouse .
+docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t knots-backend:e2e-lakehouse .
 export KNOTS_WORKER_VARIANT=-lakehouse E2E_WORKER_CONTAINER=knots-e2e-worker-1
 ```
 
@@ -75,4 +75,4 @@ KNOTS_OPENBAO=full
 KNOTS_SECRETS_PROVIDER=vault
 ```
 
-`openbao` keeps its pinned image and publishes no port; `openbao-bootstrap` runs on this stack's backend image (`vibesoar-backend:${E2E_IMAGE_TAG}`). Its volumes belong to the compose project, so `down -v` removes OpenBao's storage, seal key and AppRole files with the rest.
+`openbao` keeps its pinned image and publishes no port; `openbao-bootstrap` runs on this stack's backend image (`knots-backend:${E2E_IMAGE_TAG}`). Its volumes belong to the compose project, so `down -v` removes OpenBao's storage, seal key and AppRole files with the rest.

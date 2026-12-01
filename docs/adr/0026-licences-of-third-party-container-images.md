@@ -33,7 +33,7 @@ Copyleft licences (GPL, LGPL) put no obligations on a program that only talks to
 - the Python packages;
 - the npm packages and the web bundle;
 - the editor image's inputs (ADR 0022);
-- every layer we add to an image we build ourselves (`vibesoar-backend`, `vibesoar-web`).
+- every layer we add to an image we build ourselves (`knots-backend`, `knots-web`).
 
 This is unchanged.
 

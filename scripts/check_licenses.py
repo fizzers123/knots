@@ -22,7 +22,7 @@ Packages (ADR 0026 I1): every Python and npm package must carry a licence of `al
 or have an entry in `[exceptions]`.
 
 Images (ADR 0026 I2 to I4): every image a compose file in infra/ or e2e/stack/ names, other
-than our own (`vibesoar-*`, `knots-*`), must be listed in `[images]` with the same version
+than our own (`knots-*`), must be listed in `[images]` with the same version
 and digest (`name:version@sha256:...`). Each entry names its main program and that
 program's licence, which must be allowed or carry an `exception`, and never one of I3.
 Standard library only: the CI job `licenses` runs it on a bare Python image.
@@ -40,7 +40,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 OWN_PREFIXES = ("vibesoar-", "@vibesoar/", "vibesoar")
-OWN_IMAGE_PREFIXES = ("vibesoar-", "knots-")
+OWN_IMAGE_PREFIXES = ("knots-",)
 """Images we build ourselves (ADR 0026 I1): the allowlist covers what goes into them."""
 COMPOSE_GLOBS = (
     "infra/**/docker-compose*.yml",

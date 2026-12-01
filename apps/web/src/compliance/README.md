@@ -42,6 +42,11 @@ Every page has a `PageHeader` from `src/ui` whose breadcrumb follows the sidebar
   revision off with the time. It is never a countdown, never overdue and never hidden;
   `reportingSummary` and the card's next deadline skip it. A clock met after its due time
   (a notice sent late) adds `MetLate` ("after the due time", `data-clock="met_late"`).
+  Where the answer's `maskedFields` names the sign-off time (`deadlines.notRequired.decidedAt`
+  on an obligation, `notRequired.decidedAt` on an overview item: the breach masks its dates
+  for the reader, AN-110), `timeMasked` shows the CID placeholder (`CidPlaceholder`, "Client
+  data masked") in place of the time; the decision, its ground, the DPO and the revision stay.
+  Every caller passes `timeMasked` from `maskedFields`, never from a `null` time.
 
 Coverage counts the in-scope controls that have at least one capability and one evidence
 query (`coverage()` in `queries.ts`).

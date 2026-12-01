@@ -75,6 +75,8 @@ AN-047 (ADR 0029 IR1, IR3, the user's decision of 2026-11-20): E. Sutter (`esutt
 
 ## TOTP (required for everybody)
 
+`make demo-login` prints every user below with their password, roles and the code Keycloak expects right now (`WATCH=1` refreshes every second, `ONLY=rkeller,msteiner` filters). It reads only this realm export and prints only the published `local-dev-only-` values, so on a realm with its own secrets (the homelab) it shows none.
+
 The browser flow `vibesoar-browser` requires password **and** TOTP; there is no way around
 the OTP form. Each demo user has a pre-provisioned TOTP credential (HMAC-SHA1, 6 digits,
 30 s), so the OTP step really runs on the first login and the ID token carries

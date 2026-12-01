@@ -35,12 +35,31 @@ ROLES = ("app_rw", "audit_append", "readonly")
 CLASSIFIED_TABLES = ("tickets", "activity_entries")
 
 
+def create_role_once(role: str) -> str:
+    """Create the NOLOGIN group role when missing.
+
+    Roles are cluster-wide, and the whole upgrade is one transaction: a migration of
+    another database on the same server (parallel test workers) may have created the role
+    and not yet committed. This one then waits for it and gets ``unique_violation`` (or
+    ``duplicate_object`` once it is visible), which means the role exists: tolerated
+    (AN-130). The ``IF NOT EXISTS`` stays, so a login without ``CREATEROLE`` passes when
+    the role already exists."""
+    return f"""
+        DO $$ BEGIN
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{role}') THEN
+                BEGIN
+                    CREATE ROLE {role} NOLOGIN;
+                EXCEPTION WHEN duplicate_object OR unique_violation THEN
+                    NULL;
+                END;
+            END IF;
+        END $$
+        """
+
+
 def upgrade() -> None:
     for role in ROLES:
-        op.execute(
-            f"DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{role}') "
-            f"THEN CREATE ROLE {role} NOLOGIN; END IF; END $$"
-        )
+        op.execute(create_role_once(role))
 
     op.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
     op.execute("GRANT USAGE ON SCHEMA public TO app_rw, audit_append, readonly")

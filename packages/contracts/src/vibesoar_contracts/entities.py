@@ -22,18 +22,52 @@ class EntityMaskedField(StrEnum):
     prefixed with ``attributes.``): the reason keeps the marker, the times of the push and
     the verification and the assessment are withheld (``null``). A recertification record
     ``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying
-    moves the ticket to ``implemented`` in the same instant."""
+    moves the ticket to ``implemented`` in the same instant.
+
+    A membership ``group:<g>:member:<u>`` (AN-118) masks exactly what the identity answer
+    masks (``MembershipMaskedField``, each name prefixed with ``attributes.``): ``updatedAt``
+    and the removal's ``restoredAt`` are withheld, the removal's ``reason`` keeps the marker.
+    The approvers it stores (``pending.approvedBy``, ``temporaryRemoval.approvedBy``) follow
+    the rule of a provenance's approvals: withheld unless the reader reads the ticket they
+    approved unmasked."""
 
     ATTRIBUTES_REASON_MD = "attributes.reasonMd"
     ATTRIBUTES_PUSH_PUSHED_AT = "attributes.push.pushedAt"
     ATTRIBUTES_VERIFICATION_VERIFIED_AT = "attributes.verification.verifiedAt"
     ATTRIBUTES_ASSESSMENT = "attributes.assessment"
     ATTRIBUTES_APPLIED_AT = "attributes.appliedAt"
+    ATTRIBUTES_UPDATED_AT = "attributes.updatedAt"
+    ATTRIBUTES_TEMPORARY_REMOVAL_REASON = "attributes.temporaryRemoval.reason"
+    ATTRIBUTES_TEMPORARY_REMOVAL_RESTORED_AT = "attributes.temporaryRemoval.restoredAt"
+    ATTRIBUTES_TEMPORARY_REMOVAL_APPROVED_BY = "attributes.temporaryRemoval.approvedBy"
+    ATTRIBUTES_PENDING_APPROVED_BY = "attributes.pending.approvedBy"
 
 
-MASKED_TEXT_ATTRIBUTES: Final = frozenset({EntityMaskedField.ATTRIBUTES_REASON_MD})
+MASKED_TEXT_ATTRIBUTES: Final = frozenset(
+    {
+        EntityMaskedField.ATTRIBUTES_REASON_MD,
+        EntityMaskedField.ATTRIBUTES_TEMPORARY_REMOVAL_REASON,
+    }
+)
 """The free texts among the masked attributes: they keep the marker, every other one is
 ``null``."""
+
+FIREWALL_RECORD_ATTRIBUTES: Final = frozenset(
+    {
+        EntityMaskedField.ATTRIBUTES_REASON_MD,
+        EntityMaskedField.ATTRIBUTES_PUSH_PUSHED_AT,
+        EntityMaskedField.ATTRIBUTES_VERIFICATION_VERIFIED_AT,
+        EntityMaskedField.ATTRIBUTES_ASSESSMENT,
+        EntityMaskedField.ATTRIBUTES_APPLIED_AT,
+    }
+)
+MEMBERSHIP_ATTRIBUTES: Final = frozenset(EntityMaskedField) - FIREWALL_RECORD_ATTRIBUTES
+MASKED_ATTRIBUTES_BY_KIND: Final = {
+    EntityKind.FIREWALL_RULE: FIREWALL_RECORD_ATTRIBUTES,
+    EntityKind.GROUP: MEMBERSHIP_ATTRIBUTES,
+}
+"""The attributes an entity of a kind may name masked: a firewall record's (AN-109) on a
+firewall rule, a membership's (AN-118) on a group; every other kind masks nothing."""
 
 
 def attribute_at(attributes: dict[str, JsonValue], path: str) -> JsonValue:
@@ -68,11 +102,14 @@ class Entity(ContractModel):
 
     @model_validator(mode="after")
     def _masked(self) -> "Entity":
-        """Only a firewall record masks attributes (AN-109): a masked free text is a
-        non-empty text (the marker), every other masked attribute is ``null``."""
+        """Only a firewall record (AN-109) and a membership (AN-118) mask attributes, each
+        its own (:data:`MASKED_ATTRIBUTES_BY_KIND`): a masked free text is a non-empty text
+        (the marker), every other masked attribute is ``null``."""
         unique_masked(self.masked_fields)
-        if self.masked_fields and self.kind is not EntityKind.FIREWALL_RULE:
-            msg = "only a firewall record names masked attributes"
+        allowed = MASKED_ATTRIBUTES_BY_KIND.get(self.kind, frozenset())
+        foreign = [str(name) for name in self.masked_fields if name not in allowed]
+        if foreign:
+            msg = f"a {self.kind} entity names no masked attribute {', '.join(foreign)}"
             raise ValueError(msg)
         for name in self.masked_fields:
             value = attribute_at(self.attributes, name.removeprefix(ATTRIBUTES_PREFIX))

@@ -577,8 +577,8 @@ e2e:demo:
     - make docker-build
     # 08-layers (LY-040) activates the mock world's lakehouse: the worker runs the image
     # variant with the Databricks adapter (LAYERS L11); the spec runs vs-layers conformance
-    # inside it (vibesoar-worker-1).
-    - docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t vibesoar-backend:dev-lakehouse .
+    # inside it (knots-worker-1).
+    - docker build -q -f infra/docker/backend.Dockerfile --build-arg KNOTS_LAKEHOUSE=1 -t knots-backend:dev-lakehouse .
     - export KNOTS_WORKER_VARIANT=-lakehouse
     - make docker-up
     # The live world (LV-020) with the operators (LV-022): history, flows, every story

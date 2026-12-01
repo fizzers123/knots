@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { renderApp } from "../shell/test/render";
 import { apiUrl, server } from "../shell/test/server";
+import { SOD_POLL_MS } from "./Sod";
 import {
   apiError,
   capture,
@@ -188,6 +189,10 @@ describe("request access", { timeout: 30_000 }, () => {
   });
 
   it("shows the conflict once KNOTS Simple Identity Governance has assessed it", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     serveMe();
     serveCatalog();
     const pending = myRequest({
@@ -229,6 +234,7 @@ describe("request access", { timeout: 30_000 }, () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Segregation of duties" })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(SOD_POLL_MS));
     const foundByTheAssessment = await screen.findByRole(
       "region",
       { name: "Segregation of duties" },

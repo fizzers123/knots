@@ -60,6 +60,6 @@ def test_the_isolated_stack_changes_ports_and_images_only() -> None:
     raw = ISOLATED.read_text(encoding="utf-8")
     for port in ("55433", "18080", "18000", "18001", "18010", "14173"):
         assert f":-{port}}}:" in raw, port
-    assert "vibesoar-backend:${E2E_IMAGE_TAG:-e2e}" in raw
+    assert "knots-backend:${E2E_IMAGE_TAG:-e2e}" in raw
     assert ":dev" not in raw.replace("`:dev`", "")
     assert "0.0.0.0:" not in raw

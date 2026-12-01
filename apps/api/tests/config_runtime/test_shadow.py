@@ -227,20 +227,45 @@ async def test_without_a_running_window_the_loader_opens_none_and_drops_the_coun
     assert world.scalar("SELECT count(*) FROM config_shadow_evaluations") == 0
 
 
+YOUNG_FOR_AN_HOUR = 1.0
+"""A minimum window age no loaded machine reaches between a window's start and the early
+flush (AN-121: with 0.5 s, a slow early phase completed the window too soon)."""
+SHORT_WINDOW_SECONDS = 0.5
+
+
+async def window_older_than(world: World, seconds: float) -> None:
+    """Until the database clock, the one the flush reads, puts the running window past
+    ``seconds``."""
+    deadline = time.monotonic() + 30
+    query = (
+        "SELECT extract(epoch FROM now() - started_at) FROM config_shadow_evaluations"
+        " WHERE status = 'running'"
+    )
+    while float(str(world.scalar(query))) <= seconds:
+        assert time.monotonic() < deadline, "the window never got old enough"
+        await asyncio.sleep(0.05)
+
+
 async def test_a_full_window_is_completed_and_the_next_one_opens(world: World) -> None:
     """The early 24 decisions find the window too young; once it is old and full enough the
-    next flush completes it, and the decisions after it count in the next window."""
+    next flush completes it, and the decisions after it count in the next window. The
+    minimum age is an hour for the early flush and half a second after it, as if the
+    process restarted with the shorter setting, so neither depends on how fast the
+    machine runs (AN-121)."""
     world.baseline(BASE)
     world.candidate(BASE)
     settings = ConfigRuntimeSettings(
-        config_shadow_min_hours=0.5 / 3600, config_shadow_min_decisions=20
+        config_shadow_min_hours=YOUNG_FOR_AN_HOUR, config_shadow_min_decisions=20
     )
     loader = _loader(world, settings)
     await loader.start()
     early = _decide_many(loader, 2)
     await loader.flush()
     assert world.scalar("SELECT count(*) FROM config_shadow_evaluations") == 1
-    await asyncio.sleep(0.6)
+    loader.settings = settings.model_copy(
+        update={"config_shadow_min_hours": SHORT_WINDOW_SECONDS / 3600}
+    )
+    await window_older_than(world, SHORT_WINDOW_SECONDS)
     late = _decide_many(loader, 1)
     await loader.flush()
     after = _decide_many(loader, 1)

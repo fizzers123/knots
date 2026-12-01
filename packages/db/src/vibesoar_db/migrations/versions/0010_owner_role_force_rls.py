@@ -73,19 +73,37 @@ OUTBOX_VISIBLE = (
 )
 
 
-def upgrade() -> None:
-    op.execute(
-        f"""
+def owner_role_for_current_user(owner: str) -> str:
+    """Create the owner role when missing and make the migration login a member of it.
+
+    Roles and memberships are cluster-wide, and the whole upgrade is one transaction: a
+    migration of another database on the same server may have created either and not yet
+    committed. This one then waits for it and gets ``unique_violation`` (or
+    ``duplicate_object`` once it is visible), which means the object exists: tolerated
+    (AN-130). The ``IF`` checks stay, so a login without ``CREATEROLE`` passes when the
+    role and the membership already exist."""
+    return f"""
         DO $$ BEGIN
-            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{OWNER}') THEN
-                CREATE ROLE {OWNER} NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{owner}') THEN
+                BEGIN
+                    CREATE ROLE {owner} NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+                EXCEPTION WHEN duplicate_object OR unique_violation THEN
+                    NULL;
+                END;
             END IF;
-            IF NOT pg_has_role(current_user, '{OWNER}', 'MEMBER') THEN
-                GRANT {OWNER} TO CURRENT_USER;
+            IF NOT pg_has_role(current_user, '{owner}', 'MEMBER') THEN
+                BEGIN
+                    GRANT {owner} TO CURRENT_USER;
+                EXCEPTION WHEN duplicate_object OR unique_violation THEN
+                    NULL;
+                END;
             END IF;
         END $$
         """
-    )
+
+
+def upgrade() -> None:
+    op.execute(owner_role_for_current_user(OWNER))
     op.execute(f"GRANT USAGE, CREATE ON SCHEMA public TO {OWNER}")
 
     op.execute(

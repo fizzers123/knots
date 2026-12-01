@@ -1776,8 +1776,8 @@ What exists (the orchestrator's survey on 2026-11-23):
 
 - **Added 2026-11-29.** From AN-113's report. NFR-06 audits every read of sensitive data. The rule answers (`listFirewallRules`, `getFirewallRule`, the change preview) and `getEntityProvenance` show a cleared reader the reason of a `cid` request ticket without a read audit record.
 - **Build:** design report first: which answers show a `cid` reason unmasked, how one audit record per answer (not per ticket) names the tickets read, so the statement count stays fixed, and how it matches the existing read audits of `cid` ticket fields.
-- **Also (from AN-112's report):** the identity read routes that show a membership's provenance `reason` or `temporaryRemoval.reason` from a `cid` ticket to a cleared reader write no read audit either; the same rule applies there.
-- **Owns:** `firewall/routes.py`, `firewall/preview.py`, `entities/` provenance route, `identity/` read routes and their tests; the audit writer as a contract diff if needed.
+- **Also (from AN-112's report):** the identity read routes that show a membership's provenance `reason` or `temporaryRemoval.reason` from a `cid` ticket to a cleared reader write no read audit either; the same rule applies there. So do the entity graph's membership answers (`getEntity`, the neighbourhood, AN-118) where they show a `cid` removal reason unmasked.
+- **Owns:** `firewall/routes.py`, `firewall/preview.py`, `entities/` provenance and membership routes, `identity/` read routes and their tests; the audit writer as a contract diff if needed.
 - **Acceptance:** a cleared reader's read of a `cid` reason writes exactly one audit record per answer naming the tickets (firewall, entity provenance and identity answers); an uncleared reader (masked) writes none; the statement count stays fixed for 1 and 5 rules. `make check`.
 
 #### AN-117 The homelab init gives the connector CA folder its mode whatever the umask
@@ -1811,9 +1811,10 @@ What exists (the orchestrator's survey on 2026-11-23):
 #### AN-121 Tests that fail under load pass under load
 
 - **Added 2026-11-30.** From OS-009's merge and AN-110's report. Under a load average around 20 (four agents and the merge queue), these failed and passed alone: `apps/mockworld/tests/world/test_digest.py::test_a_fault_fails_the_next_answer_of_one_product_then_it_answers[unavailable-…]` (the fault injection itself timed out against the mock world, `hang_seconds=2.0`), and the web Vitest files for `topology` (polling), `a11y` (dark-theme combobox), `search` (Escape), `portal/access` and `cti/sightings`. A merge-queue stop on a timing flake costs an hour.
+- **Also (the owner, 2026-11-30: "we seem to have a lot of these flaky tests"):** the same test failed again in the public export's full check (its `timeout` variant), so it is not a one-off. First survey every test the merge queue or an agent saw fail and then pass on a rerun: `var/orchestration/mq-an.out`, `var/orchestration/merge-*.log`, `var/orchestration/worktree-check-*.log` and the tests `merge.sh` reruns alone. List them by file with the count and the cause (wall clock, ordering, a shared resource, load). Fix the mock-world digest test first, then the rest in order of how often they failed.
 - **Build:** for each, find what waits on wall-clock time and make it wait on the event instead (fake timers, a condition, an explicit deadline far from the default), without loosening what the test asserts. Where a real timeout is the point, give the setup step its own generous deadline separate from the one under test.
-- **Owns:** the named test files and their helpers.
-- **Acceptance:** each file passes 20 runs in a row under a synthetic load (for example `stress-ng --cpu 32` or a parallel `make check`), and every assertion is unchanged. `make check`.
+- **Owns:** the named test files and their helpers, and the tests the survey finds; a fix in product code (for example a timeout that should be configurable) is a contract diff.
+- **Acceptance:** the survey is in the report; each fixed file passes 20 runs in a row under a synthetic load (for example `stress-ng --cpu 32` or a parallel `make check`), and every assertion is unchanged. `make check`.
 
 #### AN-122 The breach store's notice states run one query, not one per breach
 
@@ -1821,3 +1822,99 @@ What exists (the orchestrator's survey on 2026-11-23):
 - **Build:** one query for all breaches of an answer, with the same result.
 - **Owns:** `apps/api/src/vibesoar_api/breaches/store.py` and its tests.
 - **Acceptance:** 1 and 5 breaches run the same statements; results unchanged. `make check`.
+
+#### AN-123 Migrating never deadlocks against a running KNOTS process
+
+- **Added 2026-11-30.** From the owner's first run of the public repository on a second machine: `make dev` failed in `vs-db migrate` at migration 0040 (`DROP POLICY outbox_append ON outbox`) with `DeadlockDetected`. Another session held a lock on `outbox` while the migration's transaction held one that session wanted, most likely a KNOTS container or process from an earlier run still connected to the same database (`make db-up` starts only postgres and keycloak and leaves the project's other containers running). The message gives the operator no hint, and a bank's upgrade runbook needs a migration that either runs or refuses cleanly.
+- **Build:** design report first.
+  - Every KNOTS process names its database sessions (`application_name`: `knots-api`, `knots-worker`, `knots-audit-writer`, …), never with a credential or a user name in it.
+  - `vs-db migrate` checks for other sessions on its database before it starts. If any are there, it refuses with exit 1, naming them by application name, client address and start time (never a query text), and says how to stop them (`make docker-down`, or the other `make dev`). `--wait <seconds>` waits for them to go instead, and `--force` migrates anyway.
+  - **Two migrations never race.** The owner then found the cause: the full container stack (`make docker-up`, whose `migrate` container migrates on start) and the host's `vs-db migrate` ran against the same fresh database at the same time. `vs-db migrate` and the `migrate` container take one PostgreSQL advisory lock for the whole run: the second waits (with a message) or, with `--no-wait`, refuses.
+  - The migration runs with a `lock_timeout`, so a late session makes it fail fast with a clear message instead of a deadlock halfway through. Each migration stays in its own transaction, so a rerun continues where it stopped.
+  - `make dev` and `make docker-up` stop the project's stale KNOTS containers, or say they are running, before migrating.
+  - The runbook's upgrade section describes it.
+- **Owns:** `packages/db/src/vibesoar_db/migrate.py`, `cli.py` and its tests, the session naming in each process's database setup (as contract diffs where outside `packages/db`), the `Makefile` `dev` and `docker-up` targets as a contract diff, `docs/runbook.md` (upgrade).
+- **Acceptance:** two migrations started at once on a fresh database end with one migrated database and no deadlock; with a second session open on the database, `vs-db migrate` refuses and names it, `--wait` succeeds once it closes, and a session that arrives mid-migration makes it fail within the lock timeout, not deadlock (tests on a scratch database); every process's sessions carry their name. `make check`.
+
+#### AN-124 make demo-login prints every demo user with password, roles and the current code
+
+- **Added 2026-11-30.** The owner: "the totp logins are very annoying, can we maybe add a make demo-login that prints all the users, roles, passwords and totp codes?" Built by the orchestrator.
+- **Build:** `make demo-login` (`WATCH=1`, `ONLY=`) reads only the tracked realm export and prints the published `local-dev-only-` passwords and the current TOTP code of every demo user, with their roles, default role, groups and clearance. Any other value shows "not a published demo value", so a realm with its own secrets prints none. No call to Keycloak, no `.env`.
+- **Owns:** `scripts/demo_login/`, the `Makefile` target and mypy line, the `pyproject.toml` test path, a line in `infra/keycloak/README.md`.
+- **Acceptance:** every user's code equals an RFC 6238 oracle checked against the RFC 4226 vector; an own value is never printed; `make check`.
+
+#### AN-125 make demo-showcase plays in a visible browser and says what it does
+
+- **Added 2026-11-30.** The owner: "make demo-showcase would be cool if it would open the browser and actually show what it's doing". After AN-126 (the stack detection, so the showcase also works on `make dev` without `E2E_WEB_URL`). Today the operators (`e2e/operators/playwright.config.ts`) run headless, so the showcase (chapter D: a flow change through TEST, the shadow run and promotion to PROD) is a log in a terminal.
+- **Build:** design report first.
+  - **Visible by default where there is a screen:** headed when `DISPLAY` or `WAYLAND_DISPLAY` is set, headless otherwise (CI, ssh, the proof runs). `HEADED=1` and `HEADED=0` override. The same switch for `make demo-play` and `make demo-showcase STEP=…`.
+  - **A pace a person can follow:** a `SLOWMO` in milliseconds (default about 400 when headed, 0 headless) and short pauses on the pages that matter, without changing what the operator does or checks.
+  - **Narration in the page:** a caption bar that says the current step in plain English ("admin1 commits a change that drops the IP evidence", "TEST fails: the scenario catches it", "waiting for the shadow run: 2 of 3 PROD batches", …) and a drawn cursor. Reuse OS-013's caption and cursor helper from `e2e/operators/video/`, no copy. The page CSP is not bypassed.
+  - **The long waits are visible:** during the shadow wait (up to about 35 minutes), the browser shows the notebook's shadow page with the caption counting batches, and the terminal prints the same.
+  - **The sign-in session survives the wait:** the FT-090 proof lost admin1's session to the idle timeout during a 35-minute shadow wait. Keep the session alive the way a person would (a page refresh before the idle limit), never by changing the session rules.
+  - The README and `e2e/operators/README.md` say how to watch it.
+  - **The admin role is switched on, or the run stops and says why** (the owner, 2026-11-30: "the showcase doesn't activate the admin role"). `ensureWorkRole` (`e2e/src/roles.ts`) skips the activation silently when the active rbac version does not configure `platform_admin` (for example after `make dev` without `make demo-reset`) or when an active role conflicts with it (for example a session cached in `var/operators/state/`), and the showcase then fails later with an unclear error. The showcase checks admin1's and admin2's active roles before its first step. When a role cannot be switched on, it stops with one line naming the person, the role and the reason, plus the fix (`make demo-reset CONFIRM=yes`, or removing the cached session). The same check runs for every operator that needs a work role. On the owner's clean fresh-laptop run (after `make demo-reset CONFIRM=yes`, 2026-11-30) admin1's role was switched on and the showcase reached the shadow-run step; the earlier failure came from a mixed-up local state. Keep the check and its clear message for the cases above.
+- **Owns:** `e2e/operators/` (the config, `showcase.op.ts`, `stage.op.ts`, `play.op.ts`, a narration helper) and its tests, `e2e/src/roles.ts` and its tests; the `Makefile` variables as a contract diff.
+- **Acceptance:** with a display, `make demo-showcase` opens a browser and plays chapter D with captions to the same result and report as today; without one it runs headless as today; `HEADED=0` keeps CI unchanged; a Vitest test covers the headed/headless choice and the caption texts; one run on slot 2 passes headed under Xvfb or a real display. `make check`.
+
+#### AN-126 make demo-login rkeller opens a browser signed in as that user
+
+- **Added 2026-11-30.** The owner: "in the make demo-login an option to start a browser and login as that user would be nice like make demo-login rkeller". After AN-124.
+- **Build:** design report first.
+  - `make demo-login rkeller` (the extra word is taken as the user, not as a make target; `make demo-login AS=rkeller` works too) opens a visible browser window, signs in through Keycloak with the user's published password and current TOTP code, switches on their work role with the step-up where they have one (`e2e/src/roles.ts`, `ensureWorkRole`), and leaves the window open on the home page until the person closes it. `make demo-login` with no user still prints the table (AN-124).
+  - Reuse the operators' sign-in (`e2e/operators/session.ts`, `signIn`, `answerKeycloak`); no second copy of the Keycloak steps. A fresh browser profile each time, so two users can be open side by side (for example `rkeller` and `msteiner` for a four-eyes step).
+  - **The right stack:** today the operators default to the container stack's web on :4173 (`e2e/src/env.ts`), while `make dev` serves the web on :5173, so the operators fail against `make dev` unless `E2E_WEB_URL` is set. Detect which local stack answers (the `make dev` web on :5173, else the `make docker-up` web on :4173, the API on :8000), with `E2E_*` still overriding, and say which one is used. AN-125's showcase uses the same detection.
+  - **Local only:** it refuses any URL that is not `127.0.0.1` or `localhost`, and a user without a published demo value (AN-124's rule), so it never automates a sign-in on a homelab or a real realm.
+  - Without a display, it says so and prints the table row instead.
+- **Owns:** `e2e/operators/login.op.ts` (new) and its test, `e2e/src/env.ts` (the stack detection) and its test, `scripts/demo_login/`; the `Makefile` target as a contract diff.
+- **Acceptance:** `make demo-login rkeller` opens a signed-in window on `make dev` and on `make docker-up` without setting a variable; `msteiner` gets the approver role switched on; a non-local URL and an unknown user are refused; a Vitest test covers the detection and the refusals; `make check`.
+
+#### AN-128 A docs-only branch merges with a docs check, not the full make check
+
+- **Added 2026-11-30.** The owner: "for the merges that don't touch app code you will not run make check right?" Today `scripts/orchestration/merge.sh` runs the full `make check` (45 to 60 minutes under load) for every branch, also for one that changes only Markdown (OS-009's history scrub, OS-010's docs). But Markdown is read by tests (the brand test, `test_history`, the threat-model tests, the vibe-coding guide test), formatted by ruff (code blocks) and scanned by the repo rules (VL-11 and the link rules), so skipping every check is not safe.
+- **Build:** design report first.
+  - **When:** every changed path is documentation: `*.md` files, plus images or media under `docs/`, and nothing else (no code, config, lockfile, notebook, YAML, JSON or Makefile). The rule is data in one place, with a test.
+  - **What runs instead:** `make lint` (ruff with the Markdown code blocks, ESLint, Prettier, every `vs-repo-lint` rule including VL-11 with the site files when present), every test file that names a changed path or its file name, `test_history.py` and the orchestration tests. Then the same on `main` after the merge, as today.
+  - **Visible:** the queue log says "docs check" or "full check" for each branch, with the rule that chose it. `FULL=1` on a queue line forces the full check.
+  - The direct Markdown commits on main (the wave files) get a command for the same docs check, which replaces the orchestrator's hand-picked test runs.
+  - `docs/vibe-coding.md` and `scripts/orchestration/README.md` describe it.
+- **Owns:** `scripts/orchestration/` (`merge.sh`, `mergeseq.sh`, a selector script and their tests), `docs/vibe-coding.md` (the merge-queue section).
+- **Acceptance:** a docs-only branch passes the queue with the docs check in minutes; a branch with one code file gets the full check; a docs change that breaks a test that reads it (for example the brand test) is refused by the docs check; `test_merge_queue` passes; `make check`. After AN-121, whose contract diff also changes `merge.sh` (per-attempt logs).
+
+#### AN-129 The showcase waits for the shadow run's status line
+
+- **Added 2026-11-30.** From the owner's fresh-laptop verification of `461cb7f`: `make demo-showcase` did 7 steps, then failed in strict mode at `e2e/operators/showcase.op.ts:321`. Right after "Start a shadow run against PROD", the version card briefly shows two `role=status` lines (a "Loading…" placeholder and the shadow-run message). Built by the orchestrator: the operator waits for the status line that holds the message. Merged through the queue; the next showcase run proves it.
+
+#### AN-130 make check passes on its first run against a new PostgreSQL server
+
+- **Added 2026-11-30.** From the owner's fresh-laptop verification of `461cb7f`, `VIBESOAR_REQUIRE_DB=1 make check` on a brand-new PostgreSQL volume: 458 errors in 42 files, all `UniqueViolation … pg_authid_rolname_index … (rolname)=(app_rw)` from migration `0002_roles_audit_rls.py`'s `DO $$ … IF NOT EXISTS (SELECT FROM pg_roles …) THEN CREATE ROLE app_rw …`. Roles are cluster-wide, so the 8 xdist workers migrating their scratch databases at the same moment race on the first creation. Every file passes alone, and a second run on the same server passes because the roles exist. Every newcomer's first `make check` fails this way. Also 3 failures in the same run, probably from that load: `capability_data/test_volume.py` (two watermark and window tests) and `config_runtime/test_shadow.py::test_a_full_window_is_completed_and_the_next_one_opens` (2 evaluations, 1 expected); AN-121 takes them.
+- **Build:** design report first. Create the cluster-wide roles once and safely before parallel migrations: take a PostgreSQL advisory lock around role creation (in the test harness's scratch-database setup and in migration 0002, if changing it is safe for databases that already ran it), or tolerate a concurrent creator (`EXCEPTION WHEN duplicate_object OR unique_violation`). Check whether any test pins the migration files' content. The same fix covers every other cluster-wide object created by a migration (other roles, `login-roles`).
+- **Owns:** the scratch-database harness (`packages/db/tests/conftest.py` and the shared helper it uses), migration 0002 if needed (as a contract diff), and tests.
+- **Acceptance:** a test starts N parallel migrations against a fresh scratch cluster or a server without the roles, and all succeed; `make check` passes on a brand-new PostgreSQL volume (`docker compose … down -v`, `make db-up`, `VIBESOAR_REQUIRE_DB=1 make check`), run on a scratch compose project, never the owner's stack. `make check`.
+
+#### AN-131 A fresh clone's container path and demo reset work as the README says
+
+- **Added 2026-11-30.** From the owner's fresh-laptop verification of `461cb7f`:
+  1. `make docker-build` then `make docker-up` fails: the one-shot `content-repo` clones the host's `var/flows-repo`, which only `make demo-reset` (step `capabilities`) or `make demo-capabilities` creates (`fatal: repository '/flows-repo/var/flows-repo' does not exist`, exit 128). API, worker and web stay in Created.
+  2. After `make dev` (or `docker-up`'s migrate) created the database, `make demo-reset CONFIRM=yes` refuses: "not marked as a KNOTS demo database". The marker (LR-9) protects a database the reset did not create, but here the local compose created it for the demo. The hint in `scripts/demo_reset.sh` runs `psql -d vibesoar`; the runbook's runs `psql -d postgres`.
+  3. `make py-typecheck` and `make ts-typecheck`, named in CONTRIBUTING.md, have no `##` description, so `make help` does not list them.
+- **Build:** design report first.
+  - `make docker-up` on a fresh clone starts: the content repository exists or is created empty (a demo content repo with the shipped baseline), or `content-repo` tolerates its absence and the stack starts without demo content, saying so.
+  - The local compose's PostgreSQL marks the database it creates for the demo (`knots-demo`) at creation, so `make demo-reset` works after `make dev` or `make docker-up` on the same local volume. A database not created by the local compose (an existing server, a homelab, a bank's) keeps needing the explicit marker. One hint text, the same in the script and the runbook.
+  - `##` descriptions for `py-typecheck` and `ts-typecheck`.
+- **Owns:** `infra/docker-compose.yml` (content-repo, the postgres init), `infra/` init scripts, `scripts/demo_reset.sh` (the hint) and its tests, `docs/runbook.md` (sections 2 and the marker); the `Makefile` as a contract diff.
+- **Acceptance:** on a scratch compose project from a fresh clone: `make docker-build docker-up` ends healthy, `make dev`'s database then resets with `make demo-reset CONFIRM=yes` without a manual marker, a database without the local creation still refuses; `make help` lists both typecheck targets. `make check`.
+
+#### AN-132 A migration login with CREATEROLE but without superuser can switch to the owner role
+
+- **Added 2026-11-30.** Found by AN-130 on PostgreSQL 16: a login with `CREATEROLE` that is not a superuser, creating `vibesoar_owner` in `0010`, gets an implicit `ADMIN` membership with `SET false`. `pg_has_role(current_user, 'vibesoar_owner', 'MEMBER')` is then already true, so `0010` skips its `GRANT`, and `migrations/env.py`'s `SET LOCAL ROLE vibesoar_owner` fails for every later migration. A bank's DBA often hands out exactly such a login rather than a superuser.
+- **Build:** design report first. The check asks whether the login may `SET` the role (`pg_has_role(…, 'SET')`), and the grant gives `SET TRUE` where it is missing (a new migration, never an edit of `0010`'s applied behaviour beyond what the contract allows). The README's migration-login paragraph says which privileges the migration login needs.
+- **Owns:** `packages/db/src/vibesoar_db/migrations/` (a new migration), `packages/db/README.md`, tests in `packages/db/tests/`.
+- **Acceptance:** a test creates a scratch `CREATEROLE NOSUPERUSER` login, migrates a scratch database to head with it from a server without the roles, and every migration after `0010` runs as `vibesoar_owner`; the scratch roles and database are dropped. `make check`.
+
+#### AN-133 A fresh clone's make check finds its scenario server the way the README says
+
+- **Added 2026-12-01.** Found by the orchestrator's rehearsal of the public update: a fresh export with `cp .env.example .env` fails `make check` at `flows-scenarios` ("FAIL scenarios: ScratchUnavailable: NoScenarioServer"), and `notebooks-test` fails every Silver, Gold, Decide and Enrich scenario the same way (73 of 91 notebooks). The README and CONTRIBUTING say the database tests use `VIBESOAR_TEST_DATABASE_URL`, else `.env`'s `VIBESOAR_DATABASE_URL`; pytest's conftests do, but `python -m vibesoar_worker.flows.scenarios run` and `python -m vibesoar_worker.notebooks test` read only `VIBESOAR_TEST_DATABASE_URL` from the environment, else `VIBESOAR_SCENARIOS_SERVER_URL`, which `.env.example` leaves commented out. The merge queue and CI export the variable, so only a stranger's first run meets it. The owner's first laptop verify stopped earlier (AN-130), so it never got this far.
+- **Build:** design report first. The two CLIs' check commands (`run` and `test`, never the worker's runtime scenario server, LR-8) take the server in the conftests' order: `VIBESOAR_TEST_DATABASE_URL`, else the scenario server setting, else `.env`'s `VIBESOAR_DATABASE_URL`, with one shared function. Say how the last fallback stays local-development only (for example only with `VIBESOAR_ENVIRONMENT` `local` and loopback hosts, as `local_shared_server` does) and what it logs.
+- **Owns:** `apps/worker/src/vibesoar_worker/flows/scenarios.py` (its CLI), `apps/worker/src/vibesoar_worker/notebooks/cli.py`, their tests, the flows and notebooks READMEs; `.env.example` as a contract diff if it must change.
+- **Acceptance:** tests that fail today: each CLI with neither variable set and only a `.env` naming a loopback `VIBESOAR_DATABASE_URL` reaches that server; a non-local fallback is refused with a clear line. Proof: in a fresh clone of main (`git clone`, `cp .env.example .env`, `make setup`) with no `VIBESOAR_*` variable in the environment, `make flows-scenarios` and `make notebooks-test` pass. `make check`.

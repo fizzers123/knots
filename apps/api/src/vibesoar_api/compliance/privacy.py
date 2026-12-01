@@ -22,6 +22,15 @@ the dispensation in force: ``subjectInformationNeeded`` ``no`` or ``dispensed`` 
 current revision while the controller's DPO has it signed off. The compliance views mark
 the clocks the regime data marks ``satisfiedByNotice`` with them, exactly as the breach's
 closure counts them (``vibesoar_api.breaches.workflow.closure_blockers``).
+
+**The dispensation's sign-off time** (AN-110). A dispensation's ``decidedAt`` is the
+instant the DPO signed the revision off, which moved the breach's ``updatedAt``. Where the
+breach masks its dates for the reader, the compliance views withhold it as the breach
+register does (AN-107), unless the reader signed it off:
+:meth:`BreachRecords.withholds_dispensation_time` asks the breach module's rule
+(``vibesoar_api.breaches.times``), which this module cannot import (the breach module
+imports the compliance service). It decides from the loaded ticket and the reader alone, so
+it costs no statement. :class:`NoBreachRecords` withholds every time (fail closed).
 """
 
 from collections.abc import Iterator, Sequence
@@ -33,6 +42,7 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from vibesoar_api.kernel.principal import Principal
 from vibesoar_api.tickets.service import LoadedTicket
 from vibesoar_compliance import BreachFacts, RegimeDocument
 from vibesoar_compliance.config.vocabulary import PRIVACY_TYPE
@@ -91,6 +101,13 @@ class BreachRecords(Protocol):
         reads them); other tickets are left out."""
         ...
 
+    def withholds_dispensation_time(
+        self, principal: Principal, ticket: LoadedTicket, dispensation: DeadlineDispensation
+    ) -> bool:
+        """Whether ``dispensation.decidedAt`` (the breach's sign-off time) is withheld from
+        ``principal`` on ``ticket`` (AN-110). Pure: no statement."""
+        ...
+
 
 class NoBreachRecords:
     """No breach store yet (before AN-013): no draft is ever approved, no assessment is
@@ -118,6 +135,13 @@ class NoBreachRecords:
     ) -> dict[str, NoticeState]:
         del session, tickets
         return {}
+
+    def withholds_dispensation_time(
+        self, principal: Principal, ticket: LoadedTicket, dispensation: DeadlineDispensation
+    ) -> bool:
+        """Fail closed: without the breach module's rule, every sign-off time is withheld."""
+        del principal, ticket, dispensation
+        return True
 
 
 DEFAULT_RECORDS: Final[BreachRecords] = NoBreachRecords()

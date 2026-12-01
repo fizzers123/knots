@@ -374,6 +374,7 @@ async def get_provenance(
     entity_visible: ColumnElement[bool],
     may_read_ticket: Callable[[str], Awaitable[bool]],
     reason_masked: Callable[[str], Awaitable[bool]],
+    next_review_masked: Callable[[contract.Entity, str], Awaitable[bool]],
 ) -> contract.Provenance | None:
     """Request ticket, owners, reason, approvals and next review behind a rule or permission.
 
@@ -387,6 +388,10 @@ async def get_provenance(
     keeps the marker where the request ticket masks it for the caller (NFR-07, AN-109),
     decided on the stored request ticket, an insider case included. An empty reason and the
     reason of an orphaned object are left as they are.
+
+    ``next_review_masked(entity, request_ticket_id)``: the next review is withheld
+    (``null``) where it follows the request ticket's masked dates (a membership, AN-118),
+    decided on the stored request ticket like the reason.
     """
     entity = await _visible_entity(session, ref, entity_visible)
     if entity is None:
@@ -397,6 +402,11 @@ async def get_provenance(
     approvals: list[ApprovalModel] = []
     ticket_id = row.request_ticket_id
     masked = bool(row.reason) and ticket_id is not None and await reason_masked(ticket_id)
+    review_masked = (
+        row.next_review_at is not None
+        and ticket_id is not None
+        and await next_review_masked(_entity_model(entity), ticket_id)
+    )
     if ticket_id is not None and _insider_case_id(ticket_id):
         ticket_id = None
     if ticket_id is not None and await may_read_ticket(ticket_id):
@@ -416,8 +426,15 @@ async def get_provenance(
         technical_owner_group_id=row.technical_owner_group_id,
         reason=CID_MASK if masked else row.reason,
         approvals=approvals,
-        next_review_at=row.next_review_at,
-        masked_fields=[contract.ProvenanceMaskedField.REASON] if masked else [],
+        next_review_at=None if review_masked else row.next_review_at,
+        masked_fields=[
+            name
+            for name, withheld in (
+                (contract.ProvenanceMaskedField.REASON, masked),
+                (contract.ProvenanceMaskedField.NEXT_REVIEW_AT, review_masked),
+            )
+            if withheld
+        ],
     )
 
 

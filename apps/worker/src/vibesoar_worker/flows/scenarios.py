@@ -343,6 +343,66 @@ def scenario_server(settings: ScenarioSettings | None = None) -> str:
     return asyncio.run(resolve_server(settings))
 
 
+TEST_SERVER_ENV: Final = "VIBESOAR_TEST_DATABASE_URL"
+SCENARIO_SERVER_ENV: Final = "VIBESOAR_SCENARIOS_SERVER_URL"
+LOCAL_DATABASE_ENV: Final = "VIBESOAR_DATABASE_URL"
+NOT_LOCAL: Final = (
+    f"ScratchUnavailable: NoScenarioServer ({LOCAL_DATABASE_ENV} is not local development)"
+)
+LOCAL_FALLBACK_LINE: Final = (
+    f"scenario server: {LOCAL_DATABASE_ENV} (local development only;"
+    f" set {TEST_SERVER_ENV} or {SCENARIO_SERVER_ENV} for another server)"
+)
+
+
+@dataclass(frozen=True)
+class CheckServer:
+    """The scratch database server of a check command and the variable it came from."""
+
+    url: str = field(repr=False)
+    source: str
+
+
+def loopback_only(url: str) -> bool:
+    """Whether every host libpq would connect to for ``url`` is a loopback one."""
+    return {host for host, _port in _endpoints(url)} == {"loopback"}
+
+
+def _is_local_database(url: str) -> bool:
+    return RoleCheckSettings().profile == "local" and loopback_only(url)
+
+
+async def check_server(settings: ScenarioSettings | None = None) -> CheckServer:
+    """The scratch database server of the check commands (``make flows-scenarios`` and
+    ``make notebooks-test``), in the order of the pytest conftests (AN-133):
+    ``VIBESOAR_TEST_DATABASE_URL``, else the scenario server (:func:`resolve_server`, its
+    refusals final), else ``VIBESOAR_DATABASE_URL`` from the environment or ``.env``.
+
+    The last fallback is local development only: the variable must be set (its built-in
+    default never counts), the profile ``local`` and every libpq host a loopback one, as
+    ``local_shared_server`` requires. The worker's own scenario runs never call this:
+    they keep :func:`resolve_server` without a default (LR-8)."""
+    explicit = os.environ.get(TEST_SERVER_ENV)
+    if explicit:
+        return CheckServer(url=explicit, source=TEST_SERVER_ENV)
+    config = settings if settings is not None else ScenarioSettings()
+    if config.server_url is not None:
+        return CheckServer(url=await resolve_server(config), source=SCENARIO_SERVER_ENV)
+    database = _ServerSettings()
+    if "database_url" not in database.model_fields_set:
+        raise ScenarioRunError("ScratchUnavailable: NoScenarioServer")
+    url = database.database_url.get_secret_value()
+    if not _is_local_database(url):
+        raise ScenarioRunError(NOT_LOCAL)
+    return CheckServer(url=url, source=LOCAL_DATABASE_ENV)
+
+
+def describe_check_server(server: CheckServer) -> str | None:
+    """The one line a check command prints for its server: only for the local fallback,
+    naming the variable, never its URL, host, user or password."""
+    return LOCAL_FALLBACK_LINE if server.source == LOCAL_DATABASE_ENV else None
+
+
 class Tenant(Protocol):
     """One isolated copy of the mock world for one scenario run."""
 
@@ -1529,8 +1589,9 @@ def _describe(run: CliRun) -> str:
 
 
 def cli(argv: Sequence[str] | None = None) -> int:
-    """``make flows-scenarios``. In CI and locally the test server is given explicitly
-    (``VIBESOAR_TEST_DATABASE_URL``); else the scenario server is used."""
+    """``make flows-scenarios``. The scratch database server comes from
+    :func:`check_server`: ``VIBESOAR_TEST_DATABASE_URL`` (CI, the merge queue), else the
+    scenario server, else a local ``VIBESOAR_DATABASE_URL`` (a fresh clone's ``.env``)."""
     parser = argparse.ArgumentParser(prog="python -m vibesoar_worker.flows.scenarios")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="every scenario of the working tree (environment CI)")
@@ -1549,9 +1610,12 @@ def cli(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(f"scenario-db secrets: {len(added)} added\n")
         return 0
     try:
-        server = os.environ.get("VIBESOAR_TEST_DATABASE_URL") or scenario_server()
+        server = asyncio.run(check_server())
+        line = describe_check_server(server)
+        if line is not None:
+            sys.stdout.write(f"{line}\n")
         runs = asyncio.run(
-            run_working_tree(args.root, list(args.names), server=server, world=scenario_world())
+            run_working_tree(args.root, list(args.names), server=server.url, world=scenario_world())
         )
     except ScenarioRunError as error:
         sys.stdout.write(f"FAIL scenarios: {error.summary}\n")
@@ -1569,6 +1633,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
 __all__ = [
     "SCENARIO_START",
     "WORKING_TREE",
+    "CheckServer",
     "ChildJob",
     "DryRunStarter",
     "HttpWorld",
@@ -1581,10 +1646,13 @@ __all__ = [
     "Subject",
     "Tenant",
     "WorkingTreeRepository",
+    "check_server",
     "cli",
+    "describe_check_server",
     "execute_runs",
     "expire_lost_runs",
     "finish_run",
+    "loopback_only",
     "observe",
     "resolve_server",
     "run_in_child",

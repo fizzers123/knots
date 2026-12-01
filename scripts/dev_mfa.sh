@@ -13,7 +13,8 @@ case $mode in
   *) echo "usage: dev_mfa.sh off|on" >&2; exit 2 ;;
 esac
 cd "$(dirname "$0")/.."
-container=vibesoar-keycloak-1
+container=$(docker compose -f infra/docker-compose.yml --env-file .env ps -q keycloak)
+[ -n "$container" ] || { echo "dev_mfa: the Keycloak of infra/docker-compose.yml does not run (make db-up)" >&2; exit 1; }
 password=$(grep '^VIBESOAR_KEYCLOAK_ADMIN_PASSWORD=' .env | cut -d= -f2-)
 kcadm() { docker exec "$container" /opt/keycloak/bin/kcadm.sh "$@"; }
 kcadm config credentials --server http://localhost:8080 --realm master \

@@ -72,7 +72,7 @@ The reset writes **`var/live-plan.json`**: every item in order with its kind, th
 **Steps** (`scripts/demo_reset.sh`; `FROM=<step>` runs the rest, `ONLY=<step>` one of them):
 
 1. `stop`: the app containers.
-2. `database`: drop and create the database of `VIBESOAR_DATABASE_URL` (local only, asks for its name unless `CONFIRM=yes`), migrate, login roles. "Local" is checked on the effective connection parameters (no `host=`/`hostaddr=`/`service=` tricks), and an existing database is dropped only if it is empty or marked as a demo database (`COMMENT ON DATABASE … IS 'knots-demo'`; the reset marks every database it creates). An older demo database without the marker needs it once: `docker compose -f infra/docker-compose.yml exec postgres psql -U vibesoar -d postgres -c "COMMENT ON DATABASE vibesoar IS 'knots-demo'"`.
+2. `database`: drop and create the database of `VIBESOAR_DATABASE_URL` (local only, asks for its name unless `CONFIRM=yes`), migrate, login roles. "Local" is checked on the effective connection parameters (no `host=`/`hostaddr=`/`service=` tricks), and an existing database is dropped only if it is empty or marked as a demo database (`COMMENT ON DATABASE … IS 'knots-demo'`; the reset marks every database it creates, and so does the local compose's PostgreSQL for the one it creates on a fresh volume, see the marker below).
 3. `seed`: the history; the next number is 48213.
 4. `world`: dev secrets (`vs-sim dev-secrets` for the connectors and the scenario token; `vs-mockworld dev-secrets --admin-file` for the mock world's admin token, which has its own file and is mounted only into the mock world and the worker), one inventory sync from the CMDB mock, 30 days of signal history (`vs-signals backfill`); an old audit checkpoint file is moved aside.
 5. `capabilities` (`flows` and `connectors` are accepted names): `scripts/demo_capabilities.py` (NB-060): `capabilities/` committed to the demo content repository `var/flows-repo` by admin1 and fetched into the stack's content repository volume (`content-repo`); the shipped request notebooks (Bronze intake, Bronze requests, Act) and connector definitions version 1 in PROD (the baseline activations by KNOTS); a sync by admin1; the notebooks the live stories run on (the moved normalise flows, which keep their flow ids, the Decide and the Enrich notebooks) tested in the sandbox, deployed to TEST by admin1, **their scenario runs** passed (each in a child with a scratch database), promoted to PROD by admin2 through the gate and enabled. Then `config`: the access rules (`scripts/demo_config.py`, section 14). Both need the flow sandbox (Linux, Landlock, seccomp); when one cannot finish, the rest goes on and `make demo-capabilities` (or `make demo-config`) repeats it. Section 18 has the details.
@@ -85,7 +85,19 @@ The reset writes **`var/live-plan.json`**: every item in order with its kind, th
 
 **Which stack.** The reset reaches the API at `DEMO_API_URL`; the operators sign in on `E2E_WEB_URL` (the web app, default `http://127.0.0.1:4173`) and `E2E_API_URL` (the API and the OIDC login, default `DEMO_API_URL`). For the isolated stack: `E2E_WEB_URL=http://127.0.0.1:14173 E2E_API_URL=http://127.0.0.1:18000` (`e2e/stack/README.md`). They answer the one-time code only when Keycloak asks, so both codes on and codes off work; the e2e suite needs codes on.
 
-**The demo database marker (LR-9).** The reset drops or seeds only a database that is missing, empty or carries the comment `knots-demo`; `scripts/demo_capabilities.py`, `scripts/demo_config.py` and `vs-stories` refuse a database without it too. Every database the reset creates is marked. It refuses any URL that libpq would not connect to on `127.0.0.1`, `localhost` or `::1`.
+**A fresh clone (AN-131).** `make docker-build`, `make docker-up`, `make demo-reset CONFIRM=yes` work in this order on a fresh clone. The one-shot `content-repo` of `make docker-up` finds no demo content repository yet (`var/flows-repo`, made by step 5): it creates the stack's content repository empty (bare, `main` without a commit), says so in its log, and the stack starts without demo content. Step 5 then commits `capabilities/` and fetches it into that same volume, as step `config` does with `config/` (`infra/content-repo/content-repo.sh`). A fetch without `var/flows-repo` fails loudly.
+
+**The demo database marker (LR-9).** The reset drops or seeds only a database that is missing, empty or carries the comment `knots-demo`; `scripts/demo_capabilities.py`, `scripts/demo_config.py` and `vs-stories` refuse a database without it too. It refuses any URL that libpq would not connect to on `127.0.0.1`, `localhost` or `::1`. Marked are:
+
+- every database the reset creates;
+- the database the local compose's PostgreSQL creates when it initialises a fresh volume (`vibesoar`, AN-131): the image runs `infra/postgres/initdb/` only then, so `make demo-reset CONFIRM=yes` works right after `make dev` or `make docker-up` on a fresh clone. The local stacks built on `infra/docker-compose.yml` (`make db-up`, `make dev`, `make docker-up`, the isolated e2e stack, the CI job `e2e:demo`) are demo stacks by construction;
+- the homelab's database, by `make homelab-up` on every start (`scripts/homelab/up.sh`); its overlay leaves the init folder out.
+
+Never marked on their own: a database created later on the same server (`createdb`), a volume initialised before AN-131 and any other server (a bank's PostgreSQL). The reset refuses them and prints the one command that marks one, if it really is the local demo database (with your `DEMO_COMPOSE_OVERLAY` files and `DEMO_ENV_FILE` when you use them):
+
+```sh
+docker compose -f infra/docker-compose.yml --env-file .env exec -T postgres psql -U vibesoar -d postgres -c "COMMENT ON DATABASE vibesoar IS 'knots-demo'"
+```
 
 **The end-to-end run (LV-030, also the CI job `e2e:demo`):** `make demo-reset CONFIRM=yes` (with the operators and `play`), then `make e2e`, then `make demo-play` once more, which must end with 0 failed steps. Not `PLAY=no`: without the operators the 19 operator items and 14 extras (SEC-HUN-48230, SEC-VUL-48260 and 48261, SEC-ADV-48270, ...) do not exist, and SEC-INC-48213 never reaches Contained, so the suite and the demo script would miss them. The second demo-play leaves alone the items the suite closed past their stage (SEC-INC-48213 is resolved by `01-demo`).
 
@@ -98,7 +110,7 @@ The reset writes **`var/live-plan.json`**: every item in order with its kind, th
 | `KNOTS_DEMO_PASSWORDS_FILE` | | Lines `<login> <password>`: the operators and the e2e suite sign in with these (the homelab's generated passwords); a missing login fails. Unset: the published `local-dev-only-<login>` |
 | `BACKGROUND` | `live` | The mock world's generated signals after the reset (`off`: only the stories) |
 | `STACK` | `compose` | `host`: `make dev` runs the processes; the reset then leaves the app containers alone (start the worker with the variables of step 6 yourself) |
-| `DEMO_ENV_FILE`, `DEMO_COMPOSE_OVERLAY`, `COMPOSE_PROJECT_NAME`, `DEMO_API_URL`, `DEMO_MOCK_WORLD_URL`, `DEMO_VAR_DIR` | `.env`, none, `vibesoar`, `:8000`, `:8010`, `var` | Another stack, for example the isolated e2e stack (`e2e/stack/README.md`) |
+| `DEMO_ENV_FILE`, `DEMO_COMPOSE_OVERLAY`, `COMPOSE_PROJECT_NAME`, `DEMO_API_URL`, `DEMO_MOCK_WORLD_URL`, `DEMO_VAR_DIR` | `.env`, none, `knots`, `:8000`, `:8010`, `var` | Another stack, for example the isolated e2e stack (`e2e/stack/README.md`) |
 
 The mock world's admin token lives in the compose volume `dev-secrets`; the reset copies only that entry into `var/.mock-world-admin.json` (mode 0600, git-ignored) for the run and deletes it afterwards. It is never printed. The worker's scenario runs use the ephemeral `scenario-db` service (tmpfs, compose network only) for their scratch databases, and in `http` mode a TEST tenant of the mock world; the canaries inject into its PROD tenant `prod` with the same admin client.
 
@@ -114,7 +126,7 @@ export UV_CACHE_DIR="$PWD/../bundle/uv-cache"
 make setup                                   # fills the uv cache and the pnpm store
 make wheelhouse                              # every Python wheel into vendor/wheels (69 MB)
 uv run --with pip pip download --only-binary=:all: --dest vendor/wheels hatchling==1.32.4
-make docker-build                            # vibesoar-backend:dev and vibesoar-web:dev
+make docker-build                            # knots-backend:dev and knots-web:dev
 
 mkdir -p ../bundle
 cp -a "$(pnpm store path)" ../bundle/pnpm-store                 # about 350 MB, includes Node 22.23.3
@@ -125,7 +137,7 @@ mkdir ../bundle/pnpm && cp -a "$pnpm_dir/pnpm" "$pnpm_dir/dist" ../bundle/pnpm/ 
 tar -C .. -cf ../bundle/repo.tar vibesoar                       # includes vendor/wheels
 python3 -I scripts/check_licenses.py --list-images | cut -d' ' -f2 | xargs -n1 docker pull -q
 docker save $(python3 -I scripts/check_licenses.py --list-images | cut -d' ' -f2) \
-  vibesoar-backend:dev vibesoar-web:dev | gzip > ../bundle/images.tar.gz   # see 3.3
+  knots-backend:dev knots-web:dev | gzip > ../bundle/images.tar.gz   # see 3.3
 sha256sum ../bundle/* > ../bundle/SHA256SUMS
 ```
 
@@ -245,6 +257,37 @@ On a developer laptop you can skip the code: `make dev-mfa-off` (then restart th
 Without a session (or after it expired) any page sends the browser to this login and back to the page afterwards. Always use `127.0.0.1`, never `localhost`: the cookies and the Keycloak redirect URI use `127.0.0.1`. Use a private window per user to show two people at once (requester and approver).
 
 Sessions live in the API process memory (`InMemorySessionStore`). Restarting the API signs everybody out.
+
+### 4.5 Moving an install to the knots project
+
+Until OS-014 the compose project of `infra/docker-compose.yml` was called `vibesoar`. It is `knots` now, so its containers (`knots-postgres-1`, ...), network (`knots_default`) and volumes (`knots_pgdata`, ...) carry the product's name, and the images built here are `knots-backend:dev`, `knots-web:dev`, `knots-editor:dev` and `knots-editor-egress:dev`. Inside them nothing changed: the database is still `vibesoar`, with the same roles, settings and Keycloak realm.
+
+Compose finds a project's volumes by the project's name, so an install from before OS-014 would start `knots` on empty volumes. `make db-up` and `make docker-up` (and so `make dev`) run `scripts/knots_move/check.sh` first:
+
+| Found | What happens |
+|---|---|
+| containers of `vibesoar` running | refused: run the move below |
+| volumes of `vibesoar`, no `knots_pgdata` | refused: run the move below, or `KNOTS_IGNORE_OLD_PROJECT=1 make dev` to start `knots` empty (the old volumes stay) |
+| volumes of `vibesoar` and `knots_pgdata` | a note: the old volumes are still there |
+| nothing of `vibesoar`, or no Docker daemon | nothing |
+
+The move, once per install, by its owner:
+
+```sh
+scripts/knots_move/move.sh          # prints what it stops and copies, then asks for "knots"
+make dev                            # or make docker-up: knots on the copied volumes
+```
+
+The script refuses when the `knots` project already has a container or one of the target volumes. It stops the running `vibesoar` containers (they are kept, stopped), then copies each `vibesoar_<v>` into `knots_<v>` with the same driver and labels, without network, in the pinned PostgreSQL image of the compose file, which it never pulls. It compares owner, mode, type, link target and SHA-256 of every file of each copy with its source. It removes nothing. If a copy fails, the volumes it created stay for inspection, and it names them: remove them before running it again.
+
+Once `knots` is checked (sign in, the tickets are there, `uv run vs-audit verify`), remove the old project. The script prints these commands and never runs them:
+
+```sh
+docker compose -p vibesoar down     # the stopped containers and the old network
+docker volume rm vibesoar_pgdata vibesoar_dev-secrets ...   # the list the script printed
+```
+
+An isolated stack (`e2e/stack/`, its own project such as `knots-e2e`) and the homelab (`knots-homelab`, `docs/homelab.md`) had their own project names before and need no move. Their images are `knots-backend:<tag>` and `knots-web:<tag>`: an isolated stack builds them on its next `--profile full build`.
 
 ## 5. Configuration
 
@@ -832,7 +875,7 @@ A signal a PROD flow produced may start only a **low-risk** playbook listed in `
 | Deploy or promote of a flow answers `409 hash_mismatch` or `repository_unavailable` | The API reads another flow repository than the one the versions came from. Point `VIBESOAR_FLOWS_REPOSITORY` of the API and the worker at the demo repository (section 12) |
 | `make notebooks` fails with `pull access denied` or a missing base image | The image is built without network. `docker pull python:3.13.18-slim-trixie` once (or `docker load` it) |
 | `make homelab-build` stops with `readable-context: ... not readable by every user`, or a notebook answers 409 `content_unreadable` | Git ran under `umask 077`, so tracked files are 0600. Never run git (checkout, pull) or a build under umask 077 on a host; the build check (`scripts/homelab/readable_context.py`) refuses it. Fix: `git ls-files -z \| xargs -0 chmod go+r` and `chmod go+rx` on the folders it names, then rebuild under umask 022 (AN-087) |
-| Two worktrees fight over the same containers | The compose project name is fixed (`vibesoar`), so every checkout shares one PostgreSQL and one Keycloak. Tests use throwaway databases. Use a separate database for manual experiments |
+| Two worktrees fight over the same containers | The compose project name is fixed (`knots`), so every checkout shares one PostgreSQL and one Keycloak. Tests use throwaway databases. Use a separate database for manual experiments |
 
 ## 13. KNOTS surfaces: operator checks (KN-033)
 

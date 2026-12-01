@@ -75,12 +75,30 @@ def planned_roles(settings: LoginRoleSettings) -> list[LoginRole]:
     ]
 
 
+CONCURRENT_CREATION = (psycopg.errors.DuplicateObject, psycopg.errors.UniqueViolation)
+"""What a concurrent creator of the same role or membership leaves behind (AN-130)."""
+
+
 def ensure(conn: psycopg.Connection[tuple[object, ...]], roles: list[LoginRole]) -> None:
-    """Create or update each role; grant its group. Safe to run any number of times."""
+    """Create or update each role; grant its group. Safe to run any number of times.
+
+    Roles and memberships are cluster-wide: another session may create the same one between
+    the lookup and the write. That write then fails inside its savepoint and is retried
+    once, when the lookup sees the committed role and updates it (AN-130)."""
     for role in roles:
-        name = sql.Identifier(role.name)
-        exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role.name,)).fetchone()
-        verb = sql.SQL("ALTER ROLE") if exists else sql.SQL("CREATE ROLE")
+        try:
+            _create_or_update(conn, role)
+        except CONCURRENT_CREATION:
+            _create_or_update(conn, role)
+        if role.system_writer:
+            register_system_login(conn, role.name)
+
+
+def _create_or_update(conn: psycopg.Connection[tuple[object, ...]], role: LoginRole) -> None:
+    name = sql.Identifier(role.name)
+    exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role.name,)).fetchone()
+    verb = sql.SQL("ALTER ROLE") if exists else sql.SQL("CREATE ROLE")
+    with conn.transaction():
         conn.execute(
             sql.SQL(
                 "{verb} {name} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS "
@@ -96,5 +114,3 @@ def ensure(conn: psycopg.Connection[tuple[object, ...]], roles: list[LoginRole])
                 group=sql.Identifier(role.member_of), name=name
             )
         )
-        if role.system_writer:
-            register_system_login(conn, role.name)

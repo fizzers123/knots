@@ -13,6 +13,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { visuallyHidden } from "../styles/classes";
 import { useT } from "../i18n";
 import { ApiError, callApi } from "../shell/api";
+import { isMasked } from "../ticket/masked";
 import styles from "./Compliance.module.css";
 import { isMetLate, MetLate, NotRequired } from "./notRequired";
 import { copyText, type CopyResult } from "./copy";
@@ -475,7 +476,10 @@ function DeadlinesBlock({ obligation, regime, level, now }: BlockProps) {
                     <DateTime iso={deadline.dueAt} />
                   </span>
                   {deadline.notRequired != null ? (
-                    <NotRequired dispensation={deadline.notRequired} />
+                    <NotRequired
+                      dispensation={deadline.notRequired}
+                      timeMasked={isMasked(obligation, "deadlines.notRequired.decidedAt")}
+                    />
                   ) : deadline.metAt != null ? (
                     <>
                       <MetAt iso={deadline.metAt} />

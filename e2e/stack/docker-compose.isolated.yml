@@ -1,6 +1,6 @@
 # A second, fully isolated demo stack next to the developer's (LV-020): its own compose
 # project (containers, volumes, network), its own images and other host ports, so a live
-# demo reset or an e2e run never touches the developer's `vibesoar` containers or
+# demo reset or an e2e run never touches the developer's `knots` project or its
 # database. Use it with a project name and an env file whose database URL names the
 # isolated port (see e2e/stack/README.md):
 #
@@ -9,7 +9,7 @@
 #   DEMO_MOCK_WORLD_URL=http://127.0.0.1:18010 make demo-reset CONFIRM=yes
 #
 # Ports: postgres 55433, keycloak 18080, api 18000, worker 18001, mock world 18010,
-# web 14173 (E2E_PORT_* to change them). Images: vibesoar-backend:e2e and vibesoar-web:e2e
+# web 14173 (E2E_PORT_* to change them). Images: knots-backend:e2e and knots-web:e2e
 # (E2E_IMAGE_TAG), built with `docker compose ... --profile full build`, so the
 # developer's `:dev` images stay as they are.
 #
@@ -19,7 +19,7 @@
 # The Playwright operators sign in with E2E_WEB_URL=http://127.0.0.1:14173 and
 # E2E_API_URL=http://127.0.0.1:18000 (see README.md here).
 
-x-backend-image: &backend-image vibesoar-backend:${E2E_IMAGE_TAG:-e2e}
+x-backend-image: &backend-image knots-backend:${E2E_IMAGE_TAG:-e2e}
 
 services:
   postgres:
@@ -79,7 +79,7 @@ services:
       - "127.0.0.1:${E2E_PORT_API:-18000}:8000"
   worker:
     # KNOTS_WORKER_VARIANT=-lakehouse for the lakehouse steps of e2e/tests/08-layers.spec.ts.
-    image: vibesoar-backend:${E2E_IMAGE_TAG:-e2e}${KNOTS_WORKER_VARIANT:-}
+    image: knots-backend:${E2E_IMAGE_TAG:-e2e}${KNOTS_WORKER_VARIANT:-}
     ports: !override
       - "127.0.0.1:${E2E_PORT_WORKER:-18001}:8001"
   activity-consumer:
@@ -89,6 +89,6 @@ services:
   audit-writer:
     image: *backend-image
   web:
-    image: vibesoar-web:${E2E_IMAGE_TAG:-e2e}
+    image: knots-web:${E2E_IMAGE_TAG:-e2e}
     ports: !override
       - "127.0.0.1:${E2E_PORT_WEB:-14173}:8080"

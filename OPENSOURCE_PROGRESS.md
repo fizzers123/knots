@@ -15,6 +15,12 @@ The plan is [OPENSOURCE_BACKLOG.md](OPENSOURCE_BACKLOG.md). One row per issue; n
 | OS-009 The review's leak findings are fixed | OS | vs-os009-review-leaks | merged | 6c46a486 | from OS-008 R1 and R2 |
 | OS-010 The review's consistency findings are fixed | OS | vs-os010-review-consistency | merged | 0e8e1379 | from OS-008 R3 |
 | OS-011 The owner's answers on the review | OS | vs-os011-owner-answers | merged | 5ff61377 | from OS-008; by the orchestrator |
+| OS-012 Public updates fast-forward on top of the published history | OS | vs-os012-public-update | merged | 3dbb8157 | after publication 461cb7ff; design stop |
+| OS-013 A short demo video in the README | OS | vs-os013-demo-video | merged | 2ebf492b | design stop; slot 2 |
+| OS-014 The containers are named knots | OS | vs-os014-knots-containers | merged 226228df |  | design stop; before the next public update; the owner runs the volume move |
+| OS-015 The demo video's pointer is never behind the caption, with a voiceover | OS | vs-os015-video-voiceover | merged 892f29be |  | the owner's review of OS-013's video; the owner: a synthetic voice is fine; does not hold the next public update |
+| OS-016 A second demo video: the admin interface | OS |  | not started |  | the owner's request; after OS-015; does not hold the next public update |
+| OS-017 The public update finds the private commit the published one came from by its tree | OS |  | not started |  | found at the 2026-12-01 public update; small |
 
 ## Notes
 

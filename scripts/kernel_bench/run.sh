@@ -7,7 +7,7 @@
 #
 # Environment:
 #   KNOTS_BENCH_SLOT   the isolated stack slot (default nb-1): container and image names
-#   KNOTS_BENCH_IMAGE  the backend image (default vibesoar-backend:$KNOTS_BENCH_SLOT;
+#   KNOTS_BENCH_IMAGE  the backend image (default knots-backend:$KNOTS_BENCH_SLOT;
 #                      on knots-test knots-backend:<KNOTS_IMAGE_TAG>)
 #   KNOTS_BENCH_BUILD  1: build the image from this checkout first (default: only if missing)
 #   KNOTS_BENCH_OUT    where the JSON result and the progress log go
@@ -33,7 +33,7 @@ esac
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 slot=${KNOTS_BENCH_SLOT:-nb-1}
-image=${KNOTS_BENCH_IMAGE:-vibesoar-backend:$slot}
+image=${KNOTS_BENCH_IMAGE:-knots-backend:$slot}
 out=${KNOTS_BENCH_OUT:-${TMPDIR:-/tmp}/kernel-bench-$slot}
 name="knots-$slot-bench-$mode"
 label="knots.kernel-bench=$slot"

@@ -76,15 +76,22 @@ NEXT_RBAC = Path(__file__).resolve().parents[4] / "config" / "rbac" / "next"
 CHANGING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 SWEPT: tuple[Route, ...] = tuple(r for r in ROUTES if r.method in CHANGING)
 BY_ID = {r.operation_id: r for r in SWEPT}
-CALLER = Principal(
-    user_id="pfrei",
-    display_name="P. Frei",
-    roles=frozenset({Role.ANALYST_L2, Role.INCIDENT_RESPONDER}),
-    group_ids=frozenset({"soc-l2", "soc-leads", "insider-risk"}),
-    max_classification=Classification.CONFIDENTIAL,
-    step_up_at=datetime.now(UTC),
-)
-"""One caller: a responder of soc-l2, soc-leads and insider-risk, stepped up."""
+
+
+def stepped_up_caller() -> Principal:
+    """One caller: a responder of soc-l2, soc-leads and insider-risk, stepped up when the
+    request comes. A step-up is good for five minutes (``STEP_UP_MAX_AGE``), and a long
+    suite may run the sweep later than that after this module was imported (AN-121)."""
+    return Principal(
+        user_id="pfrei",
+        display_name="P. Frei",
+        roles=frozenset({Role.ANALYST_L2, Role.INCIDENT_RESPONDER}),
+        group_ids=frozenset({"soc-l2", "soc-leads", "insider-risk"}),
+        max_classification=Classification.CONFIDENTIAL,
+        step_up_at=datetime.now(UTC),
+    )
+
+
 INCIDENT: dict[str, object] = {
     "type": "incident",
     "title": "Credential stealer beacon on LAPTOP-ZH-0412",
@@ -251,7 +258,7 @@ def harness(engine: AsyncEngine, sweep_url: str) -> Harness:
     setattr(application.state, STATE_KEY, EditorOn(_refusing))
     watch = Spy()
     application.dependency_overrides[get_session] = spy(watch)
-    application.dependency_overrides[get_principal] = lambda: CALLER
+    application.dependency_overrides[get_principal] = stepped_up_caller
     return Harness(application, watch, sweep_url)
 
 

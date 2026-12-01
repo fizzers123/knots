@@ -21,7 +21,7 @@ checked by `make licenses`.
 |---|---|
 | OS package | 1 |
 | Python | 131 |
-| asset | 5 |
+| asset | 6 |
 | base image | 2 |
 | editor input | 4 |
 | npm | 70 |
@@ -77,6 +77,7 @@ The `[exceptions]` of `licenses-allowlist.toml`, each with the reason Legal revi
 | `isbot` | Unlicense (public-domain dedication): shipped in the web bundle through @tanstack/react-router, used unmodified |
 | `jupyterlab` | BSD-3-Clause for JupyterLab itself; its prebuilt frontend bundles elkjs 0.9.3 (EPL-2.0, weak copyleft) and Font Awesome Free 5.15.4 (CC-BY-4.0 AND OFL-1.1 AND MIT) among 275 npm packages (the wheel's jupyterlab/static/third-party-licenses.json); installed unmodified from its wheel in the authoring container only (infra/notebooks, make notebooks), never linked by KNOTS's code |
 | `mdn-data` | CC0-1.0 (public-domain dedication of CSS data): a test-time dependency of css-tree through jsdom; not shipped |
+| `numpy` | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0: numpy itself is BSD-3-Clause, the other licences cover code it bundles (CC0-1.0, a public-domain dedication, for parts of its random-number code; 0BSD, MIT and Zlib for vendored helpers). A dev-only dependency of the demo video's narration (OS-015, scripts/demo_video/narrate.py, through onnxruntime): installed unmodified, never in an image (--no-dev), not shipped |
 | `pillow` | MIT-CMU (the Historical Permission Notice and Disclaimer, HPND: permissive, OSI approved, no copyleft): used unmodified as a library by vibesoar-attachments to re-encode images attached to comments (ADR 0023 A4); the licence text with its copyright notice ships unchanged in the wheel (dist-info/licenses/LICENSE), and the CycloneDX SBOM names it |
 | `psycopg` | LGPL-3.0-only, used unmodified as a library |
 | `psycopg-binary` | LGPL-3.0-only, used unmodified as a library |
@@ -131,6 +132,7 @@ Every tracked font and image file belongs to one `[assets]` entry. The icons of 
 | Entry | Licence | Ships in | Origin |
 |---|---|---|---|
 | `knots-brand` | Apache-2.0 | the web bundle, the Keycloak login theme | 5 files: the KNOTS mark, logo and favicon, hand-drawn for KNOTS (apps/web/public/brand/README.md); the login theme's copies are the same files |
+| `knots-demo-video` | Apache-2.0 | the repository's documentation | 1 files: the README's demo preview, recorded from the KNOTS web app with the fictional demo data (scripts/demo_video); silent. The narration of the WebM beside it (docs/media/knots-demo.webm, OS-015) is spoken by the voice LJSpeech (high) for Piper by Bryce Beattie, public domain, trained from scratch (no base checkpoint) on The LJ Speech Dataset 1.1, public domain; pronunciations from CMUdict (BSD-2-Clause); pinned with their sources in scripts/demo_video/voice.py |
 | `knots-screenshots` | Apache-2.0 | the repository's documentation | 24 files: screenshots of the KNOTS web app with the fictional demo data (docs/design/workstation) |
 | `login-font-atkinson-hyperlegible-next` | OFL-1.1 | the Keycloak login theme | 2 files: unmodified from @fontsource-variable/atkinson-hyperlegible-next 5.3.0, OFL.txt beside the files |
 | `login-font-chivo` | OFL-1.1 | the Keycloak login theme | 2 files: unmodified from @fontsource-variable/chivo 5.3.0, OFL.txt beside the files |

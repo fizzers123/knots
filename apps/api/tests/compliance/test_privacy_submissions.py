@@ -35,6 +35,7 @@ from vibesoar_api.tickets.service import LoadedTicket
 from vibesoar_compliance import BreachFacts
 from vibesoar_contracts.breaches import BreachAssessmentContent, Jurisdiction
 from vibesoar_contracts.compliance import (
+    DeadlineDispensation,
     ObligationMaskedField,
     ReportingObligation,
     ReportingRegime,
@@ -190,6 +191,13 @@ class ApprovedDrafts:
         """No notice sent, no dispensation: every data-subject clock runs."""
         del session, tickets
         return {}
+
+    def withholds_dispensation_time(
+        self, principal: Principal, ticket: LoadedTicket, dispensation: DeadlineDispensation
+    ) -> bool:
+        """It knows no dispensation (AN-110); were one asked, it would be withheld."""
+        del principal, ticket, dispensation
+        return True
 
     async def breach_facts(self, session: AsyncSession, ticket: LoadedTicket) -> BreachFacts | None:
         del session

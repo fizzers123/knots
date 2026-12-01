@@ -14,6 +14,9 @@
   revision's ``subjectInformationNeeded`` ``no`` or ``dispensed`` while it is signed off
   (``records.signed_off``), with its ground, the revision and the DPO who signed it. A
   revision that does not match its hash dispenses nothing (the clock runs).
+- :meth:`BreachStore.withholds_dispensation_time` (AN-110): whether a dispensation's
+  sign-off time is withheld from the reader, by AN-107's rule
+  (``times.dispensation_time_withheld``); no statement, the loaded ticket decides.
 
 Installed as the records of the process when the breach module is imported.
 """
@@ -23,9 +26,10 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from vibesoar_api.breaches import records
+from vibesoar_api.breaches import records, times
 from vibesoar_api.compliance.privacy import NoticeState
 from vibesoar_api.kernel.errors import ApiError
+from vibesoar_api.kernel.principal import Principal
 from vibesoar_api.tickets.service import LoadedTicket
 from vibesoar_compliance import BreachFacts
 from vibesoar_compliance.privacy import method
@@ -115,6 +119,11 @@ class BreachStore:
                 continue
             found[ticket.model.id] = await notice_state(session, records.Breach(ticket, record))
         return found
+
+    def withholds_dispensation_time(
+        self, principal: Principal, ticket: LoadedTicket, dispensation: DeadlineDispensation
+    ) -> bool:
+        return times.dispensation_time_withheld(principal, ticket, dispensation)
 
 
 async def notice_state(session: AsyncSession, breach: records.Breach) -> NoticeState:

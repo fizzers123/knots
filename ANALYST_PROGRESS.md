@@ -114,7 +114,7 @@ The plan is [ANALYST_BACKLOG.md](ANALYST_BACKLOG.md). One row per issue; notes b
 | AN-107 The type-specific times and an approval's note follow a masked ticket (added 2026-11-28) | A9 | vs-an107-masked-type-times | merged | 1d8ac07a | after AN-105; from AN-105's design report |
 | AN-108 The ESLint baseline test brings its own baseline (added 2026-11-28) | A9 | vs-an108-baseline-probe | merged | e26c8429 | hotfix by the orchestrator: b77bec65 left no .ts file in the baseline, test_eslint.py failed to load |
 | AN-109 A firewall change's record entity follows the change's masking (added 2026-11-28) | A9 | vs-an109-entity-record-masking | merged | 845df44d | from AN-107's report |
-| AN-110 A deadline dispensation's decision time follows a masked breach (added 2026-11-28) | A9 | vs-an110-dispensation-time | reviewed |  | from AN-107's report; after AN-107 |
+| AN-110 A deadline dispensation's decision time follows a masked breach (added 2026-11-28) | A9 | vs-an110-dispensation-time | merged | 061a137a | from AN-107's report; after AN-107 |
 | AN-111 The demo seed moves updatedAt the way the product does (added 2026-11-28) | A9 | vs-an111-seed-updated-at | merged | 0dcf92d6 | from AN-107's report |
 | AN-112 Identity membership review and removal times follow the ticket they come from (added 2026-11-28) | A9 | vs-an112-membership-times | merged | 3585e029 | from AN-107's report; after AN-107 |
 | AN-113 The firewall's own rule answers withhold a masked next review (added 2026-11-29) | A9 | vs-an113-rule-next-review | merged | e2a84d6f | from AN-109's report; after AN-109 |
@@ -122,11 +122,21 @@ The plan is [ANALYST_BACKLOG.md](ANALYST_BACKLOG.md). One row per issue; notes b
 | AN-115 A recertification's review_due finding withholds a masked next review (added 2026-11-29) | A9 |  | not started |  | from AN-113's report; after AN-113 |
 | AN-116 Showing a cid request's reason in a provenance answer writes a read audit (added 2026-11-29) | A9 |  | not started |  | from AN-113's report; after AN-113 |
 | AN-117 The homelab init gives the connector CA folder its mode whatever the umask (added 2026-11-29) | A9 |  | not started |  | from OS-008's export run |
-| AN-118 The entity graph withholds a membership's masked times and texts (added 2026-11-29) | A9 |  | not started |  | from AN-112's report; after AN-112 |
+| AN-118 The entity graph withholds a membership's masked times and texts (added 2026-11-29) | A9 | vs-an118-entity-membership-masking | merged | 1cd47ec0 | from AN-112's report; after AN-112 |
 | AN-119 A person's earlier leaver ticket stays linked after a newer one (added 2026-11-29) | A9 |  | not started |  | from AN-112's report; after AN-112 |
 | AN-120 The air-gapped bundle's checksum step covers every file (added 2026-11-29) | A9 |  | not started |  | from OS-010's report; after OS-010 |
-| AN-121 Tests that fail under load pass under load (added 2026-11-30) | A9 |  | not started |  | from OS-009's merge and AN-110's report |
+| AN-121 Tests that fail under load pass under load (added 2026-11-30) | A9 | vs-an121-flaky-tests | merged 88308caf |  | from OS-009's merge and AN-110's report |
 | AN-122 The breach store's notice states run one query, not one per breach (added 2026-11-30) | A9 |  | not started |  | from AN-110's report; after AN-110 |
+| AN-123 Migrating never deadlocks against a running KNOTS process (added 2026-11-30) | A9 |  | not started |  | from the owner's first run of the public repository |
+| AN-124 make demo-login prints every demo user with password, roles and the current code (added 2026-11-30) | A9 | vs-an124-demo-login | merged | 151c0707 | the owner's request; by the orchestrator |
+| AN-125 make demo-showcase plays in a visible browser and says what it does (added 2026-11-30) | A9 |  | not started |  | the owner's request; after OS-013 (its caption helper) and AN-126 (the stack detection); slot 2 |
+| AN-126 make demo-login rkeller opens a browser signed in as that user (added 2026-11-30) | A9 |  | not started |  | the owner's request; after AN-124 |
+| AN-128 A docs-only branch merges with a docs check, not the full make check (added 2026-11-30) | A9 |  | not started |  | the owner's question; after AN-121 (merge.sh) |
+| AN-129 The showcase waits for the shadow run's status line (added 2026-11-30) | A9 | vs-an129-showcase-status | merged | 55c00817 | the owner's laptop verify; by the orchestrator |
+| AN-130 make check passes on its first run against a new PostgreSQL server (added 2026-11-30) | A9 | vs-an130-role-race | merged 8a1c0eea |  | the owner's laptop verify; before the next public update |
+| AN-131 A fresh clone's container path and demo reset work as the README says (added 2026-11-30) | A9 | vs-an131-fresh-clone | merged 1308c7a4 |  | the owner's laptop verify; before the next public update |
+| AN-132 A migration login with CREATEROLE but without superuser can switch to the owner role (added 2026-11-30) | A9 |  | open |  | found by AN-130 |
+| AN-133 A fresh clone's make check finds its scenario server the way the README says (added 2026-12-01) | A9 | vs-an133-scenario-server | merged c56d8411 |  | the public-update rehearsal; before the next public update |
 
 ## Notes
 

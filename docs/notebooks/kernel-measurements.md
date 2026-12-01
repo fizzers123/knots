@@ -82,7 +82,7 @@ The growth run uses the same 35 kernels, each ticked every 5 s with a 500-item p
 ### The machine
 
 - **Host:** a 32-thread desktop under WSL2 (a 6.18 kernel), 23 GiB.
-- **Container:** the benchmark ran inside the backend image `vibesoar-backend:nb-1`, built from this commit, with Python 3.13.18:
+- **Container:** the benchmark ran inside the backend image built from this commit (tagged `knots-backend:nb-1` by the image names of OS-014), with Python 3.13.18:
   - `--cpus 4 --memory 7g` (cgroup `cpu.max 400000 100000`, `memory.max 7516192768`), the size of the homelab VMs; the counted growth run and the second measurement also had `--memory-swap 7g` (no swap);
   - the security options compose gives the worker, which are Docker's defaults: the default seccomp profile, user 10001, no extra capabilities;
   - `--network none`, since the fetch's server is on the container's loopback.

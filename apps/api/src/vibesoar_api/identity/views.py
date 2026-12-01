@@ -1,7 +1,8 @@
 """Turn stored records into the HTTP models, with provenance and approvals.
 
 A membership copies moments and texts of the tickets behind it, so it is masked like them
-for the caller (NFR-07, AN-107, AN-109, AN-112). Every ticket of one answer is loaded once,
+for the caller (NFR-07, AN-107, AN-109, AN-112), in the identity answers and in the entity
+graph alike (:func:`membership_masking`, AN-118). Every ticket of one answer is loaded once,
 in one batch, under the caller's row level security (``entities.masking.load_tickets``). A
 ticket that does not load for the caller masks every copy (fail closed):
 
@@ -29,7 +30,7 @@ from pydantic import JsonValue, ValidationError
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from vibesoar_api.entities.masking import load_tickets, reason_masked
+from vibesoar_api.entities.masking import dates_masked, load_tickets, reason_masked
 from vibesoar_api.identity.actions import approval_contract as approval_model
 from vibesoar_api.identity.store import (
     MEMBERSHIP,
@@ -43,7 +44,7 @@ from vibesoar_api.identity.store import (
     user_identity,
 )
 from vibesoar_api.kernel.principal import Principal
-from vibesoar_api.tickets.service import LoadedTicket, masked_for, readable_unmasked
+from vibesoar_api.tickets.service import LoadedTicket, readable_unmasked
 from vibesoar_contracts.approvals import Approval
 from vibesoar_contracts.entities import Provenance, ProvenanceMaskedField
 from vibesoar_contracts.enums import ApprovalSubjectType, TicketType
@@ -62,7 +63,6 @@ from vibesoar_db.models import Approval as ApprovalRow
 from vibesoar_db.models import Entity as EntityRow
 from vibesoar_db.models import Provenance as ProvenanceRow
 from vibesoar_policy import mask_fields
-from vibesoar_policy.masking import masks_dates
 
 PROVENANCE: Final = "provenance"
 TEMPORARY_REMOVAL: Final = "temporaryRemoval"
@@ -74,11 +74,16 @@ USER_PREFIX: Final = "user:"
 
 
 @dataclass(frozen=True)
-class _Masking:
-    """The caller's decisions on the tickets of one answer."""
+class MembershipMasking:
+    """The caller's decisions on the memberships of one answer and the tickets behind them
+    (module docstring), shared by the identity answers and the entity graph (AN-118)."""
 
     principal: Principal
     tickets: Mapping[str, LoadedTicket]
+    provenance: Mapping[str, ProvenanceRow]
+    """Each membership's provenance row, by membership entity id."""
+    moments: Mapping[str, set[str]]
+    """Per membership entity id, the tickets whose dates ``updatedAt`` can equal."""
 
     def unmasked(self, ticket_id: str) -> bool:
         ticket = self.tickets.get(ticket_id)
@@ -86,11 +91,40 @@ class _Masking:
 
     def dates_masked(self, ticket_id: str) -> bool:
         """The ticket masks its dates for the caller, or does not load for them."""
-        ticket = self.tickets.get(ticket_id)
-        return ticket is None or masks_dates(masked_for(self.principal, ticket))
+        return dates_masked(self.principal, self.tickets.get(ticket_id))
 
     def reason_masked(self, ticket_id: str) -> bool:
         return reason_masked(self.principal, self.tickets.get(ticket_id))
+
+    def masked_fields(
+        self, membership_id: str, data: StoredMembership
+    ) -> list[MembershipMaskedField]:
+        """What the membership ``membership_id`` withholds for the caller, in the order of
+        ``MembershipMaskedField``."""
+        named: list[MembershipMaskedField] = []
+        if any(self.dates_masked(t) for t in sorted(self.moments[membership_id])):
+            named.append(MembershipMaskedField.UPDATED_AT)
+        removal = data.temporary_removal
+        if removal is not None:
+            incident = removal.incident_ticket_id
+            if removal.reason and self.reason_masked(incident):
+                named.append(MembershipMaskedField.TEMPORARY_REMOVAL_REASON)
+            if removal.restored_at is not None and self.dates_masked(incident):
+                named.append(MembershipMaskedField.TEMPORARY_REMOVAL_RESTORED_AT)
+        return named
+
+    def provenance_masked(self, provenance: Provenance) -> list[ProvenanceMaskedField]:
+        """What a membership's provenance withholds: the reason through AN-109's rule, the
+        next review where the request masks its dates."""
+        ticket_id = provenance.request_ticket_id
+        if ticket_id is None:
+            return []
+        named: list[ProvenanceMaskedField] = []
+        if provenance.reason and self.reason_masked(ticket_id):
+            named.append(ProvenanceMaskedField.REASON)
+        if provenance.next_review_at is not None and self.dates_masked(ticket_id):
+            named.append(ProvenanceMaskedField.NEXT_REVIEW_AT)
+        return named
 
 
 def _named_tickets(data: StoredMembership, row: ProvenanceRow | None) -> set[str]:
@@ -169,6 +203,33 @@ async def _lifecycle_tickets(
     return found
 
 
+async def membership_masking(
+    session: AsyncSession,
+    principal: Principal,
+    stored: Mapping[str, StoredMembership],
+    now: datetime,
+) -> MembershipMasking:
+    """The caller's decisions on the memberships ``stored`` (membership entity id: stored
+    record). The same statements for one membership or many: provenance, the people's
+    lifecycle tickets when one is removed, the tickets."""
+    object_ids = sorted(stored)
+    provenance: dict[str, ProvenanceRow] = {}
+    if object_ids:
+        for row in await session.scalars(
+            select(ProvenanceRow).where(ProvenanceRow.object_id.in_(object_ids))
+        ):
+            provenance[row.object_id] = row
+    lifecycle = await _lifecycle_tickets(
+        session, {d.user_id for d in stored.values() if d.state is MembershipState.REMOVED}
+    )
+    moments = {
+        entity_id: _moment_tickets(data, provenance.get(entity_id), lifecycle)
+        for entity_id, data in stored.items()
+    }
+    tickets = await load_tickets(session, [t for ids in moments.values() for t in ids], now)
+    return MembershipMasking(principal, tickets, provenance, moments)
+
+
 async def memberships(
     session: AsyncSession,
     principal: Principal,
@@ -177,24 +238,9 @@ async def memberships(
 ) -> list[Membership]:
     """The memberships masked like their tickets for the caller (module docstring). The
     request ticket id itself is always shown. The same statements for one membership or
-    many: provenance, the people's lifecycle tickets when one is removed, the tickets,
-    the approvals."""
-    object_ids = [r.row.id for r in records]
-    provenance: dict[str, ProvenanceRow] = {}
-    if object_ids:
-        for row in await session.scalars(
-            select(ProvenanceRow).where(ProvenanceRow.object_id.in_(object_ids))
-        ):
-            provenance[row.object_id] = row
-    lifecycle = await _lifecycle_tickets(
-        session, {r.data.user_id for r in records if r.data.state is MembershipState.REMOVED}
-    )
-    moments = {
-        r.row.id: _moment_tickets(r.data, provenance.get(r.row.id), lifecycle) for r in records
-    }
-    masking = _Masking(
-        principal, await load_tickets(session, [t for ids in moments.values() for t in ids], now)
-    )
+    many: :func:`membership_masking`, then the approvals."""
+    masking = await membership_masking(session, principal, {r.row.id: r.data for r in records}, now)
+    provenance = masking.provenance
     visible = sorted(
         {
             p.request_ticket_id
@@ -214,7 +260,11 @@ async def memberships(
         ):
             approvals.setdefault(a.subject_id, []).append(approval_model(a))
     return [
-        _masked(masking, _membership(r, provenance.get(r.row.id), approvals), moments[r.row.id])
+        _masked(
+            masking,
+            _membership(r, provenance.get(r.row.id), approvals),
+            masking.masked_fields(r.row.id, r.data),
+        )
         for r in records
     ]
 
@@ -225,48 +275,25 @@ def _without(value: JsonValue, names: Sequence[str]) -> JsonValue:
     return value
 
 
-def _removal_masked(masking: _Masking, removal: TemporaryRemoval) -> list[MembershipMaskedField]:
-    incident = removal.incident_ticket_id
-    named: list[MembershipMaskedField] = []
-    if removal.reason and masking.reason_masked(incident):
-        named.append(MembershipMaskedField.TEMPORARY_REMOVAL_REASON)
-    if removal.restored_at is not None and masking.dates_masked(incident):
-        named.append(MembershipMaskedField.TEMPORARY_REMOVAL_RESTORED_AT)
-    return named
-
-
-def _provenance_masked(masking: _Masking, provenance: Provenance) -> list[ProvenanceMaskedField]:
-    ticket_id = provenance.request_ticket_id
-    if ticket_id is None:
-        return []
-    named: list[ProvenanceMaskedField] = []
-    if provenance.reason and masking.reason_masked(ticket_id):
-        named.append(ProvenanceMaskedField.REASON)
-    if provenance.next_review_at is not None and masking.dates_masked(ticket_id):
-        named.append(ProvenanceMaskedField.NEXT_REVIEW_AT)
-    return named
-
-
-def _masked(masking: _Masking, model: Membership, moment_tickets: set[str]) -> Membership:
-    """``model`` with what its tickets mask for the caller replaced and named; ``model``
-    itself, byte for byte, where nothing is."""
-    named: list[MembershipMaskedField] = []
-    if any(masking.dates_masked(t) for t in sorted(moment_tickets)):
-        named.append(MembershipMaskedField.UPDATED_AT)
-    removal = (
-        [] if model.temporary_removal is None else _removal_masked(masking, model.temporary_removal)
-    )
-    in_provenance = _provenance_masked(masking, model.provenance)
-    if not named and not removal and not in_provenance:
+def _masked(
+    masking: MembershipMasking, model: Membership, named: list[MembershipMaskedField]
+) -> Membership:
+    """``model`` with what its tickets mask for the caller (``named`` and its provenance's)
+    replaced and named; ``model`` itself, byte for byte, where nothing is."""
+    in_provenance = masking.provenance_masked(model.provenance)
+    if not named and not in_provenance:
         return model
     payload: dict[str, JsonValue] = model.model_dump(mode="json", by_alias=True)
-    if named:
-        payload = mask_fields(payload, [str(n) for n in named], reveal=False)
+    top = [str(n) for n in named if not str(n).startswith(f"{TEMPORARY_REMOVAL}.")]
+    removal = [
+        str(n).removeprefix(f"{TEMPORARY_REMOVAL}.")
+        for n in named
+        if str(n).startswith(f"{TEMPORARY_REMOVAL}.")
+    ]
+    if top:
+        payload = mask_fields(payload, top, reveal=False)
     if removal:
-        payload[TEMPORARY_REMOVAL] = _without(
-            payload.get(TEMPORARY_REMOVAL),
-            [str(n).removeprefix(f"{TEMPORARY_REMOVAL}.") for n in removal],
-        )
+        payload[TEMPORARY_REMOVAL] = _without(payload.get(TEMPORARY_REMOVAL), removal)
     if in_provenance:
         shown = _without(payload.get(PROVENANCE), [str(n) for n in in_provenance])
         if isinstance(shown, dict):
@@ -274,7 +301,7 @@ def _masked(masking: _Masking, model: Membership, moment_tickets: set[str]) -> M
                 str(n) for n in (*model.provenance.masked_fields, *in_provenance)
             ]
         payload[PROVENANCE] = shown
-    payload["maskedFields"] = [str(n) for n in (*named, *removal)]
+    payload["maskedFields"] = [str(n) for n in named]
     return Membership.model_validate(payload)
 
 

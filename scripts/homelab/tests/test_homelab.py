@@ -156,6 +156,7 @@ def test_mfa_off_uses_the_demo_password_only_switch(tmp_path: Path, realm: Path)
     "setting",
     [
         "KNOTS_COMPOSE_PROJECT=vibesoar",
+        "KNOTS_COMPOSE_PROJECT=knots",
         "KNOTS_AUTH_HOSTNAME=knots.home.arpa",
         "KNOTS_HOSTNAME=localhost",
         pytest.param("KNOTS_PROXY_IP=10.213.77.9", id="inside the dynamic range"),
@@ -229,13 +230,25 @@ def test_only_caddy_publishes_ports() -> None:
     assert all(str(p).startswith("127.0.0.1:") for p in ports)
 
 
+def test_a_homelab_never_takes_the_local_stacks_project() -> None:
+    projects = (ROOT / "scripts" / "knots_move" / "projects.sh").read_text(encoding="utf-8")
+    names = dict(re.findall(r"^(KNOTS_(?:LEGACY_)?PROJECT)=([a-z0-9_-]+)$", projects, re.MULTILINE))
+    refused = f"    '' | {names['KNOTS_PROJECT']} | {names['KNOTS_LEGACY_PROJECT']}) die "
+    assert refused in (ROOT / "scripts" / "homelab" / "lib.sh").read_text(encoding="utf-8")
+    assert frozenset(names.values()) == init.FORBIDDEN_PROJECTS
+
+
 def test_every_backend_service_uses_the_homelab_image() -> None:
     base, overlay = _services(BASE), _services(OVERLAY)
-    for name, service in base.items():
-        image = str(service.get("image", ""))
-        if image.startswith("vibesoar-"):
-            assert name in overlay, f"{name}: the overlay gives it no homelab image"
-            assert str(overlay[name].get("image", "")).startswith("knots-"), name
+    built_locally = [
+        name for name, service in base.items() if str(service.get("image", "")).startswith("knots-")
+    ]
+    assert {"migrate", "api", "worker", "web"} <= set(built_locally)
+    for name in built_locally:
+        assert name in overlay, f"{name}: the overlay gives it no homelab image"
+        homelab_image = str(overlay[name].get("image", ""))
+        assert homelab_image.startswith("knots-"), name
+        assert ":dev" not in homelab_image, name
 
 
 def test_api_runs_in_production_behind_the_proxy() -> None:
@@ -339,7 +352,7 @@ def test_the_homelab_keeps_the_editor_off_its_networks() -> None:
     assert editor.get("networks") == ["editor"]
     assert "ports" not in editor
     assert editor.get("pull_policy") == "never"
-    assert editor.get("image") == "${KNOTS_EDITOR_IMAGE:-vibesoar-editor:dev}"
+    assert editor.get("image") == "${KNOTS_EDITOR_IMAGE:-knots-editor:dev}"
 
 
 PRODUCT = "cti.knots-test.example"

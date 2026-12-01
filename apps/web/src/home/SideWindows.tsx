@@ -13,6 +13,7 @@ import { useDateTimeFormat } from "../shell/format";
 import { routePaths } from "../shell/paths";
 import { useDisplayName } from "../shell/people";
 import { mono } from "../styles/classes";
+import { isMasked } from "../ticket/masked";
 import { SlaClock, Window } from "../ui";
 import { HOME_WINDOW } from "./cards";
 import styles from "./Home.module.css";
@@ -90,7 +91,10 @@ export function ReportingClocks({ onHide }: SideWindowProps) {
                   })}
                 </span>
                 {row.notRequired != null ? (
-                  <NotRequired dispensation={row.notRequired} />
+                  <NotRequired
+                    dispensation={row.notRequired}
+                    timeMasked={isMasked(row, "notRequired.decidedAt")}
+                  />
                 ) : (
                   <SlaClock dueAt={row.dueAt} metAt={row.metAt ?? null} now={now} />
                 )}

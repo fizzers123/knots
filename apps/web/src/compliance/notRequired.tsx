@@ -1,6 +1,7 @@
 import { useT } from "../i18n";
 import { useDisplayName } from "../shell/people";
 import { mono } from "../styles/classes";
+import { CidPlaceholder } from "../ticket/format";
 import styles from "./Compliance.module.css";
 import { DateTime } from "./parts";
 
@@ -9,8 +10,8 @@ export interface Dispensation {
   ground?: string | null | undefined;
   revision: number;
   decidedBy: string;
-  /** Always set on an obligation; only the breach register withholds it, where its entry's
-   * `maskedFields` names it (AN-107), and the register shows no time. */
+  /** `null` where the answer's `maskedFields` names it: the breach masks its dates for the
+   * reader, who did not sign it off (AN-107, AN-110). Decide from `maskedFields` only. */
   decidedAt: string | null;
 }
 
@@ -31,9 +32,17 @@ export function useDispensationReason(): (dispensation: Dispensation) => string 
  * `dispensed` on a ground of FADP Art. 24(5) or GDPR Art. 34(3)). Shown in place of the
  * countdown, never as overdue and never hidden: "Not required", the decision or its ground,
  * the DPO who signed the revision off and when. A clock met by a notice sent after its due
- * time is shown met, and late (`MetLate`).
+ * time is shown met, and late (`MetLate`). `timeMasked`: the answer's `maskedFields` names the
+ * sign-off time (the breach masks its dates for the reader, AN-110); the CID placeholder
+ * stands in its place.
  */
-export function NotRequired({ dispensation }: { dispensation: Dispensation }) {
+export function NotRequired({
+  dispensation,
+  timeMasked,
+}: {
+  dispensation: Dispensation;
+  timeMasked: boolean;
+}) {
   const t = useT();
   const name = useDisplayName();
   const reason = useDispensationReason();
@@ -47,12 +56,11 @@ export function NotRequired({ dispensation }: { dispensation: Dispensation }) {
         {t("compliance.notRequired.decided", {
           person: name(dispensation.decidedBy),
           revision: dispensation.revision,
-        })}
-        {dispensation.decidedAt === null ? null : (
-          <>
-            {" "}
-            <DateTime iso={dispensation.decidedAt} />
-          </>
+        })}{" "}
+        {timeMasked || dispensation.decidedAt === null ? (
+          <CidPlaceholder />
+        ) : (
+          <DateTime iso={dispensation.decidedAt} />
         )}
       </span>
     </span>

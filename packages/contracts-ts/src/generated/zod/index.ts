@@ -5639,7 +5639,7 @@ export const getEntityResponseIdRegExp = new RegExp("^[a-z_]+:[^\\s/]{1,250}$");
 export const getEntityResponseDisplayNameMax = 300;
 
 export const getEntityResponseSourcesItemRegExp = new RegExp("^[a-z][a-z0-9_-]{1,63}$");
-export const getEntityResponseMaskedFieldsMax = 5;
+export const getEntityResponseMaskedFieldsMax = 10;
 
 export const GetEntityResponse = zod.object({
   id: zod.string().regex(getEntityResponseIdRegExp),
@@ -5672,9 +5672,14 @@ export const GetEntityResponse = zod.object({
           "attributes.verification.verifiedAt",
           "attributes.assessment",
           "attributes.appliedAt",
+          "attributes.updatedAt",
+          "attributes.temporaryRemoval.reason",
+          "attributes.temporaryRemoval.restoredAt",
+          "attributes.temporaryRemoval.approvedBy",
+          "attributes.pending.approvedBy",
         ])
         .describe(
-          "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant.",
+          "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant.\n\nA membership ``group:<g>:member:<u>`` (AN-118) masks exactly what the identity answer\nmasks (``MembershipMaskedField``, each name prefixed with ``attributes.``): ``updatedAt``\nand the removal's ``restoredAt`` are withheld, the removal's ``reason`` keeps the marker.\nThe approvers it stores (``pending.approvedBy``, ``temporaryRemoval.approvedBy``) follow\nthe rule of a provenance's approvals: withheld unless the reader reads the ticket they\napproved unmasked.",
         ),
     )
     .max(getEntityResponseMaskedFieldsMax)
@@ -5736,7 +5741,7 @@ export const getEntityNeighbourhoodResponseEntitiesItemDisplayNameMax = 300;
 export const getEntityNeighbourhoodResponseEntitiesItemSourcesItemRegExp = new RegExp(
   "^[a-z][a-z0-9_-]{1,63}$",
 );
-export const getEntityNeighbourhoodResponseEntitiesItemMaskedFieldsMax = 5;
+export const getEntityNeighbourhoodResponseEntitiesItemMaskedFieldsMax = 10;
 
 export const getEntityNeighbourhoodResponseEdgesItemFromRegExp = new RegExp(
   "^[a-z_]+:[^\\s/]{1,250}$",
@@ -5788,9 +5793,14 @@ export const GetEntityNeighbourhoodResponse = zod.object({
               "attributes.verification.verifiedAt",
               "attributes.assessment",
               "attributes.appliedAt",
+              "attributes.updatedAt",
+              "attributes.temporaryRemoval.reason",
+              "attributes.temporaryRemoval.restoredAt",
+              "attributes.temporaryRemoval.approvedBy",
+              "attributes.pending.approvedBy",
             ])
             .describe(
-              "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant.",
+              "What ``getEntity`` and ``getEntityNeighbourhood`` replace in a firewall record's\nattributes for a reader without need to know (NFR-07, :mod:`vibesoar_contracts.masked`,\nAN-109). A change record ``<rule>~<FW-CHG>`` stores its change's fields, so it masks\nexactly what ``getFirewallChange`` masks (``FirewallChangeMaskedField``, each name\nprefixed with ``attributes.``): the reason keeps the marker, the times of the push and\nthe verification and the assessment are withheld (``null``). A recertification record\n``<rule>~<FW-RCT>`` withholds ``appliedAt`` where its ticket's dates are masked: applying\nmoves the ticket to ``implemented`` in the same instant.\n\nA membership ``group:<g>:member:<u>`` (AN-118) masks exactly what the identity answer\nmasks (``MembershipMaskedField``, each name prefixed with ``attributes.``): ``updatedAt``\nand the removal's ``restoredAt`` are withheld, the removal's ``reason`` keeps the marker.\nThe approvers it stores (``pending.approvedBy``, ``temporaryRemoval.approvedBy``) follow\nthe rule of a provenance's approvals: withheld unless the reader reads the ticket they\napproved unmasked.",
             ),
         )
         .max(getEntityNeighbourhoodResponseEntitiesItemMaskedFieldsMax)
@@ -8420,6 +8430,7 @@ export const listReportingDeadlinesResponseKindDefault = `statutory`;
 export const listReportingDeadlinesResponseNotRequiredOneDecidedByRegExp = new RegExp(
   "^[a-z][a-z0-9_.-]{1,63}$",
 );
+export const listReportingDeadlinesResponseMaskedFieldsMax = 1;
 
 export const ListReportingDeadlinesResponseItem = zod.object({
   ticketId: zod.string().regex(listReportingDeadlinesResponseTicketIdRegExp),
@@ -8462,7 +8473,7 @@ export const ListReportingDeadlinesResponseItem = zod.object({
           decidedAt: zod
             .union([zod.iso.datetime({ offset: true }), zod.null()])
             .describe(
-              "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107).",
+              "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110).",
             ),
         })
         .describe(
@@ -8473,6 +8484,19 @@ export const ListReportingDeadlinesResponseItem = zod.object({
     .optional()
     .describe(
       "Set when the clock needs no notice (status ``not_required``, AN-059): the decision, its ground, the revision and the DPO who signed it off. Left out of the JSON otherwise.",
+    ),
+  maskedFields: zod
+    .array(
+      zod
+        .enum(["notRequired.decidedAt"])
+        .describe(
+          "What an overview item masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): where the breach's ``updatedAt`` or ``closedAt`` is\nmasked for the reader, when its dispensation was signed off (``null``, AN-110). The\nsigner keeps it.",
+        ),
+    )
+    .max(listReportingDeadlinesResponseMaskedFieldsMax)
+    .optional()
+    .describe(
+      "The fields whose value the API replaced for this reader (NFR-07, AN-079): JSON names, a sub-object's field as its dotted path, a field of a list's items once without an index. A free text keeps the marker for API clients that read it; any other field is withheld (null, an empty list or object, AN-085). Decide from this list only, never by comparing a value with the marker or with an empty value. Empty for a reader who reads every value.",
     ),
 });
 export const ListReportingDeadlinesResponse = zod.array(ListReportingDeadlinesResponseItem);
@@ -8526,7 +8550,7 @@ export const listReportingObligationsResponseSubmissionsItemAuthorityReferenceMa
 
 export const listReportingObligationsResponseSubmissionsItemDelayReasonOneMax = 2000;
 
-export const listReportingObligationsResponseMaskedFieldsMax = 2;
+export const listReportingObligationsResponseMaskedFieldsMax = 3;
 
 export const ListReportingObligationsResponseItem = zod.object({
   ticketId: zod.string().regex(listReportingObligationsResponseTicketIdRegExp),
@@ -8627,7 +8651,7 @@ export const ListReportingObligationsResponseItem = zod.object({
                 decidedAt: zod
                   .union([zod.iso.datetime({ offset: true }), zod.null()])
                   .describe(
-                    "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107).",
+                    "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110).",
                   ),
               })
               .describe(
@@ -8673,9 +8697,13 @@ export const ListReportingObligationsResponseItem = zod.object({
   maskedFields: zod
     .array(
       zod
-        .enum(["assessment.rationale", "submissions.delayReason"])
+        .enum([
+          "assessment.rationale",
+          "submissions.delayReason",
+          "deadlines.notRequired.decidedAt",
+        ])
         .describe(
-          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.",
+          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.\nWhere the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when\nthe dispensation of its data-subject clocks was signed off (``null``, AN-110): signing\noff moves the breach's ``updatedAt`` in the same instant. The signer keeps it.",
         ),
     )
     .max(listReportingObligationsResponseMaskedFieldsMax)
@@ -8752,7 +8780,7 @@ export const decideReportingAssessmentResponseSubmissionsItemAuthorityReferenceM
 
 export const decideReportingAssessmentResponseSubmissionsItemDelayReasonOneMax = 2000;
 
-export const decideReportingAssessmentResponseMaskedFieldsMax = 2;
+export const decideReportingAssessmentResponseMaskedFieldsMax = 3;
 
 export const DecideReportingAssessmentResponse = zod.object({
   ticketId: zod.string().regex(decideReportingAssessmentResponseTicketIdRegExp),
@@ -8855,7 +8883,7 @@ export const DecideReportingAssessmentResponse = zod.object({
                 decidedAt: zod
                   .union([zod.iso.datetime({ offset: true }), zod.null()])
                   .describe(
-                    "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107).",
+                    "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110).",
                   ),
               })
               .describe(
@@ -8901,9 +8929,13 @@ export const DecideReportingAssessmentResponse = zod.object({
   maskedFields: zod
     .array(
       zod
-        .enum(["assessment.rationale", "submissions.delayReason"])
+        .enum([
+          "assessment.rationale",
+          "submissions.delayReason",
+          "deadlines.notRequired.decidedAt",
+        ])
         .describe(
-          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.",
+          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.\nWhere the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when\nthe dispensation of its data-subject clocks was signed off (``null``, AN-110): signing\noff moves the breach's ``updatedAt`` in the same instant. The signer keeps it.",
         ),
     )
     .max(decideReportingAssessmentResponseMaskedFieldsMax)
@@ -9012,7 +9044,7 @@ export const createReportSubmissionResponseSubmissionsItemAuthorityReferenceMax 
 
 export const createReportSubmissionResponseSubmissionsItemDelayReasonOneMax = 2000;
 
-export const createReportSubmissionResponseMaskedFieldsMax = 2;
+export const createReportSubmissionResponseMaskedFieldsMax = 3;
 
 export const CreateReportSubmissionResponse = zod.object({
   ticketId: zod.string().regex(createReportSubmissionResponseTicketIdRegExp),
@@ -9109,7 +9141,7 @@ export const CreateReportSubmissionResponse = zod.object({
                 decidedAt: zod
                   .union([zod.iso.datetime({ offset: true }), zod.null()])
                   .describe(
-                    "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107).",
+                    "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110).",
                   ),
               })
               .describe(
@@ -9152,9 +9184,13 @@ export const CreateReportSubmissionResponse = zod.object({
   maskedFields: zod
     .array(
       zod
-        .enum(["assessment.rationale", "submissions.delayReason"])
+        .enum([
+          "assessment.rationale",
+          "submissions.delayReason",
+          "deadlines.notRequired.decidedAt",
+        ])
         .describe(
-          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.",
+          "What an obligation of a ``cid`` ticket masks without need to know (NFR-07,\n:mod:`vibesoar_contracts.masked`): the assessment's rationale, every delay reason.\nWhere the breach's ``updatedAt`` or ``closedAt`` is masked for the reader, also when\nthe dispensation of its data-subject clocks was signed off (``null``, AN-110): signing\noff moves the breach's ``updatedAt`` in the same instant. The signer keeps it.",
         ),
     )
     .max(createReportSubmissionResponseMaskedFieldsMax)
@@ -13604,7 +13640,7 @@ export const ListBreachRegisterResponse = zod.object({
                               decidedAt: zod
                                 .union([zod.iso.datetime({ offset: true }), zod.null()])
                                 .describe(
-                                  "When the DPO signed it off. Always set on an obligation; ``null`` only in the breach register exactly where its ``maskedFields`` names ``obligations.deadlines.notRequired.decidedAt`` (AN-107).",
+                                  "When the DPO signed it off. ``null`` exactly where the answer's ``maskedFields`` names it: ``obligations.deadlines.notRequired.decidedAt`` in the breach register (AN-107), ``deadlines.notRequired.decidedAt`` on an obligation and ``notRequired.decidedAt`` on an overview item (AN-110).",
                                 ),
                             })
                             .describe(

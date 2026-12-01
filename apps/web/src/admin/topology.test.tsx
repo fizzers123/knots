@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { operations } from "@vibesoar/contracts-ts";
 import { http, HttpResponse, type HttpHandler, type JsonBodyType } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serveMe } from "../findings/test/helpers";
 import { apiUrl, requestedUrls, server } from "../shell/test/server";
@@ -333,7 +333,24 @@ describe("the page", () => {
   });
 });
 
+/**
+ * The poll's interval runs on a fake clock moved by exactly one interval; the fetches,
+ * the rendering and every other timer stay real. A loaded machine then waits on the
+ * strip's change, not on a guess of how long the second poll takes (AN-121).
+ */
+async function oneInterval(ms: number) {
+  await act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
 describe("refresh", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("polls every few seconds and the strip moves; pausing stops it", async () => {
     let calls = 0;
     const answer = () => {
@@ -354,18 +371,21 @@ describe("refresh", () => {
         ],
       } as JsonBodyType);
     };
-    const { user } = await open(["platform_admin"], [http.get(apiUrl("/topology"), answer)]);
+    const { user, queryClient } = await open(
+      ["platform_admin"],
+      [http.get(apiUrl("/topology"), answer)],
+    );
     const strip = await within(main()).findByRole("region", { name: /It is real/ });
     await within(strip).findByText("100 ms");
     expect(calls).toBe(1);
     expect(within(main()).getByText(/^Live, every 5 s/)).toBeTruthy();
-    await waitFor(() => expect(within(strip).getByText("200 ms")).toBeTruthy(), {
-      timeout: TOPOLOGY_REFRESH_MS + 3000,
-    });
+    await oneInterval(TOPOLOGY_REFRESH_MS);
+    await waitFor(() => expect(within(strip).getByText("200 ms")).toBeTruthy());
     expect(calls).toBe(2);
     await user.click(within(main()).getByRole("button", { name: "Pause live updates" }));
     expect(within(main()).getByText(/^Paused/)).toBeTruthy();
-    await act(() => new Promise((resolve) => setTimeout(resolve, TOPOLOGY_REFRESH_MS + 500)));
+    await oneInterval(TOPOLOGY_REFRESH_MS + 500);
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     expect(calls).toBe(2);
   }, 20_000);
 });

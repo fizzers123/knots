@@ -101,16 +101,16 @@ def test_a_listed_image_passes(tmp_path: Path, capsys: pytest.CaptureFixture[str
 
 def test_our_own_images_are_ignored(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     compose = f"""\
-    x-backend-image: &backend-image vibesoar-backend:${{E2E_IMAGE_TAG:-e2e}}
+    x-backend-image: &backend-image knots-backend:${{E2E_IMAGE_TAG:-e2e}}
     services:
       api:
-        image: vibesoar-backend:dev
+        image: knots-backend:dev
       worker:
-        image: vibesoar-backend:dev${{KNOTS_WORKER_VARIANT:-}}
+        image: knots-backend:dev${{KNOTS_WORKER_VARIANT:-}}
       migrate:
         image: *backend-image
       editor:
-        image: ${{KNOTS_EDITOR_IMAGE:-vibesoar-editor:dev}}
+        image: ${{KNOTS_EDITOR_IMAGE:-knots-editor:dev}}
       homelab:
         image: knots-backend:${{KNOTS_IMAGE_TAG:-homelab}}
       kc:
@@ -118,6 +118,18 @@ def test_our_own_images_are_ignored(tmp_path: Path, capsys: pytest.CaptureFixtur
     """
     assert _images(_tree(tmp_path, compose)) == 0
     assert "checked 1 third-party image references" in capsys.readouterr().out
+
+
+def test_only_knots_images_are_our_own(tmp_path: Path) -> None:
+    assert CHECK.OWN_IMAGE_PREFIXES == ("knots-",)
+    compose = """\
+    services:
+      api:
+        image: knots-like-backend:dev
+      other:
+        image: soar-backend:dev
+    """
+    assert _images(_tree(tmp_path, compose)) == 1
 
 
 def test_an_alias_and_a_default_naming_a_third_party_image_are_checked(tmp_path: Path) -> None:
