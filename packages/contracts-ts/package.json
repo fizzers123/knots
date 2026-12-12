@@ -2,7 +2,7 @@
   "name": "@vibesoar/contracts-ts",
   "version": "0.1.0",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "sideEffects": false,
   "description": "TypeScript client, zod schemas and MSW mocks for the KNOTS API. src/generated/ and src/fixtures.json are generated; never edit them by hand.",

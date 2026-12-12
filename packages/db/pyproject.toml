@@ -3,7 +3,7 @@ name = "vibesoar-db"
 version = "0.1.0"
 description = "SQLAlchemy models, Alembic migrations and seed"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "sqlalchemy[asyncio]==2.1.4",
   "alembic==1.20.0",

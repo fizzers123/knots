@@ -1,10 +1,10 @@
 # Third-party licences
 
-KNOTS is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). This report lists what
-ships with it and under which licence: the Python packages of the backend images and of the
-notebook and editor images, the npm packages of the web bundle, the tracked fonts and images,
-the editor's pinned inputs, the base images and OS packages of the Dockerfiles, and the
-third-party images the stack runs as services.
+KNOTS is licensed under the GNU Affero General Public License v3.0 only (`LICENSE`,
+`NOTICE`). This report lists what ships with it and under which licence: the Python packages
+of the backend images and of the notebook and editor images, the npm packages of the web
+bundle, the tracked fonts and images, the editor's pinned inputs, the base images and OS
+packages of the Dockerfiles, and the third-party images the stack runs as services.
 
 It is generated: `uv run python scripts/check_licenses.py --report` writes it from `uv.lock`,
 the installed environment, `pnpm`, the tracked tree and `licenses-allowlist.toml` (NFR-10, the
@@ -127,13 +127,13 @@ The `[exceptions]` of `licenses-allowlist.toml`, each with the reason Legal revi
 
 ## Fonts, images and icons
 
-Every tracked font and image file belongs to one `[assets]` entry. The icons of the web app are inline SVG paths in its own source (`apps/web/src/ui/icons.tsx`, `apps/web/src/activity/FileIcon.tsx`), part of KNOTS under Apache-2.0; the web bundle's fonts are the `@fontsource-variable` packages above.
+Every tracked font and image file belongs to one `[assets]` entry. The icons of the web app are inline SVG paths in its own source (`apps/web/src/ui/icons.tsx`, `apps/web/src/activity/FileIcon.tsx`), part of KNOTS under AGPL-3.0-only; the web bundle's fonts are the `@fontsource-variable` packages above.
 
 | Entry | Licence | Ships in | Origin |
 |---|---|---|---|
-| `knots-brand` | Apache-2.0 | the web bundle, the Keycloak login theme | 5 files: the KNOTS mark, logo and favicon, hand-drawn for KNOTS (apps/web/public/brand/README.md); the login theme's copies are the same files |
-| `knots-demo-video` | Apache-2.0 | the repository's documentation | 1 files: the README's demo preview, recorded from the KNOTS web app with the fictional demo data (scripts/demo_video); silent. The narration of the WebM beside it (docs/media/knots-demo.webm, OS-015) is spoken by the voice LJSpeech (high) for Piper by Bryce Beattie, public domain, trained from scratch (no base checkpoint) on The LJ Speech Dataset 1.1, public domain; pronunciations from CMUdict (BSD-2-Clause); pinned with their sources in scripts/demo_video/voice.py |
-| `knots-screenshots` | Apache-2.0 | the repository's documentation | 24 files: screenshots of the KNOTS web app with the fictional demo data (docs/design/workstation) |
+| `knots-brand` | AGPL-3.0-only | the web bundle, the Keycloak login theme | 5 files: the KNOTS mark, logo and favicon, hand-drawn for KNOTS (apps/web/public/brand/README.md); the login theme's copies are the same files |
+| `knots-demo-video` | AGPL-3.0-only | the repository's documentation | 1 files: the README's demo preview, recorded from the KNOTS web app with the fictional demo data (scripts/demo_video); silent. The narration of the WebM beside it (docs/media/knots-demo.webm, OS-015) is spoken by the voice LJSpeech (high) for Piper by Bryce Beattie, public domain, trained from scratch (no base checkpoint) on The LJ Speech Dataset 1.1, public domain; pronunciations from CMUdict (BSD-2-Clause); pinned with their sources in scripts/demo_video/voice.py |
+| `knots-screenshots` | AGPL-3.0-only | the repository's documentation | 24 files: screenshots of the KNOTS web app with the fictional demo data (docs/design/workstation) |
 | `login-font-atkinson-hyperlegible-next` | OFL-1.1 | the Keycloak login theme | 2 files: unmodified from @fontsource-variable/atkinson-hyperlegible-next 5.3.0, OFL.txt beside the files |
 | `login-font-chivo` | OFL-1.1 | the Keycloak login theme | 2 files: unmodified from @fontsource-variable/chivo 5.3.0, OFL.txt beside the files |
 | `login-font-chivo-mono` | OFL-1.1 | the Keycloak login theme | 2 files: unmodified from @fontsource-variable/chivo-mono 5.3.0, OFL.txt beside the files |

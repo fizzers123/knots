@@ -3,7 +3,7 @@ name = "vibesoar-attachments"
 version = "0.1.0"
 description = "Comment attachments: content sniffing, image re-encoding and virus scanning"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "pillow==12.3.0",
   "pydantic==2.14.1",

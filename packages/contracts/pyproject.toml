@@ -3,7 +3,7 @@ name = "vibesoar-contracts"
 version = "0.1.0"
 description = "Pydantic models, workflows and OpenAPI export"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "pydantic==2.14.1",
   "fastapi==0.143.1",

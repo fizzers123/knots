@@ -3,7 +3,7 @@ name = "vibesoar-api"
 version = "0.1.0"
 description = "FastAPI application"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "fastapi==0.143.1",
   "uvicorn[standard]==0.54.0",

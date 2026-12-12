@@ -1,7 +1,8 @@
 KNOTS
 Copyright 2026 The KNOTS authors
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product is licensed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only, see LICENSE).
 
 The container images and the web bundle built from this repository include the
 third-party software below. docs/licences.md lists every shipped dependency and its

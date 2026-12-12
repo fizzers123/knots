@@ -37,7 +37,7 @@
     },
     {
       "id": "end",
-      "caption": "KNOTS: self-hosted, open source under Apache-2.0. All data in this video is fictional.",
+      "caption": "KNOTS: self-hosted, open source under AGPL-3.0. All data in this video is fictional.",
       "narration": "Everything you saw is fictional. KNOTS runs on your own servers, as open source under the Apache license."
     }
   ],

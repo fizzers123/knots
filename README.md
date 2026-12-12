@@ -18,7 +18,7 @@ make setup   # installs the Python and Node dependencies from the lockfiles
 make dev     # starts the stack, with the web app on http://127.0.0.1:5173
 ```
 
-How KNOTS is built and how to keep building it: [docs/vibe-coding.md](docs/vibe-coding.md). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to join in. KNOTS is licensed under the [Apache License 2.0](#licence).
+How KNOTS is built and how to keep building it: [docs/vibe-coding.md](docs/vibe-coding.md). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to join in. KNOTS is licensed under the [GNU AGPL v3.0](#licence).
 
 - Plan and issues: [docs/history/knots/KNOTS_BACKLOG.md](docs/history/knots/KNOTS_BACKLOG.md), and the first demo's [docs/history/vibesoar/VIBESOAR_BACKLOG.md](docs/history/vibesoar/VIBESOAR_BACKLOG.md). Every finished wave is in [docs/history](docs/history/README.md), and the running waves keep their backlogs at the root
 - Terms used in the UI and the docs: [docs/glossary.md](docs/glossary.md)
@@ -227,4 +227,4 @@ Backup and restore (`homelab-backup`, `homelab-restore BACKUP=...`), image expor
 
 ## Licence
 
-KNOTS is licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 The KNOTS authors. See [NOTICE](NOTICE) for the attribution notices of the third-party software that its images and web bundle include, and [docs/licences.md](docs/licences.md) for the licence of every shipped dependency. Contributions are accepted under the same licence ([CONTRIBUTING.md](CONTRIBUTING.md)).
+KNOTS is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). Copyright 2026 The KNOTS authors. See [NOTICE](NOTICE) for the attribution notices of the third-party software that its images and web bundle include, and [docs/licences.md](docs/licences.md) for the licence of every shipped dependency. Contributions are accepted under the same licence ([CONTRIBUTING.md](CONTRIBUTING.md)).

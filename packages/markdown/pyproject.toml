@@ -3,7 +3,7 @@ name = "vibesoar-markdown"
 version = "0.1.0"
 description = "Markdown render and sanitize"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "markdown-it-py==4.2.0",
   "mdit-py-plugins==0.6.1",

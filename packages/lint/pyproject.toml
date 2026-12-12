@@ -3,7 +3,7 @@ name = "vibesoar-lint"
 version = "0.1.0"
 description = "The repository rules (VL-<n>) over KNOTS's own code, run by make lint"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = ["vibesoar-knots-sdk"]
 
 [project.scripts]

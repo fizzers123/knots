@@ -1,5 +1,6 @@
-"""OS-001: KNOTS is Apache-2.0, every workspace member says so, and what ships passes the
-licence check of ``scripts/check_licenses.py`` with its report ``docs/licences.md`` current.
+"""OS-001: KNOTS is AGPL-3.0-only (the owner, 2026-12-12), every workspace member says so,
+and what ships passes the licence check of ``scripts/check_licenses.py`` with its report
+``docs/licences.md`` current.
 
 The repository tests read the real tree and environment; the others build small inputs."""
 
@@ -16,9 +17,9 @@ from typing import Final, Protocol
 import pytest
 
 ROOT: Final = Path(__file__).resolve().parents[3]
-APACHE_2_0_SHA256: Final = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-"""SHA-256 of https://www.apache.org/licenses/LICENSE-2.0.txt, the official text (LF)."""
-LICENCE: Final = "Apache-2.0"
+AGPL_3_0_SHA256: Final = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+"""SHA-256 of https://www.gnu.org/licenses/agpl-3.0.txt, the official text (LF)."""
+LICENCE: Final = "AGPL-3.0-only"
 
 
 def _script() -> ModuleType:
@@ -61,9 +62,9 @@ def _tracked(pattern: str) -> list[Path]:
     return [ROOT / path for path in listed.split("\0") if path]
 
 
-def test_licence_is_the_official_apache_2_0_text() -> None:
+def test_licence_is_the_official_agpl_3_0_text() -> None:
     text = (ROOT / "LICENSE").read_bytes().replace(b"\r\n", b"\n")
-    assert hashlib.sha256(text).hexdigest() == APACHE_2_0_SHA256
+    assert hashlib.sha256(text).hexdigest() == AGPL_3_0_SHA256
 
 
 def test_notice_names_the_project_and_its_copyright() -> None:
@@ -71,7 +72,7 @@ def test_notice_names_the_project_and_its_copyright() -> None:
     assert notice.startswith("KNOTS\nCopyright 2026 The KNOTS authors\n")
 
 
-def test_every_uv_workspace_member_and_every_pyproject_declares_apache_2_0() -> None:
+def test_every_uv_workspace_member_and_every_pyproject_declares_the_licence() -> None:
     root = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     members = root["tool"]["uv"]["workspace"]["members"]
     assert members
@@ -83,7 +84,7 @@ def test_every_uv_workspace_member_and_every_pyproject_declares_apache_2_0() -> 
     assert "project" not in root, "the root is a virtual workspace and has no [project]"
 
 
-def test_every_pnpm_workspace_member_and_every_package_json_declares_apache_2_0() -> None:
+def test_every_pnpm_workspace_member_and_every_package_json_declares_the_licence() -> None:
     workspace = (ROOT / "pnpm-workspace.yaml").read_text(encoding="utf-8")
     listed = workspace.split("packages:", 1)[1].split("\n\n", 1)[0]
     members = re.findall(r"^\s+-\s+(\S+)\s*$", listed, flags=re.MULTILINE)
@@ -326,3 +327,21 @@ def test_npm_packages_carry_their_notice_files(tmp_path: Path) -> None:
     [lib] = CHECK.npm_packages(json.dumps(report))
     assert lib.notice_text == "lib\nCopyright Its Authors"
     assert lib.ships_in == ("the web bundle",)
+
+
+def test_knots_own_files_carry_the_project_licence_and_need_no_notice() -> None:
+    own = CHECK.Shipped("asset", "knots-brand", LICENCE, ("the web bundle",), own=True)
+    assert CHECK.PROJECT_LICENCE == LICENCE
+    assert CHECK._licence_problems(own, {}, set()) == []
+    assert not own.needs_notice
+
+
+def test_knots_own_files_under_another_licence_are_refused() -> None:
+    own = CHECK.Shipped("asset", "knots-brand", "MIT", ("the web bundle",), own=True)
+    assert CHECK._licence_problems(own, {}, {"MIT"}) != []
+
+
+def test_a_third_party_asset_under_the_agpl_is_still_strong_copyleft() -> None:
+    other = CHECK.Shipped("asset", "someone-else", LICENCE, ("the web bundle",))
+    problems = CHECK._licence_problems(other, {}, set())
+    assert any("strong copyleft never ships" in problem for problem in problems), problems

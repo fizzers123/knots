@@ -51,4 +51,4 @@ Contributions written with coding agents are welcome, under exactly the same rul
 
 ## Licence of contributions
 
-KNOTS is licensed under the [Apache License, Version 2.0](LICENSE). Unless you state otherwise, any contribution you submit is licensed under the same terms, as section 5 of the licence says, without additional terms or conditions.
+KNOTS is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). Unless you state otherwise, any contribution you submit is licensed under the same licence (AGPL-3.0-only), without additional terms or conditions.

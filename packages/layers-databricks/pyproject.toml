@@ -3,7 +3,7 @@ name = "vibesoar-layers-databricks"
 version = "0.1.0"
 description = "The optional Databricks layer backend: a Bronze copy and the Silver history (LY-031)"
 requires-python = ">=3.13,<3.14"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 dependencies = [
   "httpx==0.28.1",
   "prometheus-client==0.26.0",

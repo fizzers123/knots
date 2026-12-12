@@ -145,19 +145,22 @@ paths = [
   "apps/web/public/brand/*.svg",
   "infra/keycloak/themes/knots/login/resources/img/*.svg",
 ]
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
+own = true
 origin = "the KNOTS mark, logo and favicon, hand-drawn for KNOTS (apps/web/public/brand/README.md); the login theme's copies are the same files"
 ships-in = "the web bundle, the Keycloak login theme"
 
 [assets.knots-screenshots]
 paths = ["docs/design/workstation/shots/*.png"]
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
+own = true
 origin = "screenshots of the KNOTS web app with the fictional demo data (docs/design/workstation)"
 ships-in = "the repository's documentation"
 
 [assets.knots-demo-video]
 paths = ["docs/media/*.gif"]
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
+own = true
 origin = "the README's demo preview, recorded from the KNOTS web app with the fictional demo data (scripts/demo_video); silent. The narration of the WebM beside it (docs/media/knots-demo.webm, OS-015) is spoken by the voice LJSpeech (high) for Piper by Bryce Beattie, public domain, trained from scratch (no base checkpoint) on The LJ Speech Dataset 1.1, public domain; pronunciations from CMUdict (BSD-2-Clause); pinned with their sources in scripts/demo_video/voice.py"
 ships-in = "the repository's documentation"
 

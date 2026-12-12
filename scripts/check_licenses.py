@@ -332,6 +332,9 @@ PNPM_WEB_LICENSES = (
     "--json",
 )
 """The production dependencies of the web app and of the workspace packages it bundles."""
+PROJECT_LICENCE = "AGPL-3.0-only"
+"""The licence of KNOTS itself (the owner, 2026-12-12); its own files carry it too."""
+
 STRONG_COPYLEFT = re.compile(
     r"\bA?GPL|(?<!Lesser )(?<!Library )General Public License|SSPL|EUPL|\bOSL-|CC-BY-SA|"
     r"Sleepycat|Affero",
@@ -397,12 +400,15 @@ class Shipped:
     notice_text: str = ""
     """The dependency's own NOTICE file: Apache-2.0 section 4(d) asks to pass it on."""
     note: str = ""
+    own: bool = False
+    """KNOTS's own files (an ``[assets]`` entry with ``own = true``): they carry
+    ``PROJECT_LICENCE``, the project's own copyleft, and are no third-party dependency."""
 
     @property
     def needs_notice(self) -> bool:
         """A service image is pulled from its publisher's registry, never passed on by KNOTS,
         so it needs no line; everything else ships in what KNOTS builds."""
-        if self.kind == SERVICE_IMAGE:
+        if self.kind == SERVICE_IMAGE or self.own:
             return False
         return (
             bool(self.notice_text) or notice_licence(self.license) or strong_copyleft(self.license)
@@ -471,6 +477,10 @@ def _licence_problems(
     item: Shipped, exceptions: Mapping[str, object], allowed: set[str]
 ) -> list[str]:
     where = f"{item.kind} {item.name} ({item.license}, {', '.join(item.ships_in)})"
+    if item.own:
+        if item.license == PROJECT_LICENCE:
+            return []
+        return [f"{where}: KNOTS's own files carry {PROJECT_LICENCE}"]
     if strong_copyleft(item.license):
         return [f"{where}: strong copyleft never ships linked or bundled (OS-001)"]
     if item.name in exceptions or is_allowed(item.license, allowed):
@@ -596,6 +606,7 @@ def assets(config: Mapping[str, object], files: Sequence[str]) -> tuple[list[Shi
                 (_text(entry, "ships-in"),),
                 _text(entry, "notice"),
                 f"{len(matched[key])} files: {_text(entry, 'origin')}",
+                own=entry.get("own") is True,
             )
         )
     return shipped, problems
@@ -843,11 +854,11 @@ def load_config(root: Path = ROOT) -> dict[str, object]:
 
 REPORT_HEADER = """# Third-party licences
 
-KNOTS is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). This report lists what
-ships with it and under which licence: the Python packages of the backend images and of the
-notebook and editor images, the npm packages of the web bundle, the tracked fonts and images,
-the editor's pinned inputs, the base images and OS packages of the Dockerfiles, and the
-third-party images the stack runs as services.
+KNOTS is licensed under the GNU Affero General Public License v3.0 only (`LICENSE`,
+`NOTICE`). This report lists what ships with it and under which licence: the Python packages
+of the backend images and of the notebook and editor images, the npm packages of the web
+bundle, the tracked fonts and images, the editor's pinned inputs, the base images and OS
+packages of the Dockerfiles, and the third-party images the stack runs as services.
 
 It is generated: `uv run python scripts/check_licenses.py --report` writes it from `uv.lock`,
 the installed environment, `pnpm`, the tracked tree and `licenses-allowlist.toml` (NFR-10, the
@@ -890,7 +901,7 @@ def render_report(config: Mapping[str, object], inventory: Inventory) -> str:
     shipped = sorted(inventory.shipped, key=lambda item: (item.kind, item.name))
     linked_kinds = ("Python", "npm", "asset", "editor input")
     linked = [item for item in shipped if item.kind in linked_kinds]
-    strong = [item for item in linked if strong_copyleft(item.license)]
+    strong = [item for item in linked if strong_copyleft(item.license) and not item.own]
     weak = [item for item in linked if weak_copyleft(item.license)]
     lines = [REPORT_HEADER, "## Summary", ""]
     kinds = sorted({item.kind for item in shipped})
@@ -954,7 +965,7 @@ def render_report(config: Mapping[str, object], inventory: Inventory) -> str:
     lines += [
         "Every tracked font and image file belongs to one `[assets]` entry. The icons of the "
         "web app are inline SVG paths in its own source (`apps/web/src/ui/icons.tsx`, "
-        "`apps/web/src/activity/FileIcon.tsx`), part of KNOTS under Apache-2.0; the web "
+        "`apps/web/src/activity/FileIcon.tsx`), part of KNOTS under AGPL-3.0-only; the web "
         "bundle's fonts are the `@fontsource-variable` packages above.",
         "",
     ]
